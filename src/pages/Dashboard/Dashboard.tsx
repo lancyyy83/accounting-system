@@ -9,14 +9,14 @@ function Dashboard() {
       <div className="container-fluid h-100">
         <div className="row h-100">
           <div className="col-2">
-          <Sidebar activeButton="Dashboard"></Sidebar>
+            <Sidebar activeButton="Dashboard"></Sidebar>
           </div>
-            <div className="col-10">
-              <div className="scroller h-100">
-                <Nav></Nav>
-                <MainDashboard></MainDashboard>
-                <Footer></Footer>
-              </div>
+          <div className="col-10">
+            <div className="scroller h-100">
+              <Nav></Nav>
+              <MainDashboard></MainDashboard>
+              <Footer></Footer>
+            </div>
           </div>
         </div>
       </div>

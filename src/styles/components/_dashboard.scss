@@ -1,0 +1,117 @@
+@import './variables';
+
+.main-dashboard-container {
+    background-color: $light-gray;
+    min-height: 100%;
+
+    .text-green {
+        color: $green !important;
+    }
+
+    .bg-green {
+        background-color: $green !important;
+    }
+
+    .dashboard-card {
+        background-color: $white;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+        border: none;
+    }
+
+    .chart-legend {
+        display: flex;
+        gap: 15px;
+
+        .legend-item {
+            font-size: 14px;
+            color: #adb5bd;
+            cursor: pointer;
+            font-weight: 500;
+
+            &.active {
+                color: $green;
+                // border-bottom: 2px solid $green;
+            }
+        }
+    }
+
+    .chart-placeholder {
+        height: 250px;
+        width: 100%;
+        position: relative;
+    }
+
+    .extra-small-text {
+        font-size: 11px;
+    }
+
+    .budget-badge {
+        background-color: #f1f8e9;
+        padding: 6px 14px;
+        border-radius: 8px;
+        font-size: 14px;
+        color: $green;
+    }
+
+    .progress-custom {
+        height: 12px;
+        background-color: #f0f0f0;
+        border-radius: 10px;
+        overflow: hidden;
+
+        .progress-bar {
+            border-radius: 10px;
+            background-color: $green;
+        }
+    }
+
+    .placeholder-box {
+        background-color: $light-gray;
+        height: 70px;
+        border-radius: 10px;
+        width: 100%;
+    }
+
+    .summary-value {
+        font-size: 20px;
+        font-weight: 700;
+        color: $black;
+    }
+
+    .summary-label {
+        font-size: 12px;
+    }
+
+    .transaction-item {
+        border-bottom: 1px solid rgba(0, 0, 0, 0.03);
+
+        &:last-child {
+            border-bottom: none;
+        }
+
+        .transaction-icon-box {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+
+            &.incoming {
+                background-color: #E8F5E9;
+                color: #2E7D32;
+            }
+
+            &.outgoing {
+                background-color: #FFEBEE;
+                color: #C62828;
+            }
+        }
+    }
+
+    .cursor-pointer {
+        cursor: pointer;
+    }
+}
