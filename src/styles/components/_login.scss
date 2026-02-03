@@ -1,0 +1,95 @@
+.login-main-container {
+    height: 100vh;
+    background: linear-gradient(135deg, $light-gray 0%, $white 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    .login-form-container {
+        background: $white;
+        padding: 3rem 2.5rem;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        
+        .login-title {
+            color: $gray;
+            font-size: 1.8rem;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .login-form {
+            .form-group {
+                margin-bottom: 1.5rem;
+
+                label {
+                    display: block;
+                    color: $gray;
+                    font-size: 0.9rem;
+                    font-weight: 500;
+                    margin-bottom: 0.5rem;
+                }
+
+                .form-control {
+                    width: 100%;
+                    padding: 0.75rem 1rem;
+                    font-size: 1rem;
+                    border: 1px solid #dee2e6;
+                    border-radius: 8px;
+                    transition: all 0.3s ease;
+
+                    &:focus {
+                        outline: none;
+                        border-color: $green;
+                        box-shadow: 0 0 0 3px rgba($green, 0.1);
+                    }
+
+                    &::placeholder {
+                        color: #adb5bd;
+                    }
+
+                    &.error {
+                        border-color: #dc3545;
+                        
+                        &:focus {
+                            border-color: #dc3545;
+                            box-shadow: 0 0 0 3px rgba(#dc3545, 0.1);
+                        }
+                    }
+                }
+
+                .error-message {
+                    display: block;
+                    color: #dc3545;
+                    font-size: 0.85rem;
+                    margin-top: 0.5rem;
+                }
+            }
+
+            .btn-login {
+                width: 100%;
+                padding: 0.875rem 1rem;
+                background-color: $green;
+                color: $white;
+                font-size: 1rem;
+                font-weight: 600;
+                border: none;
+                border-radius: 8px;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                margin-top: 1rem;
+
+                &:hover {
+                    background-color: darken($green, 8%);
+                    transform: translateY(-2px);
+                    box-shadow: 0 4px 12px rgba($green, 0.3);
+                }
+
+                &:active {
+                    transform: translateY(0);
+                }
+            }
+        }
+    }
+}

@@ -1,7 +1,66 @@
 .nav-container {
-    .profile-img {
-        height: 38px;
-        width: 38px;
-        border-radius: 50%;
+    .profile-dropdown {
+        position: relative;
+        display: inline-block;
+
+        .profile-img {
+            height: 38px;
+            width: 38px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s ease;
+
+            &:hover {
+                box-shadow: 0 0 0 3px rgba($green, 0.2);
+            }
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            background: $white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            min-width: 150px;
+            padding: 0.5rem 0;
+            z-index: 1000;
+            animation: fadeIn 0.2s ease;
+
+            @keyframes fadeIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(-10px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .dropdown-item {
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+                width: 100%;
+                padding: 0.75rem 1rem;
+                background: none;
+                border: none;
+                color: $gray;
+                font-size: 0.9rem;
+                cursor: pointer;
+                transition: all 0.2s ease;
+                text-align: left;
+
+                i {
+                    font-size: 1.1rem;
+                }
+
+                &:hover {
+                    background: $light-gray;
+                    color: $green;
+                }
+            }
+        }
     }
 }

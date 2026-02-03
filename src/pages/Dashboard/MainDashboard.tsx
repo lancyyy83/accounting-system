@@ -1,6 +1,6 @@
 function MainDashboard() {
   return (
-    <div>
+    <div className="main-dashboard-container">
     </div>
   )
 }
