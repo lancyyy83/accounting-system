@@ -17,10 +17,24 @@
         font-size: 10px;
     }
 
-    &.normall {
+    &.normal {
         font-size: 12px;
     }
+
+    &.medium {
+        font-size: 16px;
+    }
+
+    &.link {
+        color: $black;
+
+        &:hover {
+            color: $green
+        }
+    }
 }
+
+// Button styles
 
 .btn {
     &.sidebar {

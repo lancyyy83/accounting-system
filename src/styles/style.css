@@ -15,8 +15,17 @@
 .text.small {
   font-size: 10px;
 }
-.text.normall {
+.text.normal {
   font-size: 12px;
+}
+.text.medium {
+  font-size: 16px;
+}
+.text.link {
+  color: #000000;
+}
+.text.link:hover {
+  color: #6FAB23;
 }
 
 .btn.sidebar {
@@ -32,11 +41,24 @@
   color: #ffffff;
 }
 
+.footer-container .footer-logo {
+  height: 45px;
+}
+
 .template-main-container {
   min-height: 100vh;
   width: 100%;
 }
+.template-main-container .main-content-container {
+  height: 100%;
+  border-radius: 10px;
+  background-color: #f2f2f2;
+}
 
 .sidebar-main-container .logo {
   height: 58px;
+}
+
+.footer-container .footer-logo {
+  height: 45px;
 }/*# sourceMappingURL=style.css.map */

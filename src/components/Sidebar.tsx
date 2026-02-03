@@ -39,8 +39,9 @@ function Sidebar({ activeButton }: { activeButton: string }) {
         <div className="col-12">
           <img className="logo" src={logo} alt="Sidebar Logo" />
         </div>
-        <div className="col-12 mt-3">
-          <p className='text bold normal mb-1'>General</p>
+
+        <div className="col-12 mt-5">
+          {/* <p className='text bold normal mb-1'>General</p> */}
           <div className='buttons-container'>
            {menuItems.map(item => (
                 <a href="#" className={`btn sidebar text-start pt-2 mb-2 ${activeButton === item.label ? 'active' : ''}`}key={item.label}>
