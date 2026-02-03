@@ -11,7 +11,7 @@ function Dashboard() {
           <div className="col-2">
             <Sidebar activeButton="Dashboard"></Sidebar>
           </div>
-          <div className="col-10">
+          <div className="col-10 h-100">
             <div className="scroller h-100">
               <Nav></Nav>
               <MainDashboard></MainDashboard>
