@@ -1,11 +1,11 @@
 import './styles/style.css'
-import Templates from './pages/Templates'
+import Dashboard from './pages/Dashboard/Dashboard'
 
 function App() {
 
   return (
     <>
-      <Templates></Templates>
+      <Dashboard></Dashboard>
     </>
   )
 }
