@@ -40,14 +40,14 @@
     &.sidebar {
         height: 40px;
         width: 100%;
-        
+
         &.active {
-            background: linear-gradient(135deg,rgba(111, 171, 35, 1) 0%, rgba(164, 219, 8, 1) 100%);
+            background: linear-gradient(135deg, rgba(111, 171, 35, 1) 0%, rgba(164, 219, 8, 1) 100%);
             color: $white;
         }
 
         &:hover {
-            background: linear-gradient(135deg,rgba(111, 171, 35, 1) 0%, rgba(164, 219, 8, 1) 100%);
+            background: linear-gradient(135deg, rgba(111, 171, 35, 1) 0%, rgba(164, 219, 8, 1) 100%);
             color: $white;
         }
     }
@@ -136,7 +136,7 @@
 
         &.error {
             border-color: #dc3545;
-            
+
             &:focus {
                 border-color: #dc3545;
                 box-shadow: 0 0 0 3px rgba(#dc3545, 0.1);
