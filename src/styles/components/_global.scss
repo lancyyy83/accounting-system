@@ -52,3 +52,25 @@
         }
     }
 }
+
+// Icons
+.icon-links {
+    background-color: $white;
+    height: 38px;
+    width: 38px;
+    border-radius: 100px;
+    border: solid 1px $black;
+    box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px;
+    text-align: center;
+    line-height: 38px;
+
+    &.black {
+        color: $black;
+    }
+
+    &:hover {
+        background-color: $green;
+        color: $white;
+        border: $white 1px solid;
+    }
+}

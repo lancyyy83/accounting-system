@@ -1,5 +1,6 @@
 import Footer from "../components/Footer"
 import MainContent from "../components/MainContent"
+import Nav from "../components/Nav"
 import Sidebar from "../components/Sidebar"
 
 function Templates() {
@@ -12,6 +13,7 @@ function Templates() {
           </div>
             <div className="col-10">
               <div className="scroller h-100">
+                <Nav></Nav>
                 <MainContent></MainContent>
                 <Footer></Footer>
               </div>

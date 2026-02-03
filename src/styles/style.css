@@ -41,6 +41,31 @@
   color: #ffffff;
 }
 
+.icon-links {
+  background-color: #ffffff;
+  height: 38px;
+  width: 38px;
+  border-radius: 100px;
+  border: solid 1px #000000;
+  box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px;
+  text-align: center;
+  line-height: 38px;
+}
+.icon-links.black {
+  color: #000000;
+}
+.icon-links:hover {
+  background-color: #6FAB23;
+  color: #ffffff;
+  border: #ffffff 1px solid;
+}
+
+.nav-container .profile-img {
+  height: 38px;
+  width: 38px;
+  border-radius: 50%;
+}
+
 .footer-container .footer-logo {
   height: 45px;
 }
@@ -56,6 +81,7 @@
 }
 .template-main-container .scroller {
   overflow: scroll;
+  scrollbar-width: none;
 }
 
 .sidebar-main-container .logo {
