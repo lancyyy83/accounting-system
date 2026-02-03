@@ -59,7 +59,7 @@ function Login() {
                                 />
                                 {passwordError && <span className="error-message">{passwordError}</span>}
                             </div>
-                            <button type="submit" className="btn-login">
+                            <button type="submit" className="btn primary btn-login">
                                 Login
                             </button>
                         </form>
