@@ -10,12 +10,10 @@
 .budget-monitoring {
     position: relative;
     max-width: calc(100vw - 280px);
-    margin: 24px;
+    margin: 0;
     padding: 24px;
-
     background-color: $white;
     border-radius: 20px;
-
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
 
     h5 {

@@ -452,7 +452,7 @@
 .budget-monitoring {
   position: relative;
   max-width: calc(100vw - 280px);
-  margin: 24px;
+  margin: 0;
   padding: 24px;
   background-color: #ffffff;
   border-radius: 20px;
@@ -580,7 +580,7 @@
 .asset-registry {
   position: relative;
   max-width: calc(100vw - 280px);
-  margin: 24px;
+  margin: 0;
   padding: 24px;
   background-color: #ffffff;
   border-radius: 20px;
