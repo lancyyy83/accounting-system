@@ -225,7 +225,7 @@ function Content() {
                     </div>
 
                     <div className="modal-footer">
-                      <button className="btn btn-light" onClick={() => setEditingItem(null)}>
+                      <button className="btn btn-cancel" onClick={() => setEditingItem(null)}>
                         Cancel
                       </button>
                       <button

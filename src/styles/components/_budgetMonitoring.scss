@@ -129,3 +129,37 @@
         }
     }
 }
+
+.btn-cancel {
+    height: 44px;
+    padding: 0 20px;
+    line-height: 1;
+
+    background: $light-gray;
+    color: $gray;
+    border: none;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    transition: background-color 0.18s ease;
+
+    &:hover {
+        background: $white;
+    }
+
+    &:active {
+        background: $light-gray;
+    }
+
+    &:focus,
+    &:focus-visible {
+        outline: none;
+        box-shadow: none;
+    }
+}
