@@ -9,14 +9,14 @@ function BudgetMonitoring() {
       <div className="container-fluid h-100">
         <div className="row h-100">
           <div className="col-2">
-          <Sidebar activeButton="Budget Monitoring"></Sidebar>
+            <Sidebar activeButton="Budget Monitoring"></Sidebar>
           </div>
-            <div className="col-10">
-              <div className="scroller h-100">
-                <Nav></Nav>
-                <Content></Content>
-                <Footer></Footer>
-              </div>
+          <div className="col-10 h-100">
+            <div className="scroller h-100">
+              <Nav></Nav>
+              <Content></Content>
+              <Footer></Footer>
+            </div>
           </div>
         </div>
       </div>
