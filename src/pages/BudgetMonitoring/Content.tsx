@@ -46,7 +46,6 @@ function Content() {
       <div className="content-wrapper">
         <div className="budget-monitoring">
 
-          {/* HEADER */}
           <div className="d-flex justify-content-between align-items-center mb-4">
             <div>
               <h5 className="mb-0 fw-bold">Budget Monitoring</h5>
@@ -64,9 +63,7 @@ function Content() {
             </div>
           </div>
 
-          {/* TOOLBAR */}
           <div className="d-flex justify-content-between align-items-center mb-3">
-            {/* SEARCH */}
             <div className="position-relative" style={{ width: "280px" }}>
               <input
                 type="text"
@@ -78,7 +75,6 @@ function Content() {
               <i className="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
             </div>
 
-            {/* FILTER */}
             <div className="position-relative">
               <button
                 className="btn btn-light rounded-pill"
@@ -138,7 +134,6 @@ function Content() {
             </div>
           </div>
 
-          {/* TABLE */}
           <div className="rounded-4 overflow-hidden">
             <div className="table-responsive">
               <table className="table align-middle mb-0">
@@ -190,7 +185,6 @@ function Content() {
             </div>
           </div>
 
-          {/* EDIT MODAL */}
           {editingItem && (
             <>
               <div className="modal fade show d-block" tabIndex={-1}>

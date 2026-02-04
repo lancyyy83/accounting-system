@@ -388,7 +388,7 @@
 }
 .budget-monitoring .table-header-green th {
   background: linear-gradient(180deg, #9ad000, #86bf00);
-  color: #fff;
+  color: #ffffff;
   font-weight: 600;
   border-bottom: none;
 }
@@ -399,16 +399,16 @@
   border-top-right-radius: 12px;
 }
 .budget-monitoring .form-check-input {
-  accent-color: #6fab23;
+  accent-color: #6FAB23;
 }
 .budget-monitoring .form-check-input:checked {
-  background-color: #6fab23;
-  border-color: #6fab23;
+  background-color: #6FAB23;
+  border-color: #6FAB23;
 }
 .budget-monitoring .form-check-input:checked::before {
   content: "✓";
   display: block;
-  color: #fff;
+  color: #ffffff;
   font-size: 14px;
   font-weight: 700;
   text-align: center;
@@ -436,7 +436,7 @@
 }
 .budget-monitoring .edit-btn:hover {
   background-color: #198754;
-  color: #fff;
+  color: #ffffff;
 }
 .budget-monitoring .edit-btn:focus {
   box-shadow: 0 0 0 0.15rem rgba(25, 135, 84, 0.25);
