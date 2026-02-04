@@ -12,15 +12,7 @@ interface DataItem {
 function Content() {
   const [activeTab, setActiveTab] = useState('pending');
   const [selectedRows, setSelectedRows] = useState<number[]>([]);
-  const [showModal, setShowModal] = useState(false);
   const [editingItem, setEditingItem] = useState<DataItem | null>(null);
-  const [formData, setFormData] = useState({
-    jevNo: '',
-    date: '',
-    uacsCode: '',
-    description: '',
-    amount: ''
-  });
 
   const [pendingData, setPendingData] = useState<DataItem[]>([
     { id: 1, jevNo: 'JEV-2026-0051', date: '2026-02-01', uacsCode: '5-02-03-010', description: 'Office supplies - pens, paper & toner Q1', amount: '₱12,450.00' },
@@ -67,281 +59,228 @@ function Content() {
     const item = allData.find(data => data.id === id);
     if (item) {
       setEditingItem(item);
-      setFormData({
-        jevNo: item.jevNo,
-        date: item.date,
-        uacsCode: item.uacsCode,
-        description: item.description,
-        amount: item.amount.replace('₱', '').trim()
-      });
-      setShowModal(true);
-    }
-  };
-
-  const handleCloseModal = () => {
-    setShowModal(false);
-    setEditingItem(null);
-    setFormData({
-      jevNo: '',
-      date: '',
-      uacsCode: '',
-      description: '',
-      amount: ''
-    });
-  };
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
-    
-    if (name === 'amount') {
-      const numericValue = value.replace(/[^0-9.,]/g, '');
-      setFormData(prev => ({
-        ...prev,
-        [name]: numericValue
-      }));
-    } else {
-      setFormData(prev => ({
-        ...prev,
-        [name]: value
-      }));
-    }
-  };
-
-  const handleSaveChanges = () => {
-    if (editingItem) {
-      let cleanAmount = formData.amount.replace('₱', '').trim();
-      
-      if (!cleanAmount.includes('.')) {
-        cleanAmount = cleanAmount + '.00';
-      } else if (cleanAmount.split('.')[1].length === 1) {
-        cleanAmount = cleanAmount + '0';
-      }
-      
-      const formattedAmount = `₱${cleanAmount}`;
-
-      const updatedItem = {
-        ...editingItem,
-        ...formData,
-        amount: formattedAmount
-      };
-
-      if (activeTab === 'pending') {
-        setPendingData(prev => prev.map(item => 
-          item.id === editingItem.id ? updatedItem : item
-        ));
-      } else {
-        setFinalApprovalData(prev => prev.map(item => 
-          item.id === editingItem.id ? updatedItem : item
-        ));
-      }
-
-      handleCloseModal();
     }
   };
 
   return (
-    <div className="content-container">
-      <h2 className="mb-4">Approval Queue</h2>
+    <div className="page-surface">
+      <div className="content-wrapper">
+        <div className="approval-queue">
+          
+          <div className="d-flex justify-content-between align-items-center mb-4">
+            <div>
+              <h5 className="mb-0 fw-bold">Approval Queue</h5>
+              <small className="text-muted">
+                Review and approve pending transactions
+              </small>
+            </div>
 
-      <div className="mb-4">
-        <ul className="nav nav-tabs">
-          <li className="nav-item flex-fill">
-            <button
-              className={`nav-link w-100 ${activeTab === 'pending' ? 'active' : ''}`}
-              onClick={() => setActiveTab('pending')}
-              style={{
-                backgroundColor: activeTab === 'pending' ? '#6FAB23' : 'transparent',
-                color: activeTab === 'pending' ? '#ffffff' : '#495057',
-                border: 'none',
-                fontWeight: activeTab === 'pending' ? 'bold' : 'normal'
-              }}
-            >
-              Pending Verification
-            </button>
-          </li>
-          <li className="nav-item flex-fill">
-            <button
-              className={`nav-link w-100 ${activeTab === 'final' ? 'active' : ''}`}
-              onClick={() => setActiveTab('final')}
-              style={{
-                backgroundColor: activeTab === 'final' ? '#6FAB23' : 'transparent',
-                color: activeTab === 'final' ? '#ffffff' : '#495057',
-                border: 'none',
-                fontWeight: activeTab === 'final' ? 'bold' : 'normal'
-              }}
-            >
-              Final Approval
-            </button>
-          </li>
-        </ul>
-      </div>
-
-      <div className="table-responsive">
-        <table className="table table-hover">
-          <thead>
-            <tr>
-              <th>
-                <input
-                  type="checkbox"
-                  onChange={handleSelectAll}
-                  checked={selectedRows.length === currentData.length && currentData.length > 0}
-                />
-              </th>
-              <th>JEV No.</th>
-              <th>Date</th>
-              <th>UACS Code</th>
-              <th>Description</th>
-              <th className="text-end">Amount</th>
-              <th className="text-center">Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {currentData.map((item) => (
-              <tr key={item.id}>
-                <td>
-                  <input
-                    type="checkbox"
-                    checked={selectedRows.includes(item.id)}
-                    onChange={() => handleRowSelect(item.id)}
-                  />
-                </td>
-                <td>{item.jevNo}</td>
-                <td>{item.date}</td>
-                <td>{item.uacsCode}</td>
-                <td>{item.description}</td>
-                <td className="text-end">{item.amount}</td>
-                <td className="text-center">
-                  <button
-                    className="btn btn-sm"
-                    onClick={() => handleEdit(item.id)}
-                    style={{ backgroundColor: 'transparent', border: 'none', padding: '0.25rem 0.5rem' }}
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="18"
-                      height="18"
-                      fill="#6FAB23"
-                      className="bi bi-pencil-square"
-                      viewBox="0 0 16 16"
-                    >
-                      <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/>
-                      <path fillRule="evenodd" d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z"/>
-                    </svg>
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <div className="d-flex justify-content-end gap-2 mt-3">
-        <button
-          className="btn px-4"
-          onClick={handleChooseFile}
-          style={{ backgroundColor: '#6FAB23', color: '#ffffff' }}
-        >
-          Choose File
-        </button>
-        <button
-          className="btn px-4"
-          onClick={handleVerifySelected}
-          style={{ backgroundColor: '#6FAB23', color: '#ffffff' }}
-          disabled={selectedRows.length === 0}
-        >
-          Verify Selected
-        </button>
-      </div>
-
-      {showModal && (
-        <div className="modal show d-block" tabIndex={-1} style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
-          <div className="modal-dialog modal-dialog-centered">
-            <div className="modal-content">
-              <div className="modal-header" style={{ backgroundColor: '#6FAB23', color: '#ffffff' }}>
-                <h5 className="modal-title">Edit Entry</h5>
-                <button
-                  type="button"
-                  className="btn-close btn-close-white"
-                  onClick={handleCloseModal}
-                  aria-label="Close"
-                ></button>
-              </div>
-              <div className="modal-body">
-                <form>
-                  <div className="mb-3">
-                    <label className="form-label" style={{ color: '#495057', fontWeight: '500' }}>JEV No.</label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      name="jevNo"
-                      value={formData.jevNo}
-                      onChange={handleInputChange}
-                    />
-                  </div>
-                  <div className="mb-3">
-                    <label className="form-label" style={{ color: '#495057', fontWeight: '500' }}>Date</label>
-                    <input
-                      type="date"
-                      className="form-control"
-                      name="date"
-                      value={formData.date}
-                      onChange={handleInputChange}
-                    />
-                  </div>
-                  <div className="mb-3">
-                    <label className="form-label" style={{ color: '#495057', fontWeight: '500' }}>UACS Code</label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      name="uacsCode"
-                      value={formData.uacsCode}
-                      onChange={handleInputChange}
-                    />
-                  </div>
-                  <div className="mb-3">
-                    <label className="form-label" style={{ color: '#495057', fontWeight: '500' }}>Description</label>
-                    <textarea
-                      className="form-control"
-                      name="description"
-                      rows={3}
-                      value={formData.description}
-                      onChange={handleInputChange}
-                    />
-                  </div>
-                  <div className="mb-3">
-                    <label className="form-label" style={{ color: '#495057', fontWeight: '500' }}>Amount</label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      name="amount"
-                      value={formData.amount}
-                      onChange={handleInputChange}
-                    />
-                  </div>
-                </form>
-              </div>
-              <div className="modal-footer">
-                <button
-                  type="button"
-                  className="btn"
-                  onClick={handleCloseModal}
-                  style={{ backgroundColor: '#495057', color: '#ffffff' }}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  className="btn"
-                  onClick={handleSaveChanges}
-                  style={{ backgroundColor: '#6FAB23', color: '#ffffff' }}
-                >
-                  Save Changes
-                </button>
-              </div>
+            <div className="d-flex gap-2">
+              <button
+                className="btn btn-light rounded-pill"
+                onClick={handleChooseFile}
+              >
+                <i className="bi bi-file-earmark-arrow-up me-1"></i>
+                Choose File
+              </button>
+              <button
+                className="btn btn-success rounded-pill"
+                onClick={handleVerifySelected}
+                disabled={selectedRows.length === 0}
+              >
+                <i className="bi bi-check-circle me-1"></i>
+                Verify Selected ({selectedRows.length})
+              </button>
             </div>
           </div>
+
+          <div className="mb-3">
+            <ul className="nav nav-tabs">
+              <li className="nav-item flex-fill">
+                <button
+                  className={`nav-link w-100 ${activeTab === 'pending' ? 'active' : ''}`}
+                  onClick={() => { setActiveTab('pending'); setSelectedRows([]); }}
+                >
+                  Pending Verification
+                </button>
+              </li>
+              <li className="nav-item flex-fill">
+                <button
+                  className={`nav-link w-100 ${activeTab === 'final' ? 'active' : ''}`}
+                  onClick={() => { setActiveTab('final'); setSelectedRows([]); }}
+                >
+                  Final Approval
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <div className="rounded-4 overflow-hidden">
+            <div className="table-responsive">
+              <table className="table align-middle mb-0">
+                <thead className="table-header-green">
+                  <tr>
+                    <th>
+                      <input
+                        type="checkbox"
+                        className="form-check-input"
+                        onChange={handleSelectAll}
+                        checked={selectedRows.length === currentData.length && currentData.length > 0}
+                      />
+                    </th>
+                    <th>JEV No.</th>
+                    <th>Date</th>
+                    <th>UACS Code</th>
+                    <th>Description</th>
+                    <th className="text-end">Amount</th>
+                    <th className="text-center">Action</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {currentData.map((item) => (
+                    <tr key={item.id}>
+                      <td>
+                        <input
+                          type="checkbox"
+                          className="form-check-input"
+                          checked={selectedRows.includes(item.id)}
+                          onChange={() => handleRowSelect(item.id)}
+                        />
+                      </td>
+                      <td className="fw-medium">{item.jevNo}</td>
+                      <td className="text-muted">{item.date}</td>
+                      <td className="text-muted">{item.uacsCode}</td>
+                      <td>{item.description}</td>
+                      <td className="text-end fw-semibold">{item.amount}</td>
+                      <td className="text-center">
+                        <button
+                          className="btn btn-sm edit-btn"
+                          onClick={() => handleEdit(item.id)}
+                        >
+                          <i className="bi bi-pencil-square"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+
+                  {currentData.length === 0 && (
+                    <tr>
+                      <td colSpan={7} className="text-center text-muted py-4">
+                        No Items Found
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {editingItem && (
+            <>
+              <div className="modal fade show d-block" tabIndex={-1}>
+                <div className="modal-dialog modal-dialog-centered" style={{ maxWidth: "500px" }}>
+                  <div className="modal-content rounded-4 border-0 shadow">
+                    <div className="modal-header">
+                      <h5 className="modal-title">Edit Entry</h5>
+                      <button className="btn-close" onClick={() => setEditingItem(null)} />
+                    </div>
+
+                    <div className="modal-body">
+                      <div className="mb-3">
+                        <label className="form-label">JEV No.</label>
+                        <input
+                          className="form-control"
+                          value={editingItem.jevNo}
+                          onChange={e =>
+                            setEditingItem({ ...editingItem, jevNo: e.target.value })
+                          }
+                        />
+                      </div>
+
+                      <div className="mb-3">
+                        <label className="form-label">Date</label>
+                        <input
+                          type="date"
+                          className="form-control"
+                          value={editingItem.date}
+                          onChange={e =>
+                            setEditingItem({ ...editingItem, date: e.target.value })
+                          }
+                        />
+                      </div>
+
+                      <div className="mb-3">
+                        <label className="form-label">UACS Code</label>
+                        <input
+                          className="form-control"
+                          value={editingItem.uacsCode}
+                          onChange={e =>
+                            setEditingItem({ ...editingItem, uacsCode: e.target.value })
+                          }
+                        />
+                      </div>
+
+                      <div className="mb-3">
+                        <label className="form-label">Description</label>
+                        <textarea
+                          className="form-control"
+                          rows={3}
+                          value={editingItem.description}
+                          onChange={e =>
+                            setEditingItem({ ...editingItem, description: e.target.value })
+                          }
+                        />
+                      </div>
+
+                      <div className="mb-3">
+                        <label className="form-label">Amount</label>
+                        <input
+                          type="text"
+                          className="form-control"
+                          value={editingItem.amount}
+                          onChange={e =>
+                            setEditingItem({ ...editingItem, amount: e.target.value })
+                          }
+                        />
+                      </div>
+                    </div>
+
+                    <div className="modal-footer">
+                      <button className="btn btn-light" onClick={() => setEditingItem(null)}>
+                        Cancel
+                      </button>
+                      <button
+                        className="btn btn-primary"
+                        onClick={() => {
+                          if (activeTab === 'pending') {
+                            setPendingData(prev =>
+                              prev.map(item =>
+                                item.id === editingItem.id ? editingItem : item
+                              )
+                            );
+                          } else {
+                            setFinalApprovalData(prev =>
+                              prev.map(item =>
+                                item.id === editingItem.id ? editingItem : item
+                              )
+                            );
+                          }
+                          setEditingItem(null);
+                        }}
+                      >
+                        Save Changes
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="modal-backdrop fade show"></div>
+            </>
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 }
