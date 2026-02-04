@@ -1,11 +1,30 @@
+import React from 'react';
+
 function MainDashboard() {
   const transactions = [
-    { id: 1, title: 'Text line', type: 'Incoming', time: '10:42 PM', amount: '+Php409.00', date: '5 August, 2023', icon: 'bi-check2-square', status: 'incoming' },
-    { id: 2, title: 'Text line', type: 'Outgoing', time: '03:42 PM', amount: '-Php338.00', date: '5 August, 2023', icon: 'bi-box-arrow-up-right', status: 'outgoing' },
-    { id: 3, title: 'Text line', type: 'Incoming', time: '10:42 PM', amount: '+Php409.00', date: '4 August, 2023', icon: 'bi-check2-square', status: 'incoming' },
-    { id: 4, title: 'Text line', type: 'Outgoing', time: '03:42 PM', amount: '-Php439.00', date: '4 August, 2023', icon: 'bi-box-arrow-up-right', status: 'outgoing' },
-    { id: 5, title: 'Text line', type: 'Outgoing', time: '07:21 PM', amount: '-Php731.00', date: '4 August, 2023', icon: 'bi-box-arrow-up-right', status: 'outgoing' },
+    { id: 1, title: 'Text line', type: 'Incoming', time: '10:42 PM', amount: '+ Php409.00', date: '5 August, 2023' },
+    { id: 2, title: 'Text line', type: 'Outgoing', time: '08:42 PM', amount: '- Php339.00', date: '5 August, 2023' },
+    { id: 3, title: 'Text line', type: 'Incoming', time: '10:42 PM', amount: '+ Php409.00', date: '4 August, 2023' },
+    { id: 4, title: 'Text line', type: 'Outgoing', time: '08:42 PM', amount: '- Php439.00', date: '4 August, 2023' },
+    { id: 5, title: 'Text line', type: 'Outgoing', time: '07:21 PM', amount: '- Php731.00', date: '4 August, 2023' },
   ];
+
+
+  const groupedTransactions = transactions.reduce((groups: any, transaction) => {
+    const date = transaction.date;
+    if (!groups[date]) groups[date] = [];
+    groups[date].push(transaction);
+    return groups;
+  }, {});
+
+  const getTransactionDetails = (amount: string) => {
+    const isPositive = amount.startsWith('+');
+    return {
+      statusClass: isPositive ? 'ds-incoming' : 'ds-outgoing',
+      iconClass: isPositive ? 'bi-arrow-up-right-square' : 'bi-arrow-down-right-square',
+      textClass: isPositive ? 'ds-text-green' : 'ds-text-red'
+    };
+  };
 
   return (
     <div className="main-dashboard-container p-4">
@@ -109,38 +128,28 @@ function MainDashboard() {
             </div>
 
             <div className="transactions-list">
-              <p className="text bold text small mb-3 text-dark">5 August, 2023</p>
-              {transactions.slice(0, 2).map(tx => (
-                <div key={tx.id} className="transaction-item d-flex align-items-center py-2 mb-2">
-                  <div className={`transaction-icon-box Php{tx.status} me-3`}>
-                    <i className={`bi Php{tx.icon}`}></i>
-                  </div>
-                  <div className="flex-grow-1">
-                    <p className="mb-0 text bold text small">{tx.title}</p>
-                    <p className="mb-0 text-muted extra-small-text">{tx.type}</p>
-                  </div>
-                  <div className="text-end">
-                    <p className="mb-0 extra-small-text text-muted">{tx.time}</p>
-                    <p className="mb-0 text bold text small">{tx.amount}</p>
-                  </div>
-                </div>
-              ))}
-
-              <p className="text bold text small mt-4 mb-3 text-dark">4 August, 2023</p>
-              {transactions.slice(2).map(tx => (
-                <div key={tx.id} className="transaction-item d-flex align-items-center py-2 mb-2">
-                  <div className={`transaction-icon-box Php{tx.status} me-3`}>
-                    <i className={`bi Php{tx.icon}`}></i>
-                  </div>
-                  <div className="flex-grow-1">
-                    <p className="mb-0 text bold text small">{tx.title}</p>
-                    <p className="mb-0 text-muted extra-small-text">{tx.type}</p>
-                  </div>
-                  <div className="text-end">
-                    <p className="mb-0 extra-small-text text-muted">{tx.time}</p>
-                    <p className="mb-0 text bold text small">{tx.amount}</p>
-                  </div>
-                </div>
+              {Object.keys(groupedTransactions).map((date, index) => (
+                <React.Fragment key={date}>
+                  <p className={`text bold text small mb-3 text-dark ${index > 0 ? 'mt-4' : ''}`}>{date}</p>
+                  {groupedTransactions[date].map((tx: any) => {
+                    const details = getTransactionDetails(tx.amount);
+                    return (
+                      <div key={tx.id} className="transaction-item d-flex align-items-start mb-4">
+                        <div className={`ds-tx-icon ${details.statusClass} me-3`}>
+                          <i className={`bi ${details.iconClass}`}></i>
+                        </div>
+                        <div className="flex-grow-1">
+                          <div className="d-flex justify-content-between align-items-center mb-0">
+                            <p className="mb-0 text bold" style={{ fontSize: '18px' }}>{tx.title}</p>
+                            <p className="mb-0 extra-small-text text-muted text-center" style={{ width: '80px' }}>{tx.time}</p>
+                            <p className={`mb-0 text bold text small ${details.textClass}`} style={{ width: '80px', textAlign: 'right' }}>{tx.amount}</p>
+                          </div>
+                          <p className={`mb-0 extra-small-text ${details.textClass}`}>{tx.type}</p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </React.Fragment>
               ))}
             </div>
           </div>
@@ -150,4 +159,4 @@ function MainDashboard() {
   )
 }
 
-export default MainDashboard
+export default MainDashboard;
