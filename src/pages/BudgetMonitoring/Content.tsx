@@ -210,11 +210,15 @@ function Content() {
                       <div className="mb-3">
                         <label className="form-label">Amount</label>
                         <input
-                          type="number"
+                          type="text"
+                          inputMode="numeric"
                           className="form-control"
                           value={editingItem.amount}
                           onChange={e =>
-                            setEditingItem({ ...editingItem, amount: Number(e.target.value) })
+                            setEditingItem({
+                              ...editingItem,
+                              amount: Number(e.target.value.replace(/\D/g, "")),
+                            })
                           }
                         />
                       </div>
