@@ -2,11 +2,11 @@ import React from 'react';
 
 function MainDashboard() {
   const transactions = [
-    { id: 1, title: 'Text line', type: 'Incoming', time: '10:42 PM', amount: '+ $409.00', date: '5 August, 2023' },
-    { id: 2, title: 'Text line', type: 'Outgoing', time: '08:42 PM', amount: '- $339.00', date: '5 August, 2023' },
-    { id: 3, title: 'Text line', type: 'Incoming', time: '10:42 PM', amount: '+ $409.00', date: '4 August, 2023' },
-    { id: 4, title: 'Text line', type: 'Outgoing', time: '08:42 PM', amount: '- $439.00', date: '4 August, 2023' },
-    { id: 5, title: 'Text line', type: 'Outgoing', time: '07:21 PM', amount: '- $731.00', date: '4 August, 2023' },
+    { id: 1, title: 'Text line', type: 'Incoming', time: '10:42 PM', amount: '+ Php409.00', date: '5 August, 2023' },
+    { id: 2, title: 'Text line', type: 'Outgoing', time: '08:42 PM', amount: '- Php339.00', date: '5 August, 2023' },
+    { id: 3, title: 'Text line', type: 'Incoming', time: '10:42 PM', amount: '+ Php409.00', date: '4 August, 2023' },
+    { id: 4, title: 'Text line', type: 'Outgoing', time: '08:42 PM', amount: '- Php439.00', date: '4 August, 2023' },
+    { id: 5, title: 'Text line', type: 'Outgoing', time: '07:21 PM', amount: '- Php731.00', date: '4 August, 2023' },
   ];
 
 
