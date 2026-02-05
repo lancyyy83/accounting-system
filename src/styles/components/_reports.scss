@@ -79,12 +79,6 @@
     cursor: pointer;
 }
 
-.report-type.active {
-    background: linear-gradient(180deg, $medium-spring, $apple-green);
-    color: $white;
-    border: none;
-}
-
 .format-buttons {
     display: flex;
     gap: 10px;
@@ -137,12 +131,8 @@
 }
 
 .preview-container {
-    border: 2px dashed $light-gray;
     border-radius: 14px;
-    padding: 16px;
     min-height: 260px;
-    background: $Seashell;
-    margin-top: 16px;
 }
 
 .preview-title {

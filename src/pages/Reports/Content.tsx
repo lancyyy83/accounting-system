@@ -128,15 +128,15 @@ function Content() {
               <div className="card-section">
                 <h6 className="section-title">Report Type</h6>
                 <div className="report-type-buttons">
-                  <button className={`report-type ${reportType === "income" ? "active" : ""}`} onClick={() => setReportType("income")}>Income Statement</button>
-                  <button className={`report-type ${reportType === "balance" ? "active" : ""}`} onClick={() => setReportType("balance")}>Balance Sheet</button>
-                  <button className={`report-type ${reportType === "cash" ? "active" : ""}`} onClick={() => setReportType("cash")}>Cash Flow Statement</button>
+                  <button className={`btn ${reportType === "income" ? "btn-primary" : "btn-outline-primary"}`} onClick={() => setReportType("income")}>Income Statement</button>
+                  <button className={`btn ${reportType === "balance" ? "btn-primary" : "btn-outline-primary"}`} onClick={() => setReportType("balance")}>Balance Sheet</button>
+                  <button className={`btn ${reportType === "cash" ? "btn-primary" : "btn-outline-primary"}`} onClick={() => setReportType("cash")}>Cash Flow Statement</button>
                 </div>
               </div>
 
               <div className="generate-preview-row">
                 <button
-                  className="btn-primary-green btn-sm"
+                  className="btn btn-primary btn-sm"
                   onClick={handleGeneratePreview}
                   disabled={!startDate || !endDate}
                 >
@@ -151,7 +151,7 @@ function Content() {
                   <div className="preview-container">
                     <span className="preview-title">Report Summary</span>
 
-                    <div className="report-preview">
+                    <div className="report-preview shadow">
                       {reportType === "income" && (
                         <>
                           <h6 className="fw-bold mb-2">Income Statement</h6>

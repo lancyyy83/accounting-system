@@ -37,6 +37,11 @@
 // Button styles
 
 .btn {
+    &:focus {
+        outline: none;
+        box-shadow: none;
+    }
+
     &.sidebar {
         height: 40px;
         width: 100%;
@@ -78,6 +83,17 @@
             cursor: not-allowed;
             transform: none;
             box-shadow: none;
+        }
+    }
+
+    &.btn-outline-primary {
+        padding: 0.875rem 1rem;
+        color: $green;
+        border: solid 1px $green;
+
+        &:hover {
+            background-color: $green;
+            color: $white;
         }
     }
 }

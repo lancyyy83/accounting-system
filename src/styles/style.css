@@ -31,6 +31,10 @@
   color: #6FAB23;
 }
 
+.btn:focus {
+  outline: none;
+  box-shadow: none;
+}
 .btn.sidebar {
   height: 40px;
   width: 100%;
@@ -67,6 +71,15 @@
   cursor: not-allowed;
   transform: none;
   box-shadow: none;
+}
+.btn.btn-outline-primary {
+  padding: 0.875rem 1rem;
+  color: #6FAB23;
+  border: solid 1px #6FAB23;
+}
+.btn.btn-outline-primary:hover {
+  background-color: #6FAB23;
+  color: #ffffff;
 }
 
 .icon-links {
@@ -898,12 +911,6 @@
   cursor: pointer;
 }
 
-.report-type.active {
-  background: linear-gradient(180deg, #9ad000, #86bf00);
-  color: #ffffff;
-  border: none;
-}
-
 .format-buttons {
   display: flex;
   gap: 10px;
@@ -954,12 +961,8 @@
 }
 
 .preview-container {
-  border: 2px dashed #f2f2f2;
   border-radius: 14px;
-  padding: 16px;
   min-height: 260px;
-  background: #f0f0f0;
-  margin-top: 16px;
 }
 
 .preview-title {
