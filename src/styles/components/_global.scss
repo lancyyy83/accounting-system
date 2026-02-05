@@ -63,6 +63,12 @@
         cursor: pointer;
         transition: all 0.3s ease;
 
+        &:hover {
+            background-color: darken($green, 5%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba($green, 0.3);
+        }
+
         &:active {
             transform: translateY(0);
         }
@@ -72,6 +78,39 @@
             cursor: not-allowed;
             transform: none;
             box-shadow: none;
+        }
+    }
+
+    &.btn-outline-primary {
+        padding: 0.875rem 1rem;
+        background-color: transparent;
+        color: $green;
+        font-size: 1rem;
+        font-weight: 600;
+        border: 2px solid $green;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+
+        &:hover {
+            background-color: rgba($green, 0.08);
+            transform: translateY(-1px);
+        }
+
+        &:active {
+            transform: translateY(0);
+        }
+
+        &:disabled {
+            border-color: #adb5bd;
+            color: #adb5bd;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+
+            &:hover {
+                background-color: transparent;
+            }
         }
     }
 

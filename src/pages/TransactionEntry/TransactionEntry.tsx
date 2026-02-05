@@ -67,79 +67,101 @@ const TransactionEntry: React.FC = () => {
               <div className="row g-4 mb-5">
                 <div className="col-lg-7">
                   <div className="unified-transaction-card shadow-main h-100">
-                    <div className="jev-header-area text-center">
-                      <h2 className="unified-title">Journal Entry Voucher(JEV)</h2>
-                      <div className="unified-divider"></div>
+                    <div className="jev-header-area">
+                      <div className="header-icon">
+                        <i className="bi bi-journal-text"></i>
+                      </div>
+                      <h2 className="unified-title">Journal Entry Voucher</h2>
+                      <p className="header-subtitle">Create and manage transaction entries</p>
                     </div>
 
                     <div className="unified-card-body p-4 pt-0">
                       <form className="unified-form mt-4">
-                        <div className="row mb-3 align-items-center">
-                          <label className="col-sm-4 text-end pe-4">Date:</label>
-                          <div className="col-sm-7">
-                            <input type="text" name="date" className="form-control" value={formData.date} onChange={handleInputChange} />
+                        <div className="form-group-modern">
+                          <label className="form-label-modern">
+                            <i className="bi bi-calendar3 me-2"></i>
+                            Date
+                          </label>
+                          <input type="text" name="date" className="form-control" value={formData.date} onChange={handleInputChange} />
+                        </div>
+
+                        <div className="form-group-modern">
+                          <label className="form-label-modern">
+                            <i className="bi bi-hash me-2"></i>
+                            UACS Code
+                          </label>
+                          <input type="text" name="uacsCode" className="form-control" value={formData.uacsCode} onChange={handleInputChange} />
+                        </div>
+
+                        <div className="form-group-modern">
+                          <label className="form-label-modern">
+                            <i className="bi bi-text-left me-2"></i>
+                            Description
+                          </label>
+                          <textarea name="description" className="form-control" rows={4} placeholder="Enter transaction description..." value={formData.description} onChange={handleInputChange}></textarea>
+                        </div>
+
+                        <div className="row g-3">
+                          <div className="col-md-6">
+                            <div className="form-group-modern">
+                              <label className="form-label-modern">
+                                <i className="bi bi-arrow-up-circle me-2"></i>
+                                Debit Amount
+                              </label>
+                              <input type="text" name="debitAmount" className="form-control" value={formData.debitAmount} onChange={handleInputChange} />
+                            </div>
+                          </div>
+                          <div className="col-md-6">
+                            <div className="form-group-modern">
+                              <label className="form-label-modern">
+                                <i className="bi bi-arrow-down-circle me-2"></i>
+                                Credit Amount
+                              </label>
+                              <input type="text" name="creditAmount" className="form-control" value={formData.creditAmount} onChange={handleInputChange} />
+                            </div>
                           </div>
                         </div>
 
-                        <div className="row mb-3 align-items-center">
-                          <label className="col-sm-4 text-end pe-4">UACS Code:</label>
-                          <div className="col-sm-7">
-                            <input type="text" name="uacsCode" className="form-control" value={formData.uacsCode} onChange={handleInputChange} />
-                          </div>
+                        <div className="form-group-modern">
+                          <label className="form-label-modern">
+                            <i className="bi bi-person-badge me-2"></i>
+                            Payee
+                          </label>
+                          <input type="text" name="payee" className="form-control" value={formData.payee} onChange={handleInputChange} />
                         </div>
 
-                        <div className="row mb-3">
-                          <label className="col-sm-4 text-end pe-4 pt-1">Description:</label>
-                          <div className="col-sm-7">
-                            <textarea name="description" className="form-control" rows={5} placeholder="Description" value={formData.description} onChange={handleInputChange}></textarea>
-                          </div>
+                        <div className="form-group-modern">
+                          <label className="form-label-modern">
+                            <i className="bi bi-bank me-2"></i>
+                            Fund Cluster
+                          </label>
+                          <input type="text" name="fundCluster" className="form-control" value={formData.fundCluster} onChange={handleInputChange} />
                         </div>
 
-                        <div className="row mb-3 align-items-center">
-                          <label className="col-sm-4 text-end pe-4">Debit Amount:</label>
-                          <div className="col-sm-7">
-                            <input type="text" name="debitAmount" className="form-control" value={formData.debitAmount} onChange={handleInputChange} />
-                          </div>
-                        </div>
-
-                        <div className="row mb-3 align-items-center">
-                          <label className="col-sm-4 text-end pe-4">Credit Amount:</label>
-                          <div className="col-sm-7">
-                            <input type="text" name="creditAmount" className="form-control" value={formData.creditAmount} onChange={handleInputChange} />
-                          </div>
-                        </div>
-
-                        <div className="row mb-3 align-items-center">
-                          <label className="col-sm-4 text-end pe-4">Payee:</label>
-                          <div className="col-sm-7">
-                            <input type="text" name="payee" className="form-control" value={formData.payee} onChange={handleInputChange} />
-                          </div>
-                        </div>
-
-                        <div className="row mb-3 align-items-center">
-                          <label className="col-sm-4 text-end pe-4">Fund Cluster:</label>
-                          <div className="col-sm-7">
-                            <input type="text" name="fundCluster" className="form-control" value={formData.fundCluster} onChange={handleInputChange} />
-                          </div>
-                        </div>
-
-                        <div className="row mb-4 align-items-center">
-                          <label className="col-sm-4 text-end pe-4">Attachment:</label>
-                          <div className="col-sm-7">
+                        <div className="form-group-modern">
+                          <label className="form-label-modern">
+                            <i className="bi bi-paperclip me-2"></i>
+                            Attachment
+                          </label>
+                          <div className="attachment-input-group">
                             <input type="text" className="form-control" value={formData.attachment} readOnly />
-                            <input type="file" ref={fileInputRef} style={{ display: 'none' }} onChange={(e) => {
-                              if (e.target.files?.[0]) setFormData({ ...formData, attachment: e.target.files[0].name });
-                            }} />
+                            <button type="button" className="btn-attachment" onClick={() => fileInputRef.current?.click()}>
+                              <i className="bi bi-folder2-open me-2"></i>
+                              Browse
+                            </button>
                           </div>
+                          <input type="file" ref={fileInputRef} style={{ display: 'none' }} onChange={(e) => {
+                            if (e.target.files?.[0]) setFormData({ ...formData, attachment: e.target.files[0].name });
+                          }} />
                         </div>
 
-                        <div className="d-flex justify-content-end gap-3 pe-5 mt-4">
-                          <button type="button" className="btn btn-primary" onClick={() => fileInputRef.current?.click()}>
-                            <i className="bi bi-folder2-open"></i>
-                            Choose File
+                        <div className="form-actions">
+                          <button type="button" className="btn btn-outline-primary" onClick={handleSaveDraft}>
+                            <i className="bi bi-file-earmark-plus"></i>
+                            Save to Draft
                           </button>
-                          <button type="button" className="btn btn-primary" onClick={handleSaveDraft}>
-                            <i className="bi bi-save"></i>
+                          <button type="button" className="btn btn-primary">
+                            <i className="bi bi-check-circle"></i>
                             Save
                           </button>
                         </div>
@@ -150,9 +172,12 @@ const TransactionEntry: React.FC = () => {
 
                 <div className="col-lg-5">
                   <div className="unified-transaction-card shadow-main h-100 d-flex flex-column">
-                    <div className="draft-header-area text-center">
+                    <div className="draft-header-area">
+                      <div className="header-icon">
+                        <i className="bi bi-list-ul"></i>
+                      </div>
                       <h2 className="unified-title">Draft List</h2>
-                      <div className="unified-divider"></div>
+                      <p className="header-subtitle">{draftList.length} draft {draftList.length === 1 ? 'entry' : 'entries'}</p>
                     </div>
 
                     <div className="unified-card-body p-0 d-flex flex-column flex-grow-1">
@@ -171,7 +196,10 @@ const TransactionEntry: React.FC = () => {
                               {draftList.map((d) => (
                                 <tr
                                   key={d.no}
-                                  onClick={() => setSelectedDraftId(d.no)}
+                                  onClick={() => {
+                                    setSelectedDraftId(d.no);
+                                    setShowModal(true);
+                                  }}
                                   className={selectedDraftId === d.no ? 'active' : ''}
                                 >
                                   <td className="td-bold-no">{d.no}</td>
@@ -183,17 +211,6 @@ const TransactionEntry: React.FC = () => {
                             </tbody>
                           </table>
                         </div>
-                      </div>
-
-                      <div className="p-4">
-                        <button
-                          className="btn btn-primary w-100"
-                          onClick={() => setShowModal(true)}
-                          disabled={!selectedDraftId && draftList.length === 0}
-                        >
-                          <i className="bi bi-eye"></i>
-                          View
-                        </button>
                       </div>
                     </div>
                   </div>
@@ -209,23 +226,54 @@ const TransactionEntry: React.FC = () => {
       {showModal && selectedEntry && (
         <div className="jev-modal-backdrop" onClick={() => setShowModal(false)}>
           <div className="jev-modal-box" onClick={e => e.stopPropagation()}>
-            <div className="modal-header border-bottom p-4 d-flex justify-content-between">
-              <h4 className="mb-0 fw-bold">JEV Detail View: {selectedEntry.jevNo}</h4>
-              <button className="btn-close" onClick={() => setShowModal(false)}></button>
+            <div className="modal-header-modern">
+              <div>
+                <h4 className="modal-title">Entry Details</h4>
+                <span className="modal-subtitle">{selectedEntry.jevNo}</span>
+              </div>
+              <button className="btn-close-modern" onClick={() => setShowModal(false)}>
+                <i className="bi bi-x-lg"></i>
+              </button>
             </div>
-            <div className="modal-body p-4">
-              <div className="row mb-2"><div className="col-5">Date:</div><div className="col-7 fw-bold">{selectedEntry.date}</div></div>
-              <div className="row mb-2"><div className="col-5">Payee:</div><div className="col-7 fw-bold">{selectedEntry.payee}</div></div>
-              <div className="row mb-2"><div className="col-5">UACS Code:</div><div className="col-7 fw-bold">{selectedEntry.uacsCode}</div></div>
-              <div className="row mb-2"><div className="col-5">Debit:</div><div className="col-7 fw-bold">{selectedEntry.debitAmount}</div></div>
-              <div className="row mb-2"><div className="col-5">Credit:</div><div className="col-7 fw-bold">{selectedEntry.creditAmount}</div></div>
-              <div className="row mb-2"><div className="col-5">Fund Cluster:</div><div className="col-7 fw-bold">{selectedEntry.fundCluster}</div></div>
-              <div className="mt-3 p-3 bg-light rounded text-muted"><strong>Description:</strong> {selectedEntry.description || 'N/A'}</div>
+            <div className="modal-body-modern">
+              <div className="detail-grid">
+                <div className="detail-item">
+                  <span className="detail-label"><i className="bi bi-calendar3 me-2"></i>Date</span>
+                  <span className="detail-value">{selectedEntry.date}</span>
+                </div>
+                <div className="detail-item">
+                  <span className="detail-label"><i className="bi bi-person-badge me-2"></i>Payee</span>
+                  <span className="detail-value">{selectedEntry.payee}</span>
+                </div>
+                <div className="detail-item">
+                  <span className="detail-label"><i className="bi bi-hash me-2"></i>UACS Code</span>
+                  <span className="detail-value">{selectedEntry.uacsCode}</span>
+                </div>
+                <div className="detail-item">
+                  <span className="detail-label"><i className="bi bi-arrow-up-circle me-2"></i>Debit Amount</span>
+                  <span className="detail-value amount-debit">₱ {selectedEntry.debitAmount}</span>
+                </div>
+                <div className="detail-item">
+                  <span className="detail-label"><i className="bi bi-arrow-down-circle me-2"></i>Credit Amount</span>
+                  <span className="detail-value amount-credit">₱ {selectedEntry.creditAmount}</span>
+                </div>
+                <div className="detail-item">
+                  <span className="detail-label"><i className="bi bi-bank me-2"></i>Fund Cluster</span>
+                  <span className="detail-value">{selectedEntry.fundCluster}</span>
+                </div>
+              </div>
+              <div className="description-box">
+                <div className="description-label"><i className="bi bi-text-left me-2"></i>Description</div>
+                <div className="description-content">{selectedEntry.description || 'No description provided'}</div>
+              </div>
             </div>
-            <div className="modal-footer border-top p-3 text-end">
-              <button className="btn btn-jev-action-solid" onClick={() => setShowModal(false)}>
-                <i className="bi bi-x-circle"></i>
+            <div className="modal-footer-modern">
+              <button className="btn btn-outline-primary" onClick={() => setShowModal(false)}>
                 Close
+              </button>
+              <button className="btn btn-primary">
+                <i className="bi bi-printer"></i>
+                Print
               </button>
             </div>
           </div>

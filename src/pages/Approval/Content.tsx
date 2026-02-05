@@ -38,17 +38,17 @@ function Content() {
   }, [showFilter]);
 
   const [pendingData, setPendingData] = useState<DataItem[]>([
-    { id: 1, jevNo: 'JEV-2026-0051', date: '2026-02-01', uacsCode: '5-02-03-010', description: 'Office supplies - pens, paper & toner Q1', amount: '₱12,450.00' },
-    { id: 2, jevNo: 'JEV-2026-0052', date: '2026-02-02', uacsCode: '5-01-04-010', description: 'Electricity bill - January 2026 consumption', amount: '₱42,380.00' },
-    { id: 3, jevNo: 'JEV-2026-0053', date: '2026-02-02', uacsCode: '5-02-05-020', description: 'Janitorial supplies - floor wax & disinfectants', amount: '₱18,450.00' },
-    { id: 4, jevNo: 'JEV-2026-0054', date: '2026-02-03', uacsCode: '5-02-99-990', description: 'Training materials - seminar kits & handouts', amount: '₱15,000.00' },
-    { id: 5, jevNo: 'JEV-2026-0055', date: '2026-02-04', uacsCode: '5-01-02-010', description: 'Water bill - January to February 2026', amount: '₱8,120.00' },
-    { id: 6, jevNo: 'JEV-2026-0056', date: '2026-02-05', uacsCode: '5-02-03-020', description: 'Printer ink cartridges & specialty paper', amount: '₱21,890.00' },
+    { id: 1, jevNo: 'OBR-2026-0051', date: '2026-02-01', uacsCode: '5-02-03-010', description: 'Office supplies - pens, paper & toner Q1', amount: '₱12,450.00' },
+    { id: 2, jevNo: 'OBR-2026-0052', date: '2026-02-02', uacsCode: '5-01-04-010', description: 'Electricity bill - January 2026 consumption', amount: '₱42,380.00' },
+    { id: 3, jevNo: 'OBR-2026-0053', date: '2026-02-02', uacsCode: '5-02-05-020', description: 'Janitorial supplies - floor wax & disinfectants', amount: '₱18,450.00' },
+    { id: 4, jevNo: 'OBR-2026-0054', date: '2026-02-03', uacsCode: '5-02-99-990', description: 'Training materials - seminar kits & handouts', amount: '₱15,000.00' },
+    { id: 5, jevNo: 'OBR-2026-0055', date: '2026-02-04', uacsCode: '5-01-02-010', description: 'Water bill - January to February 2026', amount: '₱8,120.00' },
+    { id: 6, jevNo: 'OBR-2026-0056', date: '2026-02-05', uacsCode: '5-02-03-020', description: 'Printer ink cartridges & specialty paper', amount: '₱21,890.00' },
   ]);
 
   const [finalApprovalData, setFinalApprovalData] = useState<DataItem[]>([
-    { id: 7, jevNo: 'JEV-2026-0045', date: '2026-01-28', uacsCode: '5-02-01-010', description: 'Office furniture - chairs and desks', amount: '₱85,000.00' },
-    { id: 8, jevNo: 'JEV-2026-0046', date: '2026-01-29', uacsCode: '5-01-03-010', description: 'Internet service - January 2026', amount: '₱3,500.00' },
+    { id: 7, jevNo: 'OBR-2026-0045', date: '2026-01-28', uacsCode: '5-02-01-010', description: 'Office furniture - chairs and desks', amount: '₱85,000.00' },
+    { id: 8, jevNo: 'OBR-2026-0046', date: '2026-01-29', uacsCode: '5-01-03-010', description: 'Internet service - January 2026', amount: '₱3,500.00' },
   ]);
 
   const baseData = activeTab === 'pending' ? pendingData : finalApprovalData;

@@ -44,7 +44,7 @@ function Content() {
   return (
     <div className="page-surface">
       <div className="content-wrapper">
-        <div className="budget-monitoring">
+        <div className="budget-monitoring shadow-main">
 
           <div className="d-flex justify-content-between align-items-center mb-4">
             <div>
