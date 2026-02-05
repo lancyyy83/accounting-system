@@ -18,7 +18,7 @@ interface DraftEntry {
 
 const TransactionEntry: React.FC = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [selectedDraftId, setSelectedDraftId] = useState<number | null>(null);
+  const [selectedDraftId, setSelectedDraftId] = useState<number | null>(1);
   const [showModal, setShowModal] = useState(false);
 
   const [formData, setFormData] = useState({
@@ -137,8 +137,14 @@ const TransactionEntry: React.FC = () => {
                       </div>
 
                       <div className="d-flex justify-content-end gap-3 pe-5 mt-4">
-                        <button type="button" className="btn btn-jev-action-outline" onClick={() => fileInputRef.current?.click()}>Choose File</button>
-                        <button type="button" className="btn btn-jev-action-solid" onClick={handleSaveDraft}>Save</button>
+                        <button type="button" className="btn btn-jev-action-solid" onClick={() => fileInputRef.current?.click()}>
+                          <i className="bi bi-folder2-open"></i>
+                          Choose File
+                        </button>
+                        <button type="button" className="btn btn-jev-action-solid" onClick={handleSaveDraft}>
+                          <i className="bi bi-save"></i>
+                          Save
+                        </button>
                       </div>
                     </form>
                   </div>
@@ -179,7 +185,14 @@ const TransactionEntry: React.FC = () => {
                     </div>
 
                     <div className="text-center mt-3">
-                      <button className="btn btn-jev-action-solid w-100" onClick={() => { if (selectedDraftId) setShowModal(true); }}>View</button>
+                      <button
+                        className="btn btn-jev-action-solid w-100"
+                        onClick={() => setShowModal(true)}
+                        disabled={!selectedDraftId && draftList.length === 0}
+                      >
+                        <i className="bi bi-eye"></i>
+                        View
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -208,7 +221,10 @@ const TransactionEntry: React.FC = () => {
               <div className="mt-3 p-3 bg-light rounded text-muted"><strong>Description:</strong> {selectedEntry.description || 'N/A'}</div>
             </div>
             <div className="modal-footer border-top p-3 text-end">
-              <button className="btn btn-jev-action-solid" onClick={() => setShowModal(false)}>Close</button>
+              <button className="btn btn-jev-action-solid" onClick={() => setShowModal(false)}>
+                <i className="bi bi-x-circle"></i>
+                Close
+              </button>
             </div>
           </div>
         </div>
