@@ -453,11 +453,6 @@
   gap: 0.5rem;
 }
 
-.page-surface {
-  background-color: #f2f2f2;
-  min-height: calc(100vh - 80px);
-}
-
 .content-wrapper {
   padding: 24px;
 }
@@ -579,11 +574,6 @@
 .btn-cancel:focus, .btn-cancel:focus-visible {
   outline: none;
   box-shadow: none;
-}
-
-.page-surface {
-  background-color: #f2f2f2;
-  min-height: calc(100vh - 80px);
 }
 
 .content-wrapper {
@@ -850,7 +840,6 @@
   padding: 20px;
   background-color: #ffffff;
   border-radius: 18px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
 }
 .reports-module .reports-main-grid {
   display: grid;
