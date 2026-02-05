@@ -1,0 +1,204 @@
+.reports-module {
+    max-width: calc(100vw - 280px);
+    padding: 20px;
+    background-color: $white;
+    border-radius: 18px;
+    box-shadow: 0 6px 18px rgba($black, 0.06);
+}
+
+.reports-main-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 22px;
+}
+
+.report-card {
+    background: $white;
+    padding: 22px;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+}
+
+.left-card {
+    box-shadow: 0 4px 14px rgba($black, 0.04);
+}
+
+.right-card {
+    background: linear-gradient(180deg, $white, $light-gray);
+    border: 1px solid $light-gray;
+    box-shadow: 0 10px 24px rgba($black, 0.05);
+}
+
+.section-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: $gray;
+}
+
+.section-divider {
+    height: 1px;
+    background: $silver-lining;
+    margin: 18px 0;
+}
+
+.block-title {
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: $gray;
+    text-transform: uppercase;
+}
+
+.date-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.date-separator {
+    font-size: 12px;
+    color: $gray;
+}
+
+.report-type-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 6px;
+}
+
+.report-type {
+    background: $Seashell;
+    border: 1px solid $silver-lining;
+    color: $gray;
+    padding: 12px;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.report-type.active {
+    background: linear-gradient(180deg, $medium-spring, $apple-green);
+    color: $white;
+    border: none;
+}
+
+.format-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.format-btn {
+    flex: 1;
+    border: 1px solid $silver-lining;
+    padding: 10px;
+    border-radius: 10px;
+    background: $Seashell;
+    color: $gray;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.format-btn.active {
+    background: linear-gradient(180deg, $medium-spring, $apple-green);
+    color: $white;
+    border: none;
+}
+
+.generate-preview-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 14px;
+}
+
+.btn-generate {
+    height: 34px;
+    padding: 0 16px;
+    border-radius: 8px;
+    border: none;
+    font-size: 13px;
+    font-weight: 700;
+
+    background: $silver-lining;
+    color: $gray;
+    cursor: not-allowed;
+
+    transition: none;
+    transform: none;
+    box-shadow: none;
+}
+
+.btn-generate.active {
+    background: linear-gradient(180deg, $medium-spring, $apple-green);
+    color: $white;
+    cursor: pointer;
+}
+
+.preview-container {
+    border: 2px dashed $light-gray;
+    border-radius: 14px;
+    padding: 16px;
+    min-height: 260px;
+    background: $Seashell;
+    margin-top: 16px;
+}
+
+.preview-title {
+    font-size: 12px;
+    color: $gray;
+    display: block;
+    margin-bottom: 10px;
+}
+
+.preview-divider {
+    height: 1px;
+    background: $silver-lining;
+    margin: 18px 0;
+}
+
+.report-preview {
+    background: $white;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 2px 10px rgba($black, 0.04);
+}
+
+.export-download {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 18px;
+}
+
+.btn-download {
+    width: 100%;
+    background: linear-gradient(180deg, $medium-spring, $apple-green);
+    color: $white;
+    border: none;
+    padding: 12px;
+    border-radius: 10px;
+    font-weight: 700;
+}
+
+button:disabled,
+.btn-download:disabled {
+    background: $silver-lining !important;
+    color: $gray !important;
+    border: none;
+    cursor: not-allowed;
+    opacity: 1;
+}
+
+.cash-row {
+    display: flex;
+    justify-content: space-between;
+    margin: 6px 0;
+    font-size: 14px;
+}
+
+@media (max-width: 1100px) {
+    .reports-main-grid {
+        grid-template-columns: 1fr;
+    }
+}

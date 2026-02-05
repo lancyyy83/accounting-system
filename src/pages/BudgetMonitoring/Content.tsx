@@ -17,11 +17,13 @@ function Content() {
   const [editingItem, setEditingItem] = useState<BudgetItem | null>(null)
 
   const [data, setData] = useState<BudgetItem[]>([
-    { id: 1, ref: "ALLT-00000", date: "07 Aug, 4:32 pm", code: "5-02-03", description: "Office Supplies", amount: 1000 },
+    { id: 1, ref: "ALLT-000001", date: "07 Aug, 4:32 pm", code: "5-02-03", description: "Office Supplies", amount: 1000 },
     { id: 2, ref: "ALLT-000002", date: "07 Aug, 4:32 pm", code: "5-02-04", description: "Maintenance Supplies", amount: 500 },
     { id: 3, ref: "ALLT-000003", date: "07 Aug, 4:32 pm", code: "5-02-05", description: "General Items", amount: 700 },
     { id: 4, ref: "ALLT-000004", date: "07 Aug, 4:32 pm", code: "5-02-06", description: "Office Supplies", amount: 1100 },
     { id: 5, ref: "ALLT-000005", date: "07 Aug, 4:32 pm", code: "5-02-07", description: "Stationery Items", amount: 1200 },
+    { id: 6, ref: "ALLT-000006", date: "07 Aug, 4:32 pm", code: "5-02-08", description: "Printing Supplies", amount: 950 },
+    { id: 7, ref: "ALLT-000007", date: "07 Aug, 4:32 pm", code: "5-02-09", description: "Cleaning Materials", amount: 650 },
   ])
 
   const parseItemDate = (dateStr: string) => {
