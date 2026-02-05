@@ -65,134 +65,140 @@ const TransactionEntry: React.FC = () => {
               <Nav />
 
               <div className="transaction-entry-header mb-2 mt-2">
-                <span className="breadcrumb-label">TRANSACTION ENTRY</span>
+                <span className="breadcrumb-label"></span>
               </div>
 
-              <div className="unified-transaction-card shadow-sm mb-5">
-                <div className="row h-100 g-0">
-                  <div className="col-lg-7 p-4 border-end">
+              <div className="row g-4 mb-5">
+                <div className="col-lg-7">
+                  <div className="unified-transaction-card shadow-sm h-100">
                     <div className="jev-header-area text-center">
                       <h2 className="unified-title">Journal Entry Voucher(JEV)</h2>
                       <div className="unified-divider"></div>
                     </div>
 
-                    <form className="unified-form mt-4">
-                      <div className="row mb-3 align-items-center">
-                        <label className="col-sm-4 text-end pe-4">Date:</label>
-                        <div className="col-sm-7">
-                          <input type="text" name="date" className="form-control" value={formData.date} onChange={handleInputChange} />
+                    <div className="unified-card-body p-4 pt-0">
+                      <form className="unified-form mt-4">
+                        <div className="row mb-3 align-items-center">
+                          <label className="col-sm-4 text-end pe-4">Date:</label>
+                          <div className="col-sm-7">
+                            <input type="text" name="date" className="form-control" value={formData.date} onChange={handleInputChange} />
+                          </div>
                         </div>
-                      </div>
 
-                      <div className="row mb-3 align-items-center">
-                        <label className="col-sm-4 text-end pe-4">UACS Code:</label>
-                        <div className="col-sm-7">
-                          <input type="text" name="uacsCode" className="form-control" value={formData.uacsCode} onChange={handleInputChange} />
+                        <div className="row mb-3 align-items-center">
+                          <label className="col-sm-4 text-end pe-4">UACS Code:</label>
+                          <div className="col-sm-7">
+                            <input type="text" name="uacsCode" className="form-control" value={formData.uacsCode} onChange={handleInputChange} />
+                          </div>
                         </div>
-                      </div>
 
-                      <div className="row mb-3">
-                        <label className="col-sm-4 text-end pe-4 pt-1">Description:</label>
-                        <div className="col-sm-7">
-                          <textarea name="description" className="form-control" rows={5} placeholder="Description" value={formData.description} onChange={handleInputChange}></textarea>
+                        <div className="row mb-3">
+                          <label className="col-sm-4 text-end pe-4 pt-1">Description:</label>
+                          <div className="col-sm-7">
+                            <textarea name="description" className="form-control" rows={5} placeholder="Description" value={formData.description} onChange={handleInputChange}></textarea>
+                          </div>
                         </div>
-                      </div>
 
-                      <div className="row mb-3 align-items-center">
-                        <label className="col-sm-4 text-end pe-4">Debit Amount:</label>
-                        <div className="col-sm-7">
-                          <input type="text" name="debitAmount" className="form-control" value={formData.debitAmount} onChange={handleInputChange} />
+                        <div className="row mb-3 align-items-center">
+                          <label className="col-sm-4 text-end pe-4">Debit Amount:</label>
+                          <div className="col-sm-7">
+                            <input type="text" name="debitAmount" className="form-control" value={formData.debitAmount} onChange={handleInputChange} />
+                          </div>
                         </div>
-                      </div>
 
-                      <div className="row mb-3 align-items-center">
-                        <label className="col-sm-4 text-end pe-4">Credit Amount:</label>
-                        <div className="col-sm-7">
-                          <input type="text" name="creditAmount" className="form-control" value={formData.creditAmount} onChange={handleInputChange} />
+                        <div className="row mb-3 align-items-center">
+                          <label className="col-sm-4 text-end pe-4">Credit Amount:</label>
+                          <div className="col-sm-7">
+                            <input type="text" name="creditAmount" className="form-control" value={formData.creditAmount} onChange={handleInputChange} />
+                          </div>
                         </div>
-                      </div>
 
-                      <div className="row mb-3 align-items-center">
-                        <label className="col-sm-4 text-end pe-4">Payee:</label>
-                        <div className="col-sm-7">
-                          <input type="text" name="payee" className="form-control" value={formData.payee} onChange={handleInputChange} />
+                        <div className="row mb-3 align-items-center">
+                          <label className="col-sm-4 text-end pe-4">Payee:</label>
+                          <div className="col-sm-7">
+                            <input type="text" name="payee" className="form-control" value={formData.payee} onChange={handleInputChange} />
+                          </div>
                         </div>
-                      </div>
 
-                      <div className="row mb-3 align-items-center">
-                        <label className="col-sm-4 text-end pe-4">Fund Cluster:</label>
-                        <div className="col-sm-7">
-                          <input type="text" name="fundCluster" className="form-control" value={formData.fundCluster} onChange={handleInputChange} />
+                        <div className="row mb-3 align-items-center">
+                          <label className="col-sm-4 text-end pe-4">Fund Cluster:</label>
+                          <div className="col-sm-7">
+                            <input type="text" name="fundCluster" className="form-control" value={formData.fundCluster} onChange={handleInputChange} />
+                          </div>
                         </div>
-                      </div>
 
-                      <div className="row mb-4 align-items-center">
-                        <label className="col-sm-4 text-end pe-4">Attachment:</label>
-                        <div className="col-sm-7">
-                          <input type="text" className="form-control" value={formData.attachment} readOnly />
-                          <input type="file" ref={fileInputRef} style={{ display: 'none' }} onChange={(e) => {
-                            if (e.target.files?.[0]) setFormData({ ...formData, attachment: e.target.files[0].name });
-                          }} />
+                        <div className="row mb-4 align-items-center">
+                          <label className="col-sm-4 text-end pe-4">Attachment:</label>
+                          <div className="col-sm-7">
+                            <input type="text" className="form-control" value={formData.attachment} readOnly />
+                            <input type="file" ref={fileInputRef} style={{ display: 'none' }} onChange={(e) => {
+                              if (e.target.files?.[0]) setFormData({ ...formData, attachment: e.target.files[0].name });
+                            }} />
+                          </div>
                         </div>
-                      </div>
 
-                      <div className="d-flex justify-content-end gap-3 pe-5 mt-4">
-                        <button type="button" className="btn btn-jev-action-solid" onClick={() => fileInputRef.current?.click()}>
-                          <i className="bi bi-folder2-open"></i>
-                          Choose File
-                        </button>
-                        <button type="button" className="btn btn-jev-action-solid" onClick={handleSaveDraft}>
-                          <i className="bi bi-save"></i>
-                          Save
-                        </button>
-                      </div>
-                    </form>
+                        <div className="d-flex justify-content-end gap-3 pe-5 mt-4">
+                          <button type="button" className="btn btn-jev-action-solid" onClick={() => fileInputRef.current?.click()}>
+                            <i className="bi bi-folder2-open"></i>
+                            Choose File
+                          </button>
+                          <button type="button" className="btn btn-jev-action-solid" onClick={handleSaveDraft}>
+                            <i className="bi bi-save"></i>
+                            Save
+                          </button>
+                        </div>
+                      </form>
+                    </div>
                   </div>
+                </div>
 
-                  <div className="col-lg-5 p-4 d-flex flex-column">
+                <div className="col-lg-5">
+                  <div className="unified-transaction-card shadow-sm h-100 d-flex flex-column">
                     <div className="draft-header-area text-center">
                       <h2 className="unified-title">Draft List</h2>
                       <div className="unified-divider"></div>
                     </div>
 
-                    <div className="unified-draft-table-box mt-2 flex-grow-1">
-                      <div className="unified-scroller">
-                        <table className="table bold-draft-table">
-                          <thead>
-                            <tr>
-                              <th className="th-sticky-no">No</th>
-                              <th className="th-sticky-jev">JEV No.</th>
-                              <th>Date</th>
-                              <th>UACS Fund</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {draftList.map((d) => (
-                              <tr
-                                key={d.no}
-                                onClick={() => setSelectedDraftId(d.no)}
-                                className={selectedDraftId === d.no ? 'active' : ''}
-                              >
-                                <td className="td-bold-no">{d.no}</td>
-                                <td className="td-bold-jev">{d.jevNo}</td>
-                                <td>{d.date}</td>
-                                <td>{d.uacsCode}</td>
+                    <div className="unified-card-body p-4 pt-0 d-flex flex-column flex-grow-1">
+                      <div className="unified-draft-table-box mt-2 flex-grow-1">
+                        <div className="unified-scroller">
+                          <table className="table bold-draft-table">
+                            <thead>
+                              <tr>
+                                <th className="th-sticky-no">No</th>
+                                <th className="th-sticky-jev">JEV No.</th>
+                                <th>Date</th>
+                                <th>UACS Fund</th>
                               </tr>
-                            ))}
-                          </tbody>
-                        </table>
+                            </thead>
+                            <tbody>
+                              {draftList.map((d) => (
+                                <tr
+                                  key={d.no}
+                                  onClick={() => setSelectedDraftId(d.no)}
+                                  className={selectedDraftId === d.no ? 'active' : ''}
+                                >
+                                  <td className="td-bold-no">{d.no}</td>
+                                  <td className="td-bold-jev">{d.jevNo}</td>
+                                  <td>{d.date}</td>
+                                  <td>{d.uacsCode}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
                       </div>
-                    </div>
 
-                    <div className="text-center mt-3">
-                      <button
-                        className="btn btn-jev-action-solid w-100"
-                        onClick={() => setShowModal(true)}
-                        disabled={!selectedDraftId && draftList.length === 0}
-                      >
-                        <i className="bi bi-eye"></i>
-                        View
-                      </button>
+                      <div className="text-center mt-3">
+                        <button
+                          className="btn btn-jev-action-solid w-100"
+                          onClick={() => setShowModal(true)}
+                          disabled={!selectedDraftId && draftList.length === 0}
+                        >
+                          <i className="bi bi-eye"></i>
+                          View
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
