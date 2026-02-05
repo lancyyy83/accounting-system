@@ -509,6 +509,47 @@
 .approval-queue .btn-primary:focus {
   box-shadow: 0 0 0 0.2rem rgba(154, 208, 0, 0.4);
 }
+.approval-queue .summary-modal {
+  max-width: 600px;
+}
+.approval-queue .summary-table-container {
+  max-height: 300px;
+  overflow-y: auto;
+}
+.approval-queue .summary-totals {
+  margin-top: 1rem;
+  padding: 1rem;
+  background-color: #f2f2f2;
+  border-radius: 12px;
+}
+.approval-queue .total-amount {
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: #6FAB23;
+}
+.approval-queue .badge-tab {
+  background-color: #9ad000;
+  color: #ffffff;
+  font-weight: 500;
+  font-size: 0.75rem;
+}
+.approval-queue .success-modal {
+  max-width: 340px;
+}
+.approval-queue .success-icon-wrapper {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto;
+  background: linear-gradient(135deg, #9ad000 0%, #86bf00 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.approval-queue .success-icon-wrapper i {
+  font-size: 2.5rem;
+  color: #ffffff;
+}
 
 .page-surface {
   background-color: #f2f2f2;

@@ -17,6 +17,8 @@ function Content() {
   const [showFilter, setShowFilter] = useState(false);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
+  const [showSummary, setShowSummary] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
 
   const [pendingData, setPendingData] = useState<DataItem[]>([
     { id: 1, jevNo: 'JEV-2026-0051', date: '2026-02-01', uacsCode: '5-02-03-010', description: 'Office supplies - pens, paper & toner Q1', amount: '₱12,450.00' },
@@ -63,8 +65,29 @@ function Content() {
     }
   };
 
-  const handleVerifySelected = () => {
-    console.log('Verify selected:', selectedRows);
+  const handleViewSelected = () => {
+    setShowSummary(true);
+  };
+
+  const getSelectedItems = (): DataItem[] => {
+    return baseData.filter(item => selectedRows.includes(item.id));
+  };
+
+  const calculateTotal = (items: DataItem[]): string => {
+    const total = items.reduce((sum, item) => {
+      const amount = parseFloat(item.amount.replace(/[₱,]/g, ''));
+      return sum + amount;
+    }, 0);
+    return `₱${total.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  };
+
+  const handleSaveChanges = () => {
+    setShowSummary(false);
+    setShowSuccess(true);
+    setTimeout(() => {
+      setShowSuccess(false);
+      setSelectedRows([]);
+    }, 2500);
   };
 
   const handleEdit = (id: number) => {
@@ -91,11 +114,11 @@ function Content() {
             <div className="d-flex align-items-center gap-2">
               {selectedRows.length > 0 && (
                 <button
-                  className="btn btn-success rounded-pill"
-                  onClick={handleVerifySelected}
+                  className="btn btn-primary rounded-pill"
+                  onClick={handleViewSelected}
                 >
-                  <i className="bi bi-check-circle me-1"></i>
-                  Verify Selected ({selectedRows.length})
+                  <i className="bi bi-eye me-1"></i>
+                  View Selected ({selectedRows.length})
                 </button>
               )}
             </div>
@@ -344,6 +367,100 @@ function Content() {
                       >
                         Save Changes
                       </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="modal-backdrop fade show"></div>
+            </>
+          )}
+
+          {showSummary && (
+            <>
+              <div className="modal fade show d-block" tabIndex={-1}>
+                <div className="modal-dialog modal-dialog-centered summary-modal">
+                  <div className="modal-content rounded-4 border-0 shadow">
+                    <div className="modal-header">
+                      <h5 className="modal-title">
+                        Selected Items Summary
+                        <span className="badge badge-tab ms-2 rounded-pill">
+                          {activeTab === 'pending' ? 'Pending' : 'Final Approval'}
+                        </span>
+                      </h5>
+                      <button className="btn-close" onClick={() => setShowSummary(false)} />
+                    </div>
+
+                    <div className="modal-body">
+                      <div className="table-responsive summary-table-container">
+                        <table className="table table-sm align-middle mb-0">
+                          <thead className="table-light sticky-top">
+                            <tr>
+                              <th>Reference</th>
+                              <th>Date</th>
+                              <th>Description</th>
+                              <th className="text-end">Amount</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {getSelectedItems().map((item) => (
+                              <tr key={item.id}>
+                                <td className="fw-medium">{item.jevNo}</td>
+                                <td className="text-muted">{item.date}</td>
+                                <td>{item.description}</td>
+                                <td className="text-end fw-semibold">{item.amount}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+
+                      <div className="summary-totals">
+                        <div className="d-flex justify-content-between align-items-center">
+                          <div>
+                            <span className="text-muted">Total Items:</span>
+                            <span className="fw-semibold ms-2">{getSelectedItems().length}</span>
+                          </div>
+                          <div>
+                            <span className="text-muted">Total Amount:</span>
+                            <span className="total-amount ms-2">
+                              {calculateTotal(getSelectedItems())}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="modal-footer">
+                      <button className="btn btn-light" onClick={() => setShowSummary(false)}>
+                        Cancel
+                      </button>
+                      <button className="btn btn-primary" onClick={handleSaveChanges}>
+                        <i className="bi bi-check-circle me-1"></i>
+                        Save Changes
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="modal-backdrop fade show"></div>
+            </>
+          )}
+
+          {showSuccess && (
+            <>
+              <div className="modal fade show d-block" tabIndex={-1}>
+                <div className="modal-dialog modal-dialog-centered success-modal">
+                  <div className="modal-content rounded-4 border-0 shadow text-center">
+                    <div className="modal-body py-5">
+                      <div className="success-icon-wrapper mb-3">
+                        <i className="bi bi-check-lg"></i>
+                      </div>
+                      <h5 className="fw-bold mb-2">Success!</h5>
+                      <p className="text-muted mb-0">
+                        {activeTab === 'pending' ? 'Items have been verified successfully.' : 'Items have been approved successfully.'}
+                      </p>
                     </div>
                   </div>
                 </div>

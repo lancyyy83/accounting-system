@@ -199,4 +199,55 @@
             box-shadow: 0 0 0 0.2rem rgba($medium-spring, 0.4);
         }
     }
+
+    // Summary Modal
+    .summary-modal {
+        max-width: 600px;
+    }
+
+    .summary-table-container {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+
+    .summary-totals {
+        margin-top: 1rem;
+        padding: 1rem;
+        background-color: $light-gray;
+        border-radius: 12px;
+    }
+
+    .total-amount {
+        font-weight: 700;
+        font-size: 1.25rem;
+        color: $green;
+    }
+
+    .badge-tab {
+        background-color: $medium-spring;
+        color: $white;
+        font-weight: 500;
+        font-size: 0.75rem;
+    }
+
+    // Success Modal
+    .success-modal {
+        max-width: 340px;
+    }
+
+    .success-icon-wrapper {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto;
+        background: linear-gradient(135deg, $medium-spring 0%, $apple-green 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        i {
+            font-size: 2.5rem;
+            color: $white;
+        }
+    }
 }
