@@ -1,0 +1,222 @@
+.transaction-entry-header {
+    padding: 10px 0;
+
+    .breadcrumb-label {
+        font-weight: 500;
+        color: $gray;
+        letter-spacing: 1.5px;
+        font-size: 13px;
+        text-transform: uppercase;
+        font-family: 'Poppins', sans-serif;
+        opacity: 0.6;
+    }
+}
+
+.unified-transaction-card {
+    background-color: $white;
+    border-radius: 12px;
+    border: none;
+    min-height: 720px;
+    box-shadow: 0 4px 20px rgba($black, 0.04);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+
+    .unified-title {
+        font-weight: 600;
+        color: $gray;
+        font-size: 20px;
+        margin-bottom: 5px;
+    }
+
+    .unified-divider {
+        border-top: 1px solid $light-gray;
+        width: 100%;
+        margin: 10px 0;
+    }
+}
+
+.unified-form {
+    label {
+        font-weight: 500;
+        color: $gray;
+        font-size: 14px;
+    }
+
+    .form-control {
+        background-color: $white;
+        border: 1px solid $light-gray;
+        border-radius: 8px;
+        padding: 10px 15px;
+        font-size: 14px;
+        color: $black;
+        transition: all 0.3s ease;
+
+        &:focus {
+            border-color: $green;
+            box-shadow: 0 0 0 3px rgba($green, 0.1);
+            outline: none;
+        }
+    }
+
+    textarea.form-control {
+        resize: none;
+    }
+}
+
+.unified-draft-table-box {
+    background-color: $white;
+    border-radius: 10px;
+    border: 1px solid $light-gray;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    height: 100%;
+    min-height: 520px;
+}
+
+.unified-scroller {
+    overflow-y: auto;
+    overflow-x: auto;
+    flex-grow: 1;
+    width: 100%;
+
+    &::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background: $muted-gray;
+        border-radius: 10px;
+    }
+}
+
+.bold-draft-table {
+    width: 100%;
+    margin-bottom: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+
+    thead th {
+        font-size: 13px;
+        font-weight: 600;
+        color: $gray;
+        padding: 12px 10px;
+        background-color: $Seashell;
+        border-bottom: 1px solid $light-gray;
+        text-align: center;
+        white-space: nowrap;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+
+        &.th-sticky-no {
+            width: 50px;
+            border-right: 1px solid $light-gray !important;
+        }
+
+        &.th-sticky-jev {
+            width: 150px;
+        }
+    }
+
+    tbody td {
+        font-size: 13px;
+        font-weight: 500;
+        color: $black;
+        padding: 12px 10px;
+        text-align: center;
+        vertical-align: middle;
+        border-bottom: 1px solid $light-gray;
+        white-space: nowrap;
+
+        &.td-bold-no {
+            border-right: 1px solid $light-gray !important;
+            font-weight: 600;
+        }
+
+        &.td-bold-jev {
+            font-weight: 600;
+            color: $black;
+        }
+    }
+
+    tbody tr {
+        cursor: pointer;
+        transition: background 0.2s;
+
+        &:hover {
+            background-color: $silver-lining;
+        }
+
+        &.active {
+            background-color: rgba($green, 0.05);
+
+            td {
+                color: $green;
+            }
+
+            .td-bold-no,
+            .td-bold-jev {
+                color: $green;
+            }
+        }
+    }
+}
+
+.btn-jev-action-solid {
+    background-color: $green;
+    color: $white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 24px;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.3s ease;
+
+    &:hover {
+        background-color: darken($green, 8%);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba($green, 0.2);
+        color: $white;
+    }
+}
+
+.btn-jev-action-outline {
+    background-color: transparent;
+    color: $green;
+    border: 1px solid $green;
+    border-radius: 8px;
+    padding: 10px 24px;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.3s ease;
+
+    &:hover {
+        background-color: rgba($green, 0.05);
+        border-color: darken($green, 5%);
+    }
+}
+
+.jev-modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba($black, 0.3);
+    backdrop-filter: blur(2px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+.jev-modal-box {
+    background: $white;
+    width: 480px;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba($black, 0.1);
+    border: 1px solid $light-gray;
+}
