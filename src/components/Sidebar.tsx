@@ -14,6 +14,11 @@ function Sidebar({ activeButton }: { activeButton: string }) {
     path: '/budget-monitoring',
   },
   {
+    label: 'Obligation Requests',
+    icon: <i className="bi bi-file-earmark-text"></i>,
+    path: '/obligation-requests',
+  },
+  {
     label: 'Transaction Entry',
     icon: <i className="bi bi-journal-plus"></i>,
     path: '/transaction-entry',

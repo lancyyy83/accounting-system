@@ -9,6 +9,7 @@ import AssetRegistry from './pages/AssetRegistry/AssetRegistry'
 import Reports from './pages/Reports/Reports'
 import Settings from './pages/Settings/Setting'
 import BudgetControl from './pages/Reports/modules/BudgetControl/BudgetControl'
+import Obligation from './pages/Obr/ObligationRequest'
 
 function App() {
 
@@ -22,6 +23,7 @@ function App() {
         <Route path="/transaction-entry" element={<TransactionEntry />} />
         <Route path="/approval-queue" element={<Approval />} />
         <Route path="/asset-registry" element={<AssetRegistry />} />
+        <Route path="/obligation-requests" element={<Obligation />} />
         <Route path="/reports-gallery" element={<Reports />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/settings/budget-control" element={<BudgetControl />} />
