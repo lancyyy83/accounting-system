@@ -63,12 +63,6 @@
         cursor: pointer;
         transition: all 0.3s ease;
 
-        &:hover {
-            background-color: darken($green, 8%);
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba($green, 0.3);
-        }
-
         &:active {
             transform: translateY(0);
         }

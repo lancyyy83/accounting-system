@@ -1,114 +1,269 @@
-$white: #ffffff;
-$black: #000000;
-$gray: #495057;
-$light-gray: #f2f2f2;
-$green: #6FAB23;
+.page-surface {
+    background-color: $light-gray;
+    min-height: calc(100vh - 80px);
+}
 
-.content-container {
-  h2 {
-    color: $gray;
-    font-weight: 600;
-    font-size: 1.75rem;
-  }
+.content-wrapper {
+    padding: 24px;
+}
 
-  .nav-tabs {
-    border-bottom: none;
+.approval-queue {
+    position: relative;
+    max-width: calc(100vw - 280px);
+    margin: 24px;
+    padding: 24px;
 
-    .nav-item {
-      margin-bottom: 0;
+    background-color: $white;
+    border-radius: 20px;
 
-      .nav-link {
-        border-radius: 0;
-        padding: 0.75rem 1.5rem;
-        transition: all 0.3s ease;
+    box-shadow: 0 6px 18px rgba($black, 0.06);
 
-        &:hover {
-          opacity: 0.9;
-        }
-
-        &.active {
-          background-color: $green !important;
-          color: $white !important;
-        }
-      }
+    h5 {
+        margin-bottom: 4px;
     }
-  }
 
-  .table-responsive {
-    background: $white;
-    border-radius: 4px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    .mb-4 {
+        margin-bottom: 1rem !important;
+    }
+
+    .mb-3 {
+        margin-bottom: 0.75rem !important;
+    }
+
+    .tab-buttons {
+        display: flex;
+        background-color: $Seashell;
+        border-radius: 999px;
+        padding: 4px;
+
+        .tab-btn {
+            padding: 8px 20px;
+            border: none;
+            background: transparent;
+            border-radius: 999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: $gray;
+            cursor: pointer;
+            transition: all 0.2s ease;
+
+            &:hover {
+                color: $medium-spring;
+            }
+
+            &.active {
+                background-color: $white;
+                color: $medium-spring;
+                font-weight: 600;
+                box-shadow: 0 2px 4px rgba($black, 0.1);
+            }
+        }
+    }
 
     .table {
-      margin-bottom: 0;
+        margin-bottom: 0;
+        background-color: transparent;
 
-      thead {
-        th {
-          background-color: $light-gray;
-          border-bottom: 2px solid #dee2e6;
-          font-weight: 600;
-          color: $gray;
-          padding: 1rem;
-
-          input[type="checkbox"] {
-            cursor: pointer;
-            width: 16px;
-            height: 16px;
-          }
-        }
-      }
-
-      tbody {
-        tr {
-          transition: background-color 0.2s ease;
-
-          &:hover {
-            background-color: #f8f9fa;
-          }
-
-          td {
-            padding: 0.875rem 1rem;
+        th,
+        td {
+            padding: 14px 16px;
             vertical-align: middle;
-            color: $gray;
-
-            input[type="checkbox"] {
-              cursor: pointer;
-              width: 16px;
-              height: 16px;
-            }
-          }
-
-          td:first-child {
-            width: 50px;
-          }
-
-          td:last-child {
-            font-weight: 600;
-          }
         }
-      }
+
+        td {
+            font-size: 0.95rem;
+        }
+
+        tbody {
+            tr {
+                background-color: $white;
+
+                &:not(:last-child) {
+                    border-bottom: 1px solid $silver-lining;
+                }
+            }
+        }
     }
-  }
 
-  .btn {
-    font-weight: 500;
-    border: none;
-    border-radius: 4px;
-    padding: 0.5rem 1.5rem;
-    transition: all 0.3s ease;
+    .table-header-green {
+        th {
+            background: linear-gradient(180deg, $medium-spring, $apple-green);
+            color: $white;
+            font-weight: 600;
+            border-bottom: none;
 
-    &:hover:not(:disabled) {
-      transform: translateY(-1px);
-      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            &:first-child {
+                border-top-left-radius: 12px;
+            }
+
+            &:last-child {
+                border-top-right-radius: 12px;
+            }
+        }
     }
 
-    &:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-  }
+    .form-check-input {
+        accent-color: $green;
 
-  .gap-2 {
-    gap: 0.5rem;
-  }
+        &:checked {
+            background-color: $green;
+            border-color: $green;
+
+            &::before {
+                content: "✓";
+                display: block;
+                color: $white;
+                font-size: 14px;
+                font-weight: 700;
+                text-align: center;
+                line-height: 1.2;
+            }
+        }
+    }
+
+    .edit-btn {
+        background-color: rgba($money-green, 0.12);
+        color: $money-green;
+        border: none;
+        width: 34px;
+        height: 34px;
+        padding: 0;
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        border-radius: 999px;
+        transition: all 0.2s ease;
+
+        i {
+            font-size: 1rem;
+        }
+
+        &:hover {
+            background-color: $money-green;
+            color: $white;
+        }
+
+        &:focus {
+            box-shadow: 0 0 0 0.15rem rgba($money-green, 0.25);
+        }
+    }
+
+    // Button styles
+    .btn-success {
+        background-color: $money-green;
+        border-color: $money-green;
+        color: $white;
+
+        &:focus {
+            box-shadow: 0 0 0 0.2rem rgba($money-green, 0.4);
+        }
+    }
+
+    .btn-light {
+        background-color: $light-gray;
+        border-color: $silver-lining;
+        color: $gray;
+
+        &:focus {
+            box-shadow: 0 0 0 0.2rem rgba($gray, 0.15);
+        }
+    }
+
+    .btn-primary {
+        background-color: $medium-spring;
+        border-color: $medium-spring;
+        color: $white;
+
+        &:hover {
+            background-color: $apple-green;
+            border-color: $apple-green;
+        }
+
+        &:focus {
+            box-shadow: 0 0 0 0.2rem rgba($medium-spring, 0.4);
+        }
+    }
+
+    // Summary Modal
+    .summary-modal {
+        max-width: 600px;
+    }
+
+    .summary-table-container {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+
+    .summary-totals {
+        margin-top: 1rem;
+        padding: 1rem;
+        background-color: $light-gray;
+        border-radius: 12px;
+    }
+
+    .total-amount {
+        font-weight: 700;
+        font-size: 1.25rem;
+        color: $green;
+    }
+
+    .badge-tab {
+        background-color: $medium-spring;
+        color: $white;
+        font-weight: 500;
+        font-size: 0.75rem;
+    }
+
+    // Remove button in summary table
+    .remove-btn {
+        background-color: rgba($red, 0.12);
+        color: $red;
+        border: none;
+        width: 28px;
+        height: 28px;
+        padding: 0;
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        border-radius: 999px;
+        transition: all 0.2s ease;
+
+        i {
+            font-size: 0.75rem;
+        }
+
+        &:hover {
+            background-color: $red;
+            color: $white;
+        }
+
+        &:focus {
+            box-shadow: 0 0 0 0.15rem rgba($red, 0.25);
+        }
+    }
+
+    // Success Modal
+    .success-modal {
+        max-width: 340px;
+    }
+
+    .success-icon-wrapper {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto;
+        background: linear-gradient(135deg, $medium-spring 0%, $apple-green 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        i {
+            font-size: 2.5rem;
+            color: $white;
+        }
+    }
 }
