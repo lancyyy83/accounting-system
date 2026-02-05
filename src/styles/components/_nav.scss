@@ -1,4 +1,7 @@
 .nav-container {
+    background-color: $white;
+    border-bottom: solid 2px $light-gray;
+    
     .profile-dropdown {
         position: relative;
         display: inline-block;

@@ -31,7 +31,7 @@ function Nav() {
   };
 
   return (
-    <div className="nav-container mb-3 mt-3">
+    <div className="nav-container mb-3 mt-3 sticky-top p-2">
       <div className="row justify-content-end align-items-center">
         <div className="col-3">
           <div className='d-flex gap-3 justify-content-end'>

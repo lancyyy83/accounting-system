@@ -153,7 +153,7 @@ export default function AssetRegistry() {
   ]
 
   return (
-    <div className="page-surface">
+    <div className="page-surface p-4">
       <div className="content-wrapper">
         <div className="asset-registry">
 

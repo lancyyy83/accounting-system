@@ -15,8 +15,6 @@
 .unified-transaction-card {
     background-color: $white;
     border-radius: 16px;
-    border: 2px solid rgba($black, 0.7) !important;
-    border-top: 8px solid $green;
     min-height: 720px;
     box-shadow: 0 15px 45px rgba($black, 0.08);
     overflow: hidden;
@@ -33,7 +31,6 @@
         background-color: rgba($black, 0.02);
         padding: 35px 20px;
         border-bottom: 2px solid rgba($black, 0.1);
-        margin-bottom: 30px;
     }
 
     .unified-title {
@@ -93,8 +90,6 @@
 
 .unified-draft-table-box {
     background-color: $white;
-    border-radius: 10px;
-    border: 1px solid $light-gray;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -198,45 +193,6 @@
                 color: $black;
             }
         }
-    }
-}
-
-.btn.btn-jev-action-solid {
-    background-color: $green !important;
-    color: $white !important;
-    border: none !important;
-    border-radius: 10px;
-    padding: 14px 28px;
-    font-weight: 600;
-    font-size: 15px;
-    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    cursor: pointer;
-    box-shadow: 0 4px 15px rgba($green, 0.2);
-
-    i {
-        color: $white !important;
-        font-size: 18px;
-    }
-
-    &:hover {
-        background-color: darken($green, 5%) !important;
-        transform: translateY(-2px);
-        box-shadow: 0 8px 25px rgba($green, 0.3);
-        color: $white !important;
-    }
-
-    &:active {
-        transform: translateY(0);
-    }
-
-    &:disabled {
-        background-color: $muted-gray !important;
-        box-shadow: none;
-        cursor: not-allowed;
     }
 }
 

@@ -34,7 +34,7 @@ function MainDashboard() {
 
       <div className="row g-4">
         <div className="col-lg-8">
-          <div className="dashboard-card p-4 mb-4">
+          <div className="dashboard-card p-4 mb-4 shadow-main">
             <div className="d-flex justify-content-between align-items-center mb-4">
               <h5 className="text bold mb-0">Cash Summary</h5>
               <div className="chart-legend">
@@ -79,7 +79,7 @@ function MainDashboard() {
               </div>
             </div>
           </div>
-          <div className="dashboard-card p-4">
+          <div className="dashboard-card p-4 shadow-main">
             <div className="d-flex justify-content-between align-items-center mb-3">
               <div>
                 <p className="text-muted text small mb-1">Total Budget: 100,000</p>
@@ -98,7 +98,7 @@ function MainDashboard() {
         </div>
 
         <div className="col-lg-4">
-          <div className="dashboard-card p-4 mb-4">
+          <div className="dashboard-card p-4 mb-4 shadow-main">
             <h5 className="text bold mb-1">Summary</h5>
             <p className="text-muted text small mb-4">Aug 1, 2023 - Aug 31, 2023</p>
             <div className="row g-3">
@@ -121,7 +121,7 @@ function MainDashboard() {
             </div>
           </div>
 
-          <div className="dashboard-card p-4">
+          <div className="dashboard-card p-4 shadow-main">
             <div className="d-flex justify-content-between align-items-center mb-4">
               <h5 className="text bold mb-0">Recent Transactions</h5>
               <span className="text-green text bold cursor-pointer text small">See All</span>

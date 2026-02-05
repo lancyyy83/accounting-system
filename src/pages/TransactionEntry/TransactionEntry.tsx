@@ -64,13 +64,9 @@ const TransactionEntry: React.FC = () => {
             <div className="scroller h-100 px-4">
               <Nav />
 
-              <div className="transaction-entry-header mb-2 mt-2">
-                <span className="breadcrumb-label"></span>
-              </div>
-
               <div className="row g-4 mb-5">
                 <div className="col-lg-7">
-                  <div className="unified-transaction-card shadow-sm h-100">
+                  <div className="unified-transaction-card shadow-main h-100">
                     <div className="jev-header-area text-center">
                       <h2 className="unified-title">Journal Entry Voucher(JEV)</h2>
                       <div className="unified-divider"></div>
@@ -138,11 +134,11 @@ const TransactionEntry: React.FC = () => {
                         </div>
 
                         <div className="d-flex justify-content-end gap-3 pe-5 mt-4">
-                          <button type="button" className="btn btn-jev-action-solid" onClick={() => fileInputRef.current?.click()}>
+                          <button type="button" className="btn btn-primary" onClick={() => fileInputRef.current?.click()}>
                             <i className="bi bi-folder2-open"></i>
                             Choose File
                           </button>
-                          <button type="button" className="btn btn-jev-action-solid" onClick={handleSaveDraft}>
+                          <button type="button" className="btn btn-primary" onClick={handleSaveDraft}>
                             <i className="bi bi-save"></i>
                             Save
                           </button>
@@ -153,13 +149,13 @@ const TransactionEntry: React.FC = () => {
                 </div>
 
                 <div className="col-lg-5">
-                  <div className="unified-transaction-card shadow-sm h-100 d-flex flex-column">
+                  <div className="unified-transaction-card shadow-main h-100 d-flex flex-column">
                     <div className="draft-header-area text-center">
                       <h2 className="unified-title">Draft List</h2>
                       <div className="unified-divider"></div>
                     </div>
 
-                    <div className="unified-card-body p-4 pt-0 d-flex flex-column flex-grow-1">
+                    <div className="unified-card-body p-0 d-flex flex-column flex-grow-1">
                       <div className="unified-draft-table-box mt-2 flex-grow-1">
                         <div className="unified-scroller">
                           <table className="table bold-draft-table">
@@ -189,9 +185,9 @@ const TransactionEntry: React.FC = () => {
                         </div>
                       </div>
 
-                      <div className="text-center mt-3">
+                      <div className="p-4">
                         <button
-                          className="btn btn-jev-action-solid w-100"
+                          className="btn btn-primary w-100"
                           onClick={() => setShowModal(true)}
                           disabled={!selectedDraftId && draftList.length === 0}
                         >

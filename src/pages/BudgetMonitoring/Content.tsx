@@ -134,7 +134,7 @@ function Content() {
             </div>
           </div>
 
-          <div className="rounded-4 overflow-hidden">
+          <div className="rounded-4">
             <div className="table-responsive">
               <table className="table align-middle mb-0">
                 <thead className="table-header-green">

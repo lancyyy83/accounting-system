@@ -8,6 +8,7 @@ import Approval from './pages/Approval/Approval'
 import AssetRegistry from './pages/AssetRegistry/AssetRegistry'
 import Reports from './pages/Reports/Reports'
 import Settings from './pages/Settings/Setting'
+import BudgetControl from './pages/Reports/modules/BudgetControl/BudgetControl'
 
 function App() {
 
@@ -23,6 +24,7 @@ function App() {
         <Route path="/asset-registry" element={<AssetRegistry />} />
         <Route path="/reports-gallery" element={<Reports />} />
         <Route path="/settings" element={<Settings />} />
+        <Route path="/settings/budget-control" element={<BudgetControl />} />
       </Routes>
     </BrowserRouter>
   )

@@ -1,20 +1,8 @@
-.page-surface {
-    background-color: $light-gray;
-    min-height: calc(100vh - 80px);
-}
-
-.content-wrapper {
-    padding: 24px;
-}
-
 .budget-monitoring {
     position: relative;
-    max-width: calc(100vw - 280px);
     margin: 0;
     padding: 24px;
     background-color: $white;
-    border-radius: 20px;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
 
     h5 {
         margin-bottom: 4px;
