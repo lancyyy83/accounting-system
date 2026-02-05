@@ -250,8 +250,19 @@ function Content() {
 
               <span className="block-title">Format</span>
               <div className="format-buttons">
-                <button className={`format-btn ${format === "pdf" ? "active" : ""}`} onClick={() => setFormat("pdf")}>PDF</button>
-                <button className={`format-btn ${format === "word" ? "active" : ""}`} onClick={() => setFormat("word")}>Word</button>
+                <button
+                  className={`btn ${format === "pdf" ? "btn-primary" : "btn-outline-primary"}`}
+                  onClick={() => setFormat("pdf")}
+                >
+                  PDF
+                </button>
+
+                <button
+                  className={`btn ${format === "word" ? "btn-primary" : "btn-outline-primary"}`}
+                  onClick={() => setFormat("word")}
+                >
+                  Word
+                </button>
               </div>
 
               <span className="block-title mt-3">Report Size</span>
@@ -270,12 +281,13 @@ function Content() {
 
               <div className="export-download">
                 <button
-                  className="btn-primary-green btn-sm"
+                  className="btn btn-primary"
                   onClick={handleDownload}
                   disabled={!generated}
                 >
                   Download File
                 </button>
+
               </div>
             </div>
 

@@ -195,6 +195,7 @@ export default function AssetRegistry() {
             >
               Asset Master List
             </button>
+
             <button
               className={`tab-btn ${activeTab === "ledger" ? "active" : ""}`}
               onClick={() => setActiveTab("ledger")}
@@ -306,7 +307,7 @@ export default function AssetRegistry() {
               </button>
             ) : (
               <button
-                className="btn-primary-green btn-sm"
+                className="btn btn-outline-primary"
                 onClick={() => setSelectedAsset(null)}
               >
                 Refresh
@@ -315,12 +316,13 @@ export default function AssetRegistry() {
 
             {activeTab === "master" && (
               <button
-                className="btn-primary-green btn-sm"
+                className="btn btn-primary"
                 disabled={!selectedAsset}
                 onClick={() => setShowModal(true)}
               >
                 View Property Card
               </button>
+
             )}
           </div>
         </div>
@@ -354,7 +356,7 @@ export default function AssetRegistry() {
 
             <div className="asset-modal-footer">
               <button
-                className="btn-cancel w-100"
+                className="btn btn-outline-primary w-100"
                 onClick={() => setShowModal(false)}
               >
                 Close
