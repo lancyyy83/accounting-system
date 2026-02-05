@@ -152,6 +152,31 @@ export default function AssetRegistry() {
     },
   ]
 
+  function computeDepreciation(asset: AssetItem) {
+    const depreciableAmount = asset.acquisitionCost - asset.salvageValue
+    const annualDepreciation = depreciableAmount / asset.usefulLife
+
+    const acquisitionYear = new Date(asset.acquisitionDate).getFullYear()
+    const currentYear = new Date().getFullYear()
+    const yearsUsed = Math.max(0, currentYear - acquisitionYear)
+
+    const accumulatedDepreciation = Math.min(
+      annualDepreciation * yearsUsed,
+      depreciableAmount
+    )
+
+    const bookValue =
+      asset.acquisitionCost - accumulatedDepreciation
+
+    return {
+      depreciableAmount,
+      annualDepreciation,
+      accumulatedDepreciation,
+      bookValue,
+      yearsUsed
+    }
+  }
+
   return (
     <div className="page-surface p-4">
       <div className="content-wrapper">
@@ -170,6 +195,7 @@ export default function AssetRegistry() {
             >
               Asset Master List
             </button>
+
             <button
               className={`tab-btn ${activeTab === "ledger" ? "active" : ""}`}
               onClick={() => setActiveTab("ledger")}
@@ -212,30 +238,92 @@ export default function AssetRegistry() {
           )}
 
           {activeTab === "ledger" && (
-            <div className="text-muted text-center py-5">
-              <i className="bi bi-cone-striped fs-1 mb-3 d-block"></i>
-              <div className="fw-semibold">UNDER MAINTENANCE</div>
-              <small>System maintenance in progress</small>
+            <div className="table-responsive">
+              <table className="table align-middle">
+                <thead className="table-header-green">
+                  <tr>
+                    <th>Asset ID</th>
+                    <th>Asset Name</th>
+                    <th>Cost</th>
+                    <th>Salvage</th>
+                    <th>Life</th>
+                    <th>Annual Depreciation</th>
+                    <th>Accumulated</th>
+                    <th>Book Value</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {assets.map(asset => {
+                    const dep = computeDepreciation(asset)
+
+                    return (
+                      <tr key={asset.id}>
+                        <td className="fw-medium">{asset.assetId}</td>
+                        <td>{asset.name}</td>
+
+                        <td>₱ {asset.acquisitionCost.toLocaleString()}</td>
+                        <td className="text-muted">
+                          ₱ {asset.salvageValue.toLocaleString()}
+                        </td>
+
+                        <td className="text-muted">
+                          {asset.usefulLife} yrs
+                        </td>
+
+                        <td>
+                          ₱ {dep.annualDepreciation.toLocaleString(undefined, {
+                            maximumFractionDigits: 0,
+                          })}
+                        </td>
+
+                        <td>
+                          ₱ {dep.accumulatedDepreciation.toLocaleString(undefined, {
+                            maximumFractionDigits: 0,
+                          })}
+                        </td>
+
+                        <td className="fw-semibold">
+                          ₱ {dep.bookValue.toLocaleString(undefined, {
+                            maximumFractionDigits: 0,
+                          })}
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
             </div>
           )}
 
           <div className="d-flex justify-content-end gap-2 mt-3">
-            <button
-              type="button"
-              className="btn-refresh"
-              aria-label="Refresh"
-              onClick={() => setSelectedAsset(null)}
-            >
-              <i className="bi bi-arrow-clockwise"></i>
-            </button>
+            {activeTab === "master" ? (
+              <button
+                type="button"
+                className="btn-refresh"
+                aria-label="Refresh"
+                onClick={() => setSelectedAsset(null)}
+              >
+                <i className="bi bi-arrow-clockwise"></i>
+              </button>
+            ) : (
+              <button
+                className="btn btn-outline-primary"
+                onClick={() => setSelectedAsset(null)}
+              >
+                Refresh
+              </button>
+            )}
 
-            <button
-              className="btn-primary-green btn-sm"
-              disabled={!selectedAsset}
-              onClick={() => setShowModal(true)}
-            >
-              View Property Card
-            </button>
+            {activeTab === "master" && (
+              <button
+                className="btn btn-primary"
+                disabled={!selectedAsset}
+                onClick={() => setShowModal(true)}
+              >
+                View Property Card
+              </button>
+
+            )}
           </div>
         </div>
       </div>
@@ -244,8 +332,8 @@ export default function AssetRegistry() {
         <>
           <div className="asset-modal">
             <div className="asset-modal-header">
-              <h6>Property Card – {selectedAsset.assetId}</h6>
-              <button onClick={() => setShowModal(false)}>×</button>
+              <h6>Property Card - {selectedAsset.assetId}</h6>
+              <button onClick={() => setShowModal(false)}>x</button>
             </div>
 
             <div className="asset-modal-body">
@@ -268,7 +356,7 @@ export default function AssetRegistry() {
 
             <div className="asset-modal-footer">
               <button
-                className="btn-cancel w-100"
+                className="btn btn-outline-primary w-100"
                 onClick={() => setShowModal(false)}
               >
                 Close

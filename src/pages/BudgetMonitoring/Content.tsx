@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, useRef, useEffect } from "react"
 
 type BudgetItem = {
   id: number
@@ -16,12 +16,34 @@ function Content() {
   const [showFilter, setShowFilter] = useState(false)
   const [editingItem, setEditingItem] = useState<BudgetItem | null>(null)
 
+  const filterRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (
+        showFilter &&
+        filterRef.current &&
+        !filterRef.current.contains(event.target as Node)
+      ) {
+        setShowFilter(false)
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside)
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside)
+    }
+  }, [showFilter])
+
   const [data, setData] = useState<BudgetItem[]>([
-    { id: 1, ref: "ALLT-00000", date: "07 Aug, 4:32 pm", code: "5-02-03", description: "Office Supplies", amount: 1000 },
+    { id: 1, ref: "ALLT-000001", date: "07 Aug, 4:32 pm", code: "5-02-03", description: "Office Supplies", amount: 1000 },
     { id: 2, ref: "ALLT-000002", date: "07 Aug, 4:32 pm", code: "5-02-04", description: "Maintenance Supplies", amount: 500 },
     { id: 3, ref: "ALLT-000003", date: "07 Aug, 4:32 pm", code: "5-02-05", description: "General Items", amount: 700 },
     { id: 4, ref: "ALLT-000004", date: "07 Aug, 4:32 pm", code: "5-02-06", description: "Office Supplies", amount: 1100 },
     { id: 5, ref: "ALLT-000005", date: "07 Aug, 4:32 pm", code: "5-02-07", description: "Stationery Items", amount: 1200 },
+    { id: 6, ref: "ALLT-000006", date: "07 Aug, 4:32 pm", code: "5-02-08", description: "Printing Supplies", amount: 950 },
+    { id: 7, ref: "ALLT-000007", date: "07 Aug, 4:32 pm", code: "5-02-09", description: "Cleaning Materials", amount: 650 },
   ])
 
   const parseItemDate = (dateStr: string) => {
@@ -75,7 +97,7 @@ function Content() {
               <i className="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
             </div>
 
-            <div className="position-relative">
+            <div className="position-relative" ref={filterRef}>
               <button
                 className="btn btn-light rounded-pill"
                 onClick={() => setShowFilter(prev => !prev)}
@@ -225,7 +247,7 @@ function Content() {
                     </div>
 
                     <div className="modal-footer">
-                      <button className="btn btn-cancel" onClick={() => setEditingItem(null)}>
+                      <button className="btn btn-outline-primary" onClick={() => setEditingItem(null)}>
                         Cancel
                       </button>
                       <button
