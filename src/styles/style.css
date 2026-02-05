@@ -52,11 +52,6 @@
   cursor: pointer;
   transition: all 0.3s ease;
 }
-.btn.btn-primary:hover {
-  background-color: rgb(89.0155339806, 137.132038835, 28.067961165);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(111, 171, 35, 0.3);
-}
 .btn.btn-primary:active {
   transform: translateY(0);
 }
@@ -477,10 +472,6 @@
   border-color: #198754;
   color: #ffffff;
 }
-.approval-queue .btn-success:hover {
-  background-color: rgb(18.625, 100.575, 62.58);
-  border-color: rgb(18.625, 100.575, 62.58);
-}
 .approval-queue .btn-success:focus {
   box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.4);
 }
@@ -488,11 +479,6 @@
   background-color: #f2f2f2;
   border-color: #eef2ec;
   color: #495057;
-}
-.approval-queue .btn-light:hover {
-  background-color: rgb(229.25, 229.25, 229.25);
-  border-color: rgb(224.453125, 231.640625, 220.859375);
-  color: #000000;
 }
 .approval-queue .btn-light:focus {
   box-shadow: 0 0 0 0.2rem rgba(73, 80, 87, 0.15);

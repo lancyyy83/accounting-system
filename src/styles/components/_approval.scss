@@ -1,6 +1,3 @@
-@use 'sass:color';
-@use 'variables' as *;
-
 .page-surface {
     background-color: $light-gray;
     min-height: calc(100vh - 80px);
@@ -159,11 +156,6 @@
         border-color: $money-green;
         color: $white;
 
-        &:hover {
-            background-color: color.adjust($money-green, $lightness: -8%);
-            border-color: color.adjust($money-green, $lightness: -8%);
-        }
-
         &:focus {
             box-shadow: 0 0 0 0.2rem rgba($money-green, 0.4);
         }
@@ -173,12 +165,6 @@
         background-color: $light-gray;
         border-color: $silver-lining;
         color: $gray;
-
-        &:hover {
-            background-color: color.adjust($light-gray, $lightness: -5%);
-            border-color: color.adjust($silver-lining, $lightness: -5%);
-            color: $black;
-        }
 
         &:focus {
             box-shadow: 0 0 0 0.2rem rgba($gray, 0.15);
