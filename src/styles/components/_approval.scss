@@ -1,3 +1,6 @@
+@use 'sass:color';
+@use 'variables' as *;
+
 .page-surface {
     background-color: $light-gray;
     min-height: calc(100vh - 80px);
@@ -16,7 +19,7 @@
     background-color: $white;
     border-radius: 20px;
 
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 6px 18px rgba($black, 0.06);
 
     h5 {
         margin-bottom: 4px;
@@ -30,32 +33,32 @@
         margin-bottom: 0.75rem !important;
     }
 
-    .nav-tabs {
-        border-bottom: 2px solid #dee2e6;
-        
-        .nav-item {
-            margin-bottom: 0;
-            
-            .nav-link {
-                border: none;
-                border-bottom: 3px solid transparent;
-                border-radius: 0;
-                padding: 0.75rem 1.5rem;
-                color: #6c757d;
-                transition: all 0.3s ease;
-                background-color: transparent;
-                
-                &:hover {
-                    color: $medium-spring;
-                    border-bottom-color: rgba($medium-spring, 0.3);
-                }
-                
-                &.active {
-                    color: $medium-spring;
-                    font-weight: 600;
-                    border-bottom-color: $medium-spring;
-                    background-color: transparent;
-                }
+    .tab-buttons {
+        display: flex;
+        background-color: $Seashell;
+        border-radius: 999px;
+        padding: 4px;
+
+        .tab-btn {
+            padding: 8px 20px;
+            border: none;
+            background: transparent;
+            border-radius: 999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: $gray;
+            cursor: pointer;
+            transition: all 0.2s ease;
+
+            &:hover {
+                color: $medium-spring;
+            }
+
+            &.active {
+                background-color: $white;
+                color: $medium-spring;
+                font-weight: 600;
+                box-shadow: 0 2px 4px rgba($black, 0.1);
             }
         }
     }
@@ -122,7 +125,7 @@
     }
 
     .edit-btn {
-        background-color: rgba(25, 135, 84, 0.12);
+        background-color: rgba($money-green, 0.12);
         color: $money-green;
         border: none;
         width: 34px;
@@ -146,7 +149,54 @@
         }
 
         &:focus {
-            box-shadow: 0 0 0 0.15rem rgba(25, 135, 84, 0.25);
+            box-shadow: 0 0 0 0.15rem rgba($money-green, 0.25);
+        }
+    }
+
+    // Button styles
+    .btn-success {
+        background-color: $money-green;
+        border-color: $money-green;
+        color: $white;
+
+        &:hover {
+            background-color: color.adjust($money-green, $lightness: -8%);
+            border-color: color.adjust($money-green, $lightness: -8%);
+        }
+
+        &:focus {
+            box-shadow: 0 0 0 0.2rem rgba($money-green, 0.4);
+        }
+    }
+
+    .btn-light {
+        background-color: $light-gray;
+        border-color: $silver-lining;
+        color: $gray;
+
+        &:hover {
+            background-color: color.adjust($light-gray, $lightness: -5%);
+            border-color: color.adjust($silver-lining, $lightness: -5%);
+            color: $black;
+        }
+
+        &:focus {
+            box-shadow: 0 0 0 0.2rem rgba($gray, 0.15);
+        }
+    }
+
+    .btn-primary {
+        background-color: $medium-spring;
+        border-color: $medium-spring;
+        color: $white;
+
+        &:hover {
+            background-color: $apple-green;
+            border-color: $apple-green;
+        }
+
+        &:focus {
+            box-shadow: 0 0 0 0.2rem rgba($medium-spring, 0.4);
         }
     }
 }

@@ -13,6 +13,10 @@ function Content() {
   const [activeTab, setActiveTab] = useState('pending');
   const [selectedRows, setSelectedRows] = useState<number[]>([]);
   const [editingItem, setEditingItem] = useState<DataItem | null>(null);
+  const [search, setSearch] = useState('');
+  const [showFilter, setShowFilter] = useState(false);
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
 
   const [pendingData, setPendingData] = useState<DataItem[]>([
     { id: 1, jevNo: 'JEV-2026-0051', date: '2026-02-01', uacsCode: '5-02-03-010', description: 'Office supplies - pens, paper & toner Q1', amount: '₱12,450.00' },
@@ -28,7 +32,20 @@ function Content() {
     { id: 8, jevNo: 'JEV-2026-0046', date: '2026-01-29', uacsCode: '5-01-03-010', description: 'Internet service - January 2026', amount: '₱3,500.00' },
   ]);
 
-  const currentData = activeTab === 'pending' ? pendingData : finalApprovalData;
+  const baseData = activeTab === 'pending' ? pendingData : finalApprovalData;
+
+  const currentData = baseData.filter(item => {
+    const matchesSearch =
+      item.jevNo.toLowerCase().includes(search.toLowerCase()) ||
+      item.description.toLowerCase().includes(search.toLowerCase()) ||
+      item.uacsCode.toLowerCase().includes(search.toLowerCase());
+
+    const itemDate = new Date(item.date);
+    const matchesStartDate = !startDate || itemDate >= new Date(startDate);
+    const matchesEndDate = !endDate || itemDate <= new Date(endDate);
+
+    return matchesSearch && matchesStartDate && matchesEndDate;
+  });
 
   const handleRowSelect = (id: number) => {
     if (selectedRows.includes(id)) {
@@ -46,10 +63,6 @@ function Content() {
     }
   };
 
-  const handleChooseFile = () => {
-    console.log('Choose file clicked');
-  };
-
   const handleVerifySelected = () => {
     console.log('Verify selected:', selectedRows);
   };
@@ -63,11 +76,11 @@ function Content() {
   };
 
   return (
-    <div className="page-surface">
-      <div className="content-wrapper">
+    <div className="approval-surface">
+      <div className="approval-content-wrapper">
         <div className="approval-queue">
           
-          <div className="d-flex justify-content-between align-items-center mb-4">
+          <div className="d-flex justify-content-between align-items-start mb-4">
             <div>
               <h5 className="mb-0 fw-bold">Approval Queue</h5>
               <small className="text-muted">
@@ -75,44 +88,105 @@ function Content() {
               </small>
             </div>
 
-            <div className="d-flex gap-2">
-              <button
-                className="btn btn-light rounded-pill"
-                onClick={handleChooseFile}
-              >
-                <i className="bi bi-file-earmark-arrow-up me-1"></i>
-                Choose File
-              </button>
-              <button
-                className="btn btn-success rounded-pill"
-                onClick={handleVerifySelected}
-                disabled={selectedRows.length === 0}
-              >
-                <i className="bi bi-check-circle me-1"></i>
-                Verify Selected ({selectedRows.length})
-              </button>
+            <div className="d-flex align-items-center gap-2">
+              {selectedRows.length > 0 && (
+                <button
+                  className="btn btn-success rounded-pill"
+                  onClick={handleVerifySelected}
+                >
+                  <i className="bi bi-check-circle me-1"></i>
+                  Verify Selected ({selectedRows.length})
+                </button>
+              )}
             </div>
           </div>
 
-          <div className="mb-3">
-            <ul className="nav nav-tabs">
-              <li className="nav-item flex-fill">
+          <div className="d-flex justify-content-between align-items-center mb-3">
+            <div className="position-relative" style={{ width: "280px" }}>
+              <input
+                type="text"
+                className="form-control ps-5 rounded-pill"
+                placeholder="Search transactions..."
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+              />
+              <i className="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+            </div>
+
+            <div className="d-flex align-items-center gap-2">
+              <div className="tab-buttons">
                 <button
-                  className={`nav-link w-100 ${activeTab === 'pending' ? 'active' : ''}`}
+                  className={`tab-btn ${activeTab === 'pending' ? 'active' : ''}`}
                   onClick={() => { setActiveTab('pending'); setSelectedRows([]); }}
                 >
-                  Pending Verification
+                  Pending
                 </button>
-              </li>
-              <li className="nav-item flex-fill">
                 <button
-                  className={`nav-link w-100 ${activeTab === 'final' ? 'active' : ''}`}
+                  className={`tab-btn ${activeTab === 'final' ? 'active' : ''}`}
                   onClick={() => { setActiveTab('final'); setSelectedRows([]); }}
                 >
                   Final Approval
                 </button>
-              </li>
-            </ul>
+              </div>
+
+              <div className="position-relative">
+                <button
+                  className="btn btn-light rounded-pill"
+                  onClick={() => setShowFilter(prev => !prev)}
+                >
+                  <i className="bi bi-funnel me-1"></i>
+                  Filter
+                </button>
+
+                {showFilter && (
+                  <div
+                    className="position-absolute end-0 mt-2 p-3 bg-white rounded-4 shadow"
+                    style={{ width: "260px", zIndex: 10 }}
+                  >
+                    <div className="fw-semibold mb-2">Date Range</div>
+
+                    <div className="mb-2">
+                      <label className="form-label small text-muted">From</label>
+                      <input
+                        type="date"
+                        className="form-control form-control-sm"
+                        value={startDate}
+                        onChange={e => setStartDate(e.target.value)}
+                      />
+                    </div>
+
+                    <div className="mb-3">
+                      <label className="form-label small text-muted">To</label>
+                      <input
+                        type="date"
+                        className="form-control form-control-sm"
+                        value={endDate}
+                        onChange={e => setEndDate(e.target.value)}
+                      />
+                    </div>
+
+                    <div className="d-flex justify-content-between">
+                      <button
+                        className="btn btn-sm btn-light"
+                        onClick={() => {
+                          setStartDate('');
+                          setEndDate('');
+                        }}
+                      >
+                        Clear
+                      </button>
+
+                      <button
+                        className="btn btn-sm btn-primary"
+                        onClick={() => setShowFilter(false)}
+                      >
+                        Apply
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
 
           <div className="rounded-4 overflow-hidden">
@@ -128,9 +202,9 @@ function Content() {
                         checked={selectedRows.length === currentData.length && currentData.length > 0}
                       />
                     </th>
-                    <th>JEV No.</th>
+                    <th>Reference</th>
                     <th>Date</th>
-                    <th>UACS Code</th>
+                    <th>Code</th>
                     <th>Description</th>
                     <th className="text-end">Amount</th>
                     <th className="text-center">Action</th>
@@ -179,7 +253,7 @@ function Content() {
           {editingItem && (
             <>
               <div className="modal fade show d-block" tabIndex={-1}>
-                <div className="modal-dialog modal-dialog-centered" style={{ maxWidth: "500px" }}>
+                <div className="modal-dialog modal-dialog-centered" style={{ maxWidth: "380px" }}>
                   <div className="modal-content rounded-4 border-0 shadow">
                     <div className="modal-header">
                       <h5 className="modal-title">Edit Entry</h5>
@@ -188,7 +262,7 @@ function Content() {
 
                     <div className="modal-body">
                       <div className="mb-3">
-                        <label className="form-label">JEV No.</label>
+                        <label className="form-label">Reference</label>
                         <input
                           className="form-control"
                           value={editingItem.jevNo}
@@ -211,7 +285,7 @@ function Content() {
                       </div>
 
                       <div className="mb-3">
-                        <label className="form-label">UACS Code</label>
+                        <label className="form-label">Code</label>
                         <input
                           className="form-control"
                           value={editingItem.uacsCode}
@@ -223,9 +297,8 @@ function Content() {
 
                       <div className="mb-3">
                         <label className="form-label">Description</label>
-                        <textarea
+                        <input
                           className="form-control"
-                          rows={3}
                           value={editingItem.description}
                           onChange={e =>
                             setEditingItem({ ...editingItem, description: e.target.value })

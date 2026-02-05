@@ -1,3 +1,6 @@
+@use 'sass:color';
+@use 'variables' as *;
+
 * {
     font-family: 'Poppins', sans-serif;
     box-sizing: border-box;
@@ -64,7 +67,7 @@
         transition: all 0.3s ease;
 
         &:hover {
-            background-color: darken($green, 8%);
+            background-color: color.adjust($green, $lightness: -8%);
             transform: translateY(-2px);
             box-shadow: 0 4px 12px rgba($green, 0.3);
         }
