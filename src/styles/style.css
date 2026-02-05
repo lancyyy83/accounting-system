@@ -533,6 +533,29 @@
   font-weight: 500;
   font-size: 0.75rem;
 }
+.approval-queue .remove-btn {
+  background-color: rgba(255, 77, 79, 0.12);
+  color: #FF4D4F;
+  border: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  transition: all 0.2s ease;
+}
+.approval-queue .remove-btn i {
+  font-size: 0.75rem;
+}
+.approval-queue .remove-btn:hover {
+  background-color: #FF4D4F;
+  color: #ffffff;
+}
+.approval-queue .remove-btn:focus {
+  box-shadow: 0 0 0 0.15rem rgba(255, 77, 79, 0.25);
+}
 .approval-queue .success-modal {
   max-width: 340px;
 }

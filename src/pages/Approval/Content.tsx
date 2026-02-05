@@ -90,6 +90,36 @@ function Content() {
     }, 2500);
   };
 
+  const handleRemoveFromSelection = (id: number) => {
+    setSelectedRows(prev => prev.filter(rowId => rowId !== id));
+  };
+
+  const formatAmount = (value: string): string => {
+    // Remove all non-numeric characters except decimal point
+    const numericValue = value.replace(/[^0-9.]/g, '');
+    
+    // Parse as number and format
+    const number = parseFloat(numericValue) || 0;
+    return `₱${number.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  };
+
+  const handleAmountChange = (value: string) => {
+    // Only allow numbers, commas, periods, and peso sign
+    const cleanValue = value.replace(/[^0-9.,]/g, '');
+    
+    if (editingItem) {
+      // Store with peso sign for display
+      setEditingItem({ ...editingItem, amount: `₱${cleanValue}` });
+    }
+  };
+
+  const handleAmountBlur = () => {
+    if (editingItem) {
+      const formatted = formatAmount(editingItem.amount);
+      setEditingItem({ ...editingItem, amount: formatted });
+    }
+  };
+
   const handleEdit = (id: number) => {
     const allData = [...pendingData, ...finalApprovalData];
     const item = allData.find(data => data.id === id);
@@ -114,7 +144,7 @@ function Content() {
             <div className="d-flex align-items-center gap-2">
               {selectedRows.length > 0 && (
                 <button
-                  className="btn btn-primary rounded-pill"
+                  className="btn btn-primary "
                   onClick={handleViewSelected}
                 >
                   <i className="bi bi-eye me-1"></i>
@@ -335,9 +365,9 @@ function Content() {
                           type="text"
                           className="form-control"
                           value={editingItem.amount}
-                          onChange={e =>
-                            setEditingItem({ ...editingItem, amount: e.target.value })
-                          }
+                          onChange={e => handleAmountChange(e.target.value)}
+                          onBlur={handleAmountBlur}
+                          placeholder="₱0.00"
                         />
                       </div>
                     </div>
@@ -400,6 +430,7 @@ function Content() {
                               <th>Date</th>
                               <th>Description</th>
                               <th className="text-end">Amount</th>
+                              <th className="text-center">Action</th>
                             </tr>
                           </thead>
                           <tbody>
@@ -409,6 +440,14 @@ function Content() {
                                 <td className="text-muted">{item.date}</td>
                                 <td>{item.description}</td>
                                 <td className="text-end fw-semibold">{item.amount}</td>
+                                <td className="text-center">
+                                  <button
+                                    className="btn btn-sm remove-btn"
+                                    onClick={() => handleRemoveFromSelection(item.id)}
+                                  >
+                                    <i className="bi bi-x-lg"></i>
+                                  </button>
+                                </td>
                               </tr>
                             ))}
                           </tbody>
@@ -435,9 +474,13 @@ function Content() {
                       <button className="btn btn-light" onClick={() => setShowSummary(false)}>
                         Cancel
                       </button>
-                      <button className="btn btn-primary" onClick={handleSaveChanges}>
+                      <button 
+                        className="btn btn-primary" 
+                        onClick={handleSaveChanges}
+                        disabled={getSelectedItems().length === 0}
+                      >
                         <i className="bi bi-check-circle me-1"></i>
-                        Save Changes
+                        {activeTab === 'pending' ? 'Move to Final Approval' : 'Approve'}
                       </button>
                     </div>
                   </div>
@@ -459,7 +502,7 @@ function Content() {
                       </div>
                       <h5 className="fw-bold mb-2">Success!</h5>
                       <p className="text-muted mb-0">
-                        {activeTab === 'pending' ? 'Items have been verified successfully.' : 'Items have been approved successfully.'}
+                        {activeTab === 'pending' ? 'Items have been successfully moved to Final Approval.' : 'Items have been approved successfully.'}
                       </p>
                     </div>
                   </div>
