@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 interface DataItem {
   id: number;
@@ -19,6 +19,23 @@ function Content() {
   const [endDate, setEndDate] = useState('');
   const [showSummary, setShowSummary] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+  const filterRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (filterRef.current && !filterRef.current.contains(event.target as Node)) {
+        setShowFilter(false);
+      }
+    };
+
+    if (showFilter) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [showFilter]);
 
   const [pendingData, setPendingData] = useState<DataItem[]>([
     { id: 1, jevNo: 'JEV-2026-0051', date: '2026-02-01', uacsCode: '5-02-03-010', description: 'Office supplies - pens, paper & toner Q1', amount: '₱12,450.00' },
@@ -182,7 +199,7 @@ function Content() {
                 </button>
               </div>
 
-              <div className="position-relative">
+              <div className="position-relative" ref={filterRef}>
                 <button
                   className="btn btn-light rounded-pill"
                   onClick={() => setShowFilter(prev => !prev)}
