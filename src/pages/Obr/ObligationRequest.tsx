@@ -9,7 +9,7 @@ function Obligation() {
       <div className="container-fluid h-100">
         <div className="row h-100">
           <div className="col-2">
-          <Sidebar activeButton="Obligation"></Sidebar>
+          <Sidebar activeButton="Obligation Requests"></Sidebar>
           </div>
             <div className="col-10  h-100">
               <div className="scroller h-100">
