@@ -1761,4 +1761,15 @@
 
 button:disabled {
   opacity: 1;
+}
+
+.settings-content-container {
+  border-radius: 10px;
+}
+.settings-content-container .settings-card {
+  border-radius: 10px;
+  border: solid 1px #e0e0e0;
+}
+.settings-content-container .settings-card .btn {
+  width: 270px;
 }/*# sourceMappingURL=style.css.map */
