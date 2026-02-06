@@ -2,6 +2,7 @@ import Footer from '../../components/Footer'
 import Nav from '../../components/Nav'
 import Sidebar from '../../components/Sidebar'
 import MainDashboard from './MainDashboard'
+import { motion } from 'framer-motion'
 
 function Dashboard() {
     return (
@@ -14,7 +15,14 @@ function Dashboard() {
                     <div className="col-10 h-100">
                         <div className="scroller h-100">
                             <Nav></Nav>
-                            <MainDashboard></MainDashboard>
+                            <motion.div
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: -20 }}
+                                transition={{ duration: 0.3 }}
+                            >
+                                <MainDashboard></MainDashboard>
+                            </motion.div>
                             <Footer></Footer>
                         </div>
                     </div>
