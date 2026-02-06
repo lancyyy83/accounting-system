@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
@@ -23,64 +24,75 @@ function Login() {
     }
 
     return (
-        <div className="login-main-container">
-            <div className="container">
-                <div className="row justify-content-center align-items-center h-100">
-                    <div className="col-md-6 col-lg-4">
-                        <div className="login-form-container">
-                            <h2 className="login-title">Accounting System</h2>
-                            <form
-                                onSubmit={handleSubmit}
-                                className="login-form"
-                            >
-                                <div className="form-group">
-                                    <label htmlFor="email">Email</label>
-                                    <input
-                                        type="email"
-                                        id="email"
-                                        className="form-control"
-                                        placeholder="Enter your email"
-                                        value={email}
-                                        onChange={(e) =>
-                                            setEmail(e.target.value)
-                                        }
-                                        required
-                                    />
-                                </div>
-                                <div className="form-group">
-                                    <label htmlFor="password">Password</label>
-                                    <input
-                                        type="password"
-                                        id="password"
-                                        className={`form-control ${passwordError ? 'error' : ''}`}
-                                        placeholder="Enter your password"
-                                        value={password}
-                                        onChange={(e) => {
-                                            setPassword(e.target.value)
-                                            if (passwordError)
-                                                setPasswordError('')
-                                        }}
-                                        required
-                                        minLength={8}
-                                    />
-                                    {passwordError && (
-                                        <span className="error-message">
-                                            {passwordError}
-                                        </span>
-                                    )}
-                                </div>
-                                <button
-                                    type="submit"
-                                    className="btn btn-primary btn-login"
+        <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.3 }}
+        >
+            <div className="login-main-container">
+                <div className="container">
+                    <div className="row justify-content-center align-items-center h-100">
+                        <div className="col-md-6 col-lg-4">
+                            <div className="login-form-container">
+                                <h2 className="login-title">
+                                    Accounting System
+                                </h2>
+                                <form
+                                    onSubmit={handleSubmit}
+                                    className="login-form"
                                 >
-                                    Login
-                                </button>
-                            </form>
+                                    <div className="form-group">
+                                        <label htmlFor="email">Email</label>
+                                        <input
+                                            type="email"
+                                            id="email"
+                                            className="form-control"
+                                            placeholder="Enter your email"
+                                            value={email}
+                                            onChange={(e) =>
+                                                setEmail(e.target.value)
+                                            }
+                                            required
+                                        />
+                                    </div>
+                                    <div className="form-group">
+                                        <label htmlFor="password">
+                                            Password
+                                        </label>
+                                        <input
+                                            type="password"
+                                            id="password"
+                                            className={`form-control ${passwordError ? 'error' : ''}`}
+                                            placeholder="Enter your password"
+                                            value={password}
+                                            onChange={(e) => {
+                                                setPassword(e.target.value)
+                                                if (passwordError)
+                                                    setPasswordError('')
+                                            }}
+                                            required
+                                            minLength={8}
+                                        />
+                                        {passwordError && (
+                                            <span className="error-message">
+                                                {passwordError}
+                                            </span>
+                                        )}
+                                    </div>
+                                    <button
+                                        type="submit"
+                                        className="btn btn-primary btn-login"
+                                    >
+                                        Login
+                                    </button>
+                                </form>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
+        </motion.div>
     )
 }
 

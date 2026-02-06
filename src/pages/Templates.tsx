@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion'
 import Footer from '../components/Footer'
 import MainContent from '../components/MainContent'
 import Nav from '../components/Nav'
@@ -14,7 +15,14 @@ function Templates() {
                     <div className="col-10  h-100">
                         <div className="scroller h-100">
                             <Nav></Nav>
-                            <MainContent></MainContent>
+                            <motion.div
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: -20 }}
+                                transition={{ duration: 0.3 }}
+                            >
+                                <MainContent></MainContent>
+                            </motion.div>
                             <Footer></Footer>
                         </div>
                     </div>
