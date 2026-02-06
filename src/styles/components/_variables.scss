@@ -1,17 +1,22 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
 @import 'bootstrap-icons/font/bootstrap-icons.css';
 
-
 // colors
 $muted-gray: #d9d9d9;
 $white: #ffffff !default;
 $black: #000000 !default;
 $gray: #495057 !default;
 $light-gray: #f2f2f2 !default;
-$green: #6FAB23 !default;
-$red: #FF4D4F !default;
+$green: #6fab23 !default;
+$red: #ff4d4f !default;
 $Seashell: #f0f0f0 !default;
 $silver-lining: #eef2ec !default;
 $medium-spring: #9ad000 !default;
 $apple-green: #86bf00 !default;
 $money-green: #198754 !default;
+$christmas-silver: #e0e0e0;
+
+// box shadows
+$shadow-main:
+    rgba(0, 0, 0, 0.15) 0px 15px 25px,
+    rgba(0, 0, 0, 0.05) 0px 5px 10px !important;

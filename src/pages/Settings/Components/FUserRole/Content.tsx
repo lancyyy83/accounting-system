@@ -1,0 +1,7 @@
+function Content() {
+    // PLEASE DON'T REMOVE THE FIRST TWO PARENT CONTAINERS. THEY ARE NEEDED FOR THE SCROLLING AND PADDING TO WORK PROPERLY. THANK YOU!
+
+    return <div></div>
+}
+
+export default Content

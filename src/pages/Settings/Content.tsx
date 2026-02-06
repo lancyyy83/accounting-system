@@ -1,49 +1,54 @@
+import { Link } from 'react-router-dom'
+
 function Content() {
     const settingsOptions = [
         {
             title: 'General Settings',
-            description:
-                'Agency profile, fiscal year, currency, and system behavior.',
+            description: 'Agency profile, fiscal year, currency, and system behavior.',
             action: 'Configure',
+            path: '/settings/general',
         },
         {
             title: 'Chart of Accounts (UACS)',
-            description:
-                'Manage standardized account codes and classifications',
+            description: 'Manage standardized account codes and classifications',
             action: 'Manage UACS',
+            path: '/settings/charts',
         },
         {
             title: ' Asset & Depreciation Rules',
-            description:
-                'Asset categories, useful life, and depreciation methods',
+            description: 'Asset categories, useful life, and depreciation methods',
             action: 'Set Rules',
+            path: '/settings/assets-depreciation',
         },
         {
             title: 'Budget Control Settings',
-            description:
-                'Appropriation limits, allotments, and obligation rules',
+            description: 'Appropriation limits, allotments, and obligation rules',
             action: 'Configure',
+            path: '/settings/budget-control',
         },
         {
             title: 'Transaction Rules',
             description: 'Accrual settings, JEV generation, and entry controls',
             action: 'Configure',
+            path: '/settings/transaction-rules',
         },
         {
             title: 'Approval Workflow',
             description: 'Approval levels and posting rules',
             action: 'Manage Workflow',
+            path: '/settings/work-flow',
         },
         {
             title: 'User & Role Management',
-            description:
-                'Agency profile, fiscal year, currency, and system behavior.',
+            description: 'Agency profile, fiscal year, currency, and system behavior.',
             action: 'Manage Users',
+            path: '/settings/user-management',
         },
         {
             title: 'Audit Trail & Logs',
             description: 'Track changes and monitor system activities',
             action: 'View Logs',
+            path: '/settings/audit-trail',
         },
     ]
 
@@ -57,19 +62,12 @@ function Content() {
                         <div className="row">
                             {settingsOptions.map((option, index) => (
                                 <div className="col-6">
-                                    <div
-                                        className="settings-card p-3 shadow-sm mb-4"
-                                        key={index}
-                                    >
-                                        <h5 className="text text-green">
-                                            {option.title}
-                                        </h5>
-                                        <p className="text text-muted">
-                                            {option.description}
-                                        </p>
-                                        <button className="btn btn-primary mx-auto d-block">
+                                    <div className="settings-card p-3 shadow-sm mb-4" key={index}>
+                                        <h5 className="text text-green">{option.title}</h5>
+                                        <p className="text text-muted">{option.description}</p>
+                                        <Link to={option.path} className="btn btn-primary mx-auto d-block">
                                             {option.action}
-                                        </button>
+                                        </Link>
                                     </div>
                                 </div>
                             ))}
