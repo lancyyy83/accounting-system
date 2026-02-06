@@ -231,7 +231,7 @@ function Content() {
     return (
         <div className="page-surface">
             <div className="content-wrapper">
-                <div className="reports-module shadow-main">
+                <div className="reports-module shadow-main p-4">
                     <div className="mb-3">
                         <h5 className="mb-0 fw-bold">Reports</h5>
                         <small className="text-muted">

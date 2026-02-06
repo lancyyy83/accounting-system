@@ -12,7 +12,7 @@ function TransactionEntry() {
                         <Sidebar activeButton="Transaction Entry" />
                     </div>
                     <div className="col-10 h-100">
-                        <div className="scroller h-100 px-4">
+                        <div className="scroller h-100 px-1">
                             <Nav></Nav>
                             <Content></Content>
                             <Footer></Footer>

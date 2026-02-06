@@ -205,8 +205,8 @@ function Content() {
     }
 
     return (
-        <div className="approval-surface">
-            <div className="approval-queue">
+        <div className="approval-surface p-4">
+            <div className="approval-queue shadow-main p-4">
                 <div className="d-flex justify-content-between align-items-start mb-4">
                     <div>
                         <h5 className="mb-0 fw-bold">Approval Queue</h5>

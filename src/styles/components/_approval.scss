@@ -4,14 +4,8 @@
 
 .approval-queue {
     position: relative;
-    max-width: calc(100vw - 280px);
-    margin: 24px;
-    padding: 24px;
-
     background-color: $white;
-    border-radius: 20px;
-
-    box-shadow: 0 6px 18px rgba($black, 0.06);
+    border-radius: 10px;
 
     h5 {
         margin-bottom: 4px;

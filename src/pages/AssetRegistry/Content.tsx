@@ -178,182 +178,177 @@ export default function AssetRegistry() {
 
     return (
         <div className="page-surface p-4">
-            <div className="content-wrapper">
-                <div className="asset-registry">
-                    <div className="mb-3">
-                        <h5 className="mb-0 fw-bold">Asset Registry</h5>
-                        <small className="text-muted">
-                            Manage Company-owned Assets and Details
-                        </small>
-                    </div>
+            <div className="asset-registry p-4 shadow-main">
+                <div className="mb-3">
+                    <h5 className="mb-0 fw-bold">Asset Registry</h5>
+                    <small className="text-muted">
+                        Manage Company-owned Assets and Details
+                    </small>
+                </div>
 
-                    <div className="asset-tabs mb-4">
-                        <button
-                            className={`tab-btn ${activeTab === 'master' ? 'active' : ''}`}
-                            onClick={() => setActiveTab('master')}
-                        >
-                            Asset Master List
-                        </button>
+                <div className="asset-tabs mb-4">
+                    <button
+                        className={`tab-btn ${activeTab === 'master' ? 'active' : ''}`}
+                        onClick={() => setActiveTab('master')}
+                    >
+                        Asset Master List
+                    </button>
 
-                        <button
-                            className={`tab-btn ${activeTab === 'ledger' ? 'active' : ''}`}
-                            onClick={() => setActiveTab('ledger')}
-                        >
-                            Depreciation Ledger
-                        </button>
-                    </div>
+                    <button
+                        className={`tab-btn ${activeTab === 'ledger' ? 'active' : ''}`}
+                        onClick={() => setActiveTab('ledger')}
+                    >
+                        Depreciation Ledger
+                    </button>
+                </div>
 
-                    {activeTab === 'master' && (
-                        <div className="table-responsive">
-                            <table className="table align-middle">
-                                <thead className="table-header-green">
-                                    <tr>
-                                        <th>Asset ID</th>
-                                        <th>Asset Name</th>
-                                        <th>Serial No.</th>
-                                        <th>Location</th>
-                                        <th>Custodian</th>
+                {activeTab === 'master' && (
+                    <div className="table-responsive">
+                        <table className="table align-middle">
+                            <thead className="table-header-green">
+                                <tr>
+                                    <th>Asset ID</th>
+                                    <th>Asset Name</th>
+                                    <th>Serial No.</th>
+                                    <th>Location</th>
+                                    <th>Custodian</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {assets.map((asset) => (
+                                    <tr
+                                        key={asset.id}
+                                        className={
+                                            selectedAsset?.id === asset.id
+                                                ? 'selected-row'
+                                                : ''
+                                        }
+                                        onClick={() => setSelectedAsset(asset)}
+                                    >
+                                        <td className="fw-medium">
+                                            {asset.assetId}
+                                        </td>
+                                        <td>{asset.name}</td>
+                                        <td className="text-muted">
+                                            {asset.serial}
+                                        </td>
+                                        <td className="text-muted">
+                                            {asset.location}
+                                        </td>
+                                        <td>{asset.custodian}</td>
                                     </tr>
-                                </thead>
-                                <tbody>
-                                    {assets.map((asset) => (
-                                        <tr
-                                            key={asset.id}
-                                            className={
-                                                selectedAsset?.id === asset.id
-                                                    ? 'selected-row'
-                                                    : ''
-                                            }
-                                            onClick={() =>
-                                                setSelectedAsset(asset)
-                                            }
-                                        >
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
+
+                {activeTab === 'ledger' && (
+                    <div className="table-responsive">
+                        <table className="table align-middle">
+                            <thead className="table-header-green">
+                                <tr>
+                                    <th>Asset ID</th>
+                                    <th>Asset Name</th>
+                                    <th>Cost</th>
+                                    <th>Salvage</th>
+                                    <th>Life</th>
+                                    <th>Annual Depreciation</th>
+                                    <th>Accumulated</th>
+                                    <th>Book Value</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {assets.map((asset) => {
+                                    const dep = computeDepreciation(asset)
+
+                                    return (
+                                        <tr key={asset.id}>
                                             <td className="fw-medium">
                                                 {asset.assetId}
                                             </td>
                                             <td>{asset.name}</td>
-                                            <td className="text-muted">
-                                                {asset.serial}
+
+                                            <td>
+                                                ₱{' '}
+                                                {asset.acquisitionCost.toLocaleString()}
                                             </td>
                                             <td className="text-muted">
-                                                {asset.location}
+                                                ₱{' '}
+                                                {asset.salvageValue.toLocaleString()}
                                             </td>
-                                            <td>{asset.custodian}</td>
+
+                                            <td className="text-muted">
+                                                {asset.usefulLife} yrs
+                                            </td>
+
+                                            <td>
+                                                ₱{' '}
+                                                {dep.annualDepreciation.toLocaleString(
+                                                    undefined,
+                                                    {
+                                                        maximumFractionDigits: 0,
+                                                    },
+                                                )}
+                                            </td>
+
+                                            <td>
+                                                ₱{' '}
+                                                {dep.accumulatedDepreciation.toLocaleString(
+                                                    undefined,
+                                                    {
+                                                        maximumFractionDigits: 0,
+                                                    },
+                                                )}
+                                            </td>
+
+                                            <td className="fw-semibold">
+                                                ₱{' '}
+                                                {dep.bookValue.toLocaleString(
+                                                    undefined,
+                                                    {
+                                                        maximumFractionDigits: 0,
+                                                    },
+                                                )}
+                                            </td>
                                         </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    )}
-
-                    {activeTab === 'ledger' && (
-                        <div className="table-responsive">
-                            <table className="table align-middle">
-                                <thead className="table-header-green">
-                                    <tr>
-                                        <th>Asset ID</th>
-                                        <th>Asset Name</th>
-                                        <th>Cost</th>
-                                        <th>Salvage</th>
-                                        <th>Life</th>
-                                        <th>Annual Depreciation</th>
-                                        <th>Accumulated</th>
-                                        <th>Book Value</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {assets.map((asset) => {
-                                        const dep = computeDepreciation(asset)
-
-                                        return (
-                                            <tr key={asset.id}>
-                                                <td className="fw-medium">
-                                                    {asset.assetId}
-                                                </td>
-                                                <td>{asset.name}</td>
-
-                                                <td>
-                                                    ₱{' '}
-                                                    {asset.acquisitionCost.toLocaleString()}
-                                                </td>
-                                                <td className="text-muted">
-                                                    ₱{' '}
-                                                    {asset.salvageValue.toLocaleString()}
-                                                </td>
-
-                                                <td className="text-muted">
-                                                    {asset.usefulLife} yrs
-                                                </td>
-
-                                                <td>
-                                                    ₱{' '}
-                                                    {dep.annualDepreciation.toLocaleString(
-                                                        undefined,
-                                                        {
-                                                            maximumFractionDigits: 0,
-                                                        },
-                                                    )}
-                                                </td>
-
-                                                <td>
-                                                    ₱{' '}
-                                                    {dep.accumulatedDepreciation.toLocaleString(
-                                                        undefined,
-                                                        {
-                                                            maximumFractionDigits: 0,
-                                                        },
-                                                    )}
-                                                </td>
-
-                                                <td className="fw-semibold">
-                                                    ₱{' '}
-                                                    {dep.bookValue.toLocaleString(
-                                                        undefined,
-                                                        {
-                                                            maximumFractionDigits: 0,
-                                                        },
-                                                    )}
-                                                </td>
-                                            </tr>
-                                        )
-                                    })}
-                                </tbody>
-                            </table>
-                        </div>
-                    )}
-
-                    <div className="d-flex justify-content-end gap-2 mt-3">
-                        {activeTab === 'master' ? (
-                            <button
-                                type="button"
-                                className="btn-refresh"
-                                aria-label="Refresh"
-                                onClick={() => setSelectedAsset(null)}
-                            >
-                                <i className="bi bi-arrow-clockwise"></i>
-                            </button>
-                        ) : (
-                            <button
-                                className="btn btn-outline-primary"
-                                onClick={() => setSelectedAsset(null)}
-                            >
-                                Refresh
-                            </button>
-                        )}
-
-                        {activeTab === 'master' && (
-                            <button
-                                className="btn btn-primary"
-                                disabled={!selectedAsset}
-                                onClick={() => setShowModal(true)}
-                            >
-                                View Property Card
-                            </button>
-                        )}
+                                    )
+                                })}
+                            </tbody>
+                        </table>
                     </div>
+                )}
+
+                <div className="d-flex justify-content-end gap-2 mt-3">
+                    {activeTab === 'master' ? (
+                        <button
+                            type="button"
+                            className="btn-refresh"
+                            aria-label="Refresh"
+                            onClick={() => setSelectedAsset(null)}
+                        >
+                            <i className="bi bi-arrow-clockwise"></i>
+                        </button>
+                    ) : (
+                        <button
+                            className="btn btn-outline-primary"
+                            onClick={() => setSelectedAsset(null)}
+                        >
+                            Refresh
+                        </button>
+                    )}
+
+                    {activeTab === 'master' && (
+                        <button
+                            className="btn btn-primary"
+                            disabled={!selectedAsset}
+                            onClick={() => setShowModal(true)}
+                        >
+                            View Property Card
+                        </button>
+                    )}
                 </div>
             </div>
-
             {showModal && selectedAsset && (
                 <>
                     <div className="asset-modal">

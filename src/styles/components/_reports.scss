@@ -1,8 +1,6 @@
 .reports-module {
-    max-width: calc(100vw - 280px);
-    padding: 20px;
     background-color: $white;
-    border-radius: 18px;
+    border-radius: 10px;
 
     .reports-main-grid {
         display: grid;
@@ -20,15 +18,6 @@
         border-radius: 14px;
         display: flex;
         flex-direction: column;
-
-        &.left-card {
-            box-shadow: 0 4px 14px rgba($black, 0.04);
-        }
-
-        &.right-card {
-            border: 1px solid $light-gray;
-            box-shadow: 0 10px 24px rgba($black, 0.05);
-        }
     }
 
     .section-title {

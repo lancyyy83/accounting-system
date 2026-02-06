@@ -86,7 +86,7 @@ function Content() {
         draftList.find((d) => d.no === selectedDraftId) || draftList[0]
 
     return (
-        <div className="row g-4 mb-5">
+        <div className="row g-4 mb-5 p-4">
             <div className="col-lg-7">
                 <div className="unified-transaction-card shadow-main h-100">
                     <div className="jev-header-area">
