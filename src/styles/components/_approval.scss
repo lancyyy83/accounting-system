@@ -105,7 +105,7 @@
             border-color: $green;
 
             &::before {
-                content: "✓";
+                content: '✓';
                 display: block;
                 color: $white;
                 font-size: 14px;
@@ -250,7 +250,11 @@
         width: 80px;
         height: 80px;
         margin: 0 auto;
-        background: linear-gradient(135deg, $medium-spring 0%, $apple-green 100%);
+        background: linear-gradient(
+            135deg,
+            $medium-spring 0%,
+            $apple-green 100%
+        );
         border-radius: 50%;
         display: flex;
         align-items: center;

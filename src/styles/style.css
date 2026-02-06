@@ -28,6 +28,9 @@
 .text.link:hover {
   color: #6FAB23;
 }
+.text.text-green {
+  color: #6FAB23;
+}
 
 .btn:focus {
   outline: none;
@@ -291,12 +294,10 @@
   min-height: 100%;
 }
 .main-dashboard-container .ds-text-green,
-.main-dashboard-container .text-green,
 .main-dashboard-container .ds-incoming {
   color: #6FAB23 !important;
 }
 .main-dashboard-container .ds-text-green i,
-.main-dashboard-container .text-green i,
 .main-dashboard-container .ds-incoming i {
   color: #6FAB23 !important;
 }
@@ -615,9 +616,7 @@
   margin: 0;
   padding: 24px;
   background-color: #ffffff;
-}
-.budget-monitoring h5 {
-  margin-bottom: 4px;
+  border-radius: 10px;
 }
 .budget-monitoring .mb-4 {
   margin-bottom: 1rem !important;
@@ -1409,12 +1408,7 @@
 
 .obr-container {
   background: #ffffff;
-  border-radius: 20px;
-  padding: 32px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-  border: 1px solid rgba(0, 0, 0, 0.05);
-  max-width: 1200px;
-  margin: 0 auto;
+  border-radius: 10px;
 }
 
 .obr-header {
@@ -1424,13 +1418,6 @@
   padding-bottom: 24px;
   margin-bottom: 32px;
   border-bottom: 2px solid #eef2ec;
-}
-.obr-header .obr-title {
-  font-size: 1.75rem;
-  font-weight: 700;
-  color: #495057;
-  margin-bottom: 8px;
-  letter-spacing: -0.5px;
 }
 .obr-header .obr-subtitle {
   font-size: 0.875rem;

@@ -12,24 +12,32 @@ import BudgetControl from './pages/Reports/modules/BudgetControl/BudgetControl'
 import Obligation from './pages/Obr/ObligationRequest'
 
 function App() {
-
-  return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Navigate to="/login" replace />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/budget-monitoring" element={<BudgetMonitoring />} />
-        <Route path="/transaction-entry" element={<TransactionEntry />} />
-        <Route path="/approval-queue" element={<Approval />} />
-        <Route path="/asset-registry" element={<AssetRegistry />} />
-        <Route path="/obligation-requests" element={<Obligation />} />
-        <Route path="/reports-gallery" element={<Reports />} />
-        <Route path="/settings" element={<Settings />} />
-        <Route path="/settings/budget-control" element={<BudgetControl />} />
-      </Routes>
-    </BrowserRouter>
-  )
+    return (
+        <BrowserRouter>
+            <Routes>
+                <Route path="/" element={<Navigate to="/login" replace />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/dashboard" element={<Dashboard />} />
+                <Route
+                    path="/budget-monitoring"
+                    element={<BudgetMonitoring />}
+                />
+                <Route
+                    path="/transaction-entry"
+                    element={<TransactionEntry />}
+                />
+                <Route path="/approval-queue" element={<Approval />} />
+                <Route path="/asset-registry" element={<AssetRegistry />} />
+                <Route path="/obligation-requests" element={<Obligation />} />
+                <Route path="/reports-gallery" element={<Reports />} />
+                <Route path="/settings" element={<Settings />} />
+                <Route
+                    path="/settings/budget-control"
+                    element={<BudgetControl />}
+                />
+            </Routes>
+        </BrowserRouter>
+    )
 }
 
 export default App
