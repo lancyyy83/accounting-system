@@ -8,7 +8,7 @@ function Login() {
     const [passwordError, setPasswordError] = useState('')
     const navigate = useNavigate()
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
 
         // Validate password
@@ -18,48 +18,70 @@ function Login() {
         }
 
         setPasswordError('')
-        console.log('Login attempt:', { email, password })
-        // Navigate to dashboard on successful login
-        navigate('/dashboard')
+
+        try {
+            const response = await fetch('http://localhost:3001/api/users/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ email, password }),
+            })
+
+            if (!response.ok) {
+                const errorData = await response.json()
+                setPasswordError(errorData.error || 'Login failed')
+                return
+            }
+
+            const data = await response.json()
+            console.log('Login successful:', data)
+
+            // Create login log entry
+            try {
+                const logResponse = await fetch('http://localhost:3001/api/userlogs', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ user_id: data.user.user_id }),
+                })
+
+                if (logResponse.ok) {
+                    const logData = await logResponse.json()
+                    localStorage.setItem('log_id', logData.log_id)
+                }
+            } catch (logError) {
+                console.error('Failed to create login log:', logError)
+            }
+
+            // Store user data in localStorage
+            localStorage.setItem('user', JSON.stringify(data.user))
+            localStorage.setItem('isAuthenticated', 'true')
+
+            // Navigate to dashboard on successful login
+            navigate('/dashboard')
+        } catch (error) {
+            console.error('Login error:', error)
+            setPasswordError('Network error. Please try again.')
+        }
     }
 
     return (
-        <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.3 }}
-        >
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.3 }}>
             <div className="login-main-container">
                 <div className="container">
                     <div className="row justify-content-center align-items-center h-100">
                         <div className="col-md-6 col-lg-4">
                             <div className="login-form-container">
-                                <h2 className="login-title">
-                                    Accounting System
-                                </h2>
-                                <form
-                                    onSubmit={handleSubmit}
-                                    className="login-form"
-                                >
+                                <h2 className="login-title">Accounting System</h2>
+                                <form onSubmit={handleSubmit} className="login-form">
                                     <div className="form-group">
                                         <label htmlFor="email">Email</label>
-                                        <input
-                                            type="email"
-                                            id="email"
-                                            className="form-control"
-                                            placeholder="Enter your email"
-                                            value={email}
-                                            onChange={(e) =>
-                                                setEmail(e.target.value)
-                                            }
-                                            required
-                                        />
+                                        <input type="email" id="email" className="form-control" placeholder="Enter your email" value={email} onChange={(e) => setEmail(e.target.value)} required />
                                     </div>
                                     <div className="form-group">
-                                        <label htmlFor="password">
-                                            Password
-                                        </label>
+                                        <label htmlFor="password">Password</label>
                                         <input
                                             type="password"
                                             id="password"
@@ -68,22 +90,14 @@ function Login() {
                                             value={password}
                                             onChange={(e) => {
                                                 setPassword(e.target.value)
-                                                if (passwordError)
-                                                    setPasswordError('')
+                                                if (passwordError) setPasswordError('')
                                             }}
                                             required
                                             minLength={8}
                                         />
-                                        {passwordError && (
-                                            <span className="error-message">
-                                                {passwordError}
-                                            </span>
-                                        )}
+                                        {passwordError && <span className="error-message">{passwordError}</span>}
                                     </div>
-                                    <button
-                                        type="submit"
-                                        className="btn btn-primary btn-login"
-                                    >
+                                    <button type="submit" className="btn btn-primary btn-login">
                                         Login
                                     </button>
                                 </form>

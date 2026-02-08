@@ -1,7 +1,11 @@
 import { Link } from 'react-router-dom'
+import { useMemo } from 'react'
 import logo from '../assets/logo.png'
+import { hasAccess, getUserAccessLevel } from '../config/routeAccess'
 
 function Sidebar({ activeButton }: { activeButton: string }) {
+    const userAccessLevel = getUserAccessLevel()
+
     const menuItems = [
         {
             label: 'Dashboard',
@@ -45,6 +49,12 @@ function Sidebar({ activeButton }: { activeButton: string }) {
         },
     ]
 
+    // Filter menu items based on user access level
+    const visibleMenuItems = useMemo(() => {
+        if (userAccessLevel === null) return []
+        return menuItems.filter((item) => hasAccess(item.path, userAccessLevel))
+    }, [userAccessLevel])
+
     return (
         <div className="sidebar-main-container pt-3">
             <div className="row">
@@ -55,12 +65,8 @@ function Sidebar({ activeButton }: { activeButton: string }) {
                 <div className="col-12 mt-5">
                     {/* <p className='text bold normal mb-1'>General</p> */}
                     <div className="buttons-container">
-                        {menuItems.map((item) => (
-                            <Link
-                                to={item.path}
-                                className={`btn sidebar text-start pt-2 mb-2 ${activeButton === item.label ? 'active' : ''}`}
-                                key={item.label}
-                            >
+                        {visibleMenuItems.map((item) => (
+                            <Link to={item.path} className={`btn sidebar text-start pt-2 mb-2 ${activeButton === item.label ? 'active' : ''}`} key={item.label}>
                                 <span className="me-2">{item.icon}</span>
                                 {item.label}
                             </Link>

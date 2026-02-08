@@ -1,3 +1,4 @@
+import { desc, path } from 'framer-motion/client'
 import { Link } from 'react-router-dom'
 
 function Content() {
@@ -49,6 +50,12 @@ function Content() {
             description: 'Track changes and monitor system activities',
             action: 'View Logs',
             path: '/settings/audit-trail',
+        },
+        {
+            title: 'User Logs',
+            description: 'Track user activities and monitor system usage',
+            action: 'View Logs',
+            path: '/settings/user-logs',
         },
     ]
 

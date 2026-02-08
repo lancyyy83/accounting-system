@@ -29,7 +29,7 @@
         color: $black;
 
         &:hover {
-            color: $green
+            color: $green;
         }
     }
 
@@ -131,6 +131,10 @@
         opacity: 0.6;
         cursor: not-allowed;
     }
+
+    &.btn-sm {
+        width: fit-content !important;
+    }
 }
 
 // Icons
@@ -205,5 +209,7 @@
 
 // box-shadow
 .shadow-main {
-    box-shadow: rgba(0, 0, 0, 0.15) 0px 15px 25px, rgba(0, 0, 0, 0.05) 0px 5px 10px !important;
+    box-shadow:
+        rgba(0, 0, 0, 0.15) 0px 15px 25px,
+        rgba(0, 0, 0, 0.05) 0px 5px 10px !important;
 }

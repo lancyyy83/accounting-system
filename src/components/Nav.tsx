@@ -4,15 +4,21 @@ import Profile from '../assets/sample-profile.png'
 
 function Nav() {
     const [showDropdown, setShowDropdown] = useState(false)
+    const [userName, setUserName] = useState('Guest')
     const navigate = useNavigate()
     const dropdownRef = useRef<HTMLDivElement>(null)
 
     useEffect(() => {
+        const userStr = localStorage.getItem('user')
+        if (userStr) {
+            const user = JSON.parse(userStr)
+            setUserName(user.first_name || 'Guest')
+        }
+    }, [])
+
+    useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
-            if (
-                dropdownRef.current &&
-                !dropdownRef.current.contains(event.target as Node)
-            ) {
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
                 setShowDropdown(false)
             }
         }
@@ -26,8 +32,24 @@ function Nav() {
         }
     }, [showDropdown])
 
-    const handleLogout = () => {
-        // Add any logout logic here (clear tokens, etc.)
+    const handleLogout = async () => {
+        const logId = localStorage.getItem('log_id')
+
+        // Update logout time if log_id exists
+        if (logId) {
+            try {
+                await fetch(`http://localhost:3001/api/userlogs/${logId}`, {
+                    method: 'PUT',
+                })
+            } catch (error) {
+                console.error('Failed to update logout time:', error)
+            }
+        }
+
+        // Clear authentication data
+        localStorage.removeItem('user')
+        localStorage.removeItem('isAuthenticated')
+        localStorage.removeItem('log_id')
         console.log('Logging out...')
         setShowDropdown(false)
         navigate('/login')
@@ -38,9 +60,7 @@ function Nav() {
             <div className="row justify-content-end align-items-center">
                 <div className="col-9">
                     <h4 className="fw-normal mb-0">
-                        Hello{' '}
-                        <span className="text text-green bold">Alex!</span>{' '}
-                        Welcome Back!
+                        Hello <span className="text text-green bold">{userName}!</span> Welcome Back!
                     </h4>
                 </div>
                 <div className="col-3">
@@ -57,19 +77,13 @@ function Nav() {
                                 className="profile-img"
                                 alt="Profile picture"
                                 onClick={() => {
-                                    console.log(
-                                        'Profile clicked, current state:',
-                                        showDropdown,
-                                    )
+                                    console.log('Profile clicked, current state:', showDropdown)
                                     setShowDropdown(!showDropdown)
                                 }}
                             />
                             {showDropdown && (
                                 <div className="dropdown-menu show px-2">
-                                    <button
-                                        onClick={handleLogout}
-                                        className="dropdown-item"
-                                    >
+                                    <button onClick={handleLogout} className="dropdown-item">
                                         <i className="bi bi-box-arrow-right"></i>
                                         <span>Logout</span>
                                     </button>

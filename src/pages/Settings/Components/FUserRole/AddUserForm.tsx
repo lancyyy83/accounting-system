@@ -1,0 +1,256 @@
+import { useState } from 'react'
+import SuccessModal from './SuccessModal'
+
+interface UserFormData {
+    username: string
+    email: string
+    first_name: string
+    last_name: string
+    birthdate: string
+    access_level: string
+    designation: string
+    status: string
+    sex: string
+    password: string
+    confirmPassword: string
+}
+
+interface AddUserFormProps {
+    onSuccess?: () => void
+    onCancel?: () => void
+}
+
+function AddUserForm({ onSuccess, onCancel }: AddUserFormProps) {
+    const [formData, setFormData] = useState<UserFormData>({
+        username: '',
+        email: '',
+        first_name: '',
+        last_name: '',
+        birthdate: '',
+        access_level: '0',
+        designation: '',
+        status: '1',
+        sex: 'M',
+        password: '',
+        confirmPassword: '',
+    })
+
+    const [errors, setErrors] = useState<Partial<UserFormData>>({})
+    const [isSubmitting, setIsSubmitting] = useState(false)
+    const [showSuccessModal, setShowSuccessModal] = useState(false)
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+        const { name, value } = e.target
+        setFormData((prev) => ({ ...prev, [name]: value }))
+        if (errors[name as keyof UserFormData]) {
+            setErrors((prev) => ({ ...prev, [name]: '' }))
+        }
+    }
+
+    const validateForm = (): boolean => {
+        const newErrors: Partial<UserFormData> = {}
+
+        if (!formData.username.trim()) newErrors.username = 'Username is required'
+        if (!formData.email.trim()) newErrors.email = 'Email is required'
+        else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) newErrors.email = 'Invalid email format'
+        if (!formData.first_name.trim()) newErrors.first_name = 'First name is required'
+        if (!formData.last_name.trim()) newErrors.last_name = 'Last name is required'
+        if (!formData.birthdate) newErrors.birthdate = 'Birthdate is required'
+        if (!formData.designation.trim()) newErrors.designation = 'Designation is required'
+        if (!formData.password) newErrors.password = 'Password is required'
+        else if (formData.password.length < 8) newErrors.password = 'Password must be at least 8 characters'
+        if (formData.password !== formData.confirmPassword) newErrors.confirmPassword = 'Passwords do not match'
+
+        setErrors(newErrors)
+        return Object.keys(newErrors).length === 0
+    }
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault()
+
+        if (!validateForm()) return
+
+        setIsSubmitting(true)
+
+        try {
+            const response = await fetch('http://localhost:3001/api/users', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    ...formData,
+                    access_level: parseInt(formData.access_level),
+                    status: parseInt(formData.status),
+                }),
+            })
+
+            if (!response.ok) {
+                const errorData = await response.json()
+                throw new Error(errorData.details || 'Failed to create user')
+            }
+
+            const data = await response.json()
+            console.log('User created:', data)
+
+            setShowSuccessModal(true)
+            setFormData({
+                username: '',
+                email: '',
+                first_name: '',
+                last_name: '',
+                birthdate: '',
+                access_level: '0',
+                designation: '',
+                status: '1',
+                sex: 'M',
+                password: '',
+                confirmPassword: '',
+            })
+        } catch (error) {
+            console.error('Error creating user:', error)
+            alert(error instanceof Error ? error.message : 'Failed to create user')
+        } finally {
+            setIsSubmitting(false)
+        }
+    }
+
+    return (
+        <div className="settings-card p-4">
+            <h4 className="text bold mb-4">Add New User</h4>
+
+            <SuccessModal
+                isOpen={showSuccessModal}
+                onClose={() => {
+                    setShowSuccessModal(false)
+                    if (onSuccess) onSuccess()
+                }}
+                title="Success!"
+                message="User account has been created successfully."
+            />
+
+            <form onSubmit={handleSubmit}>
+                <div className="row">
+                    {/* Username */}
+                    <div className="col-md-6">
+                        <div className="form-group">
+                            <label htmlFor="username">Username *</label>
+                            <input type="text" id="username" name="username" className={`form-control ${errors.username ? 'error' : ''}`} value={formData.username} onChange={handleChange} placeholder="Enter username" />
+                            {errors.username && <span className="error-message">{errors.username}</span>}
+                        </div>
+                    </div>
+
+                    {/* Email */}
+                    <div className="col-md-6">
+                        <div className="form-group">
+                            <label htmlFor="email">Email *</label>
+                            <input type="email" id="email" name="email" className={`form-control ${errors.email ? 'error' : ''}`} value={formData.email} onChange={handleChange} placeholder="Enter email" />
+                            {errors.email && <span className="error-message">{errors.email}</span>}
+                        </div>
+                    </div>
+
+                    {/* First Name */}
+                    <div className="col-md-6">
+                        <div className="form-group">
+                            <label htmlFor="first_name">First Name *</label>
+                            <input type="text" id="first_name" name="first_name" className={`form-control ${errors.first_name ? 'error' : ''}`} value={formData.first_name} onChange={handleChange} placeholder="Enter first name" />
+                            {errors.first_name && <span className="error-message">{errors.first_name}</span>}
+                        </div>
+                    </div>
+
+                    {/* Last Name */}
+                    <div className="col-md-6">
+                        <div className="form-group">
+                            <label htmlFor="last_name">Last Name *</label>
+                            <input type="text" id="last_name" name="last_name" className={`form-control ${errors.last_name ? 'error' : ''}`} value={formData.last_name} onChange={handleChange} placeholder="Enter last name" />
+                            {errors.last_name && <span className="error-message">{errors.last_name}</span>}
+                        </div>
+                    </div>
+
+                    {/* Birthdate */}
+                    <div className="col-md-6">
+                        <div className="form-group">
+                            <label htmlFor="birthdate">Birthdate *</label>
+                            <input type="date" id="birthdate" name="birthdate" className={`form-control ${errors.birthdate ? 'error' : ''}`} value={formData.birthdate} onChange={handleChange} />
+                            {errors.birthdate && <span className="error-message">{errors.birthdate}</span>}
+                        </div>
+                    </div>
+
+                    {/* Sex */}
+                    <div className="col-md-6">
+                        <div className="form-group">
+                            <label htmlFor="sex">Sex *</label>
+                            <select id="sex" name="sex" className="form-control" value={formData.sex} onChange={handleChange}>
+                                <option value="M">Male</option>
+                                <option value="F">Female</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    {/* Designation */}
+                    <div className="col-md-6">
+                        <div className="form-group">
+                            <label htmlFor="designation">Designation *</label>
+                            <input type="text" id="designation" name="designation" className={`form-control ${errors.designation ? 'error' : ''}`} value={formData.designation} onChange={handleChange} placeholder="Enter designation" />
+                            {errors.designation && <span className="error-message">{errors.designation}</span>}
+                        </div>
+                    </div>
+
+                    {/* Access Level */}
+                    <div className="col-md-6">
+                        <div className="form-group">
+                            <label htmlFor="access_level">Access Level *</label>
+                            <select id="access_level" name="access_level" className="form-control" value={formData.access_level} onChange={handleChange}>
+                                <option value="0">Level 0 - Approver</option>
+                                <option value="1">Level 1 - Verifier</option>
+                                <option value="2">Level 2 - Encoder</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    {/* Status */}
+                    <div className="col-md-6">
+                        <div className="form-group">
+                            <label htmlFor="status">Status *</label>
+                            <select id="status" name="status" className="form-control" value={formData.status} onChange={handleChange}>
+                                <option value="1">Active</option>
+                                <option value="0">Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    {/* Password */}
+                    <div className="col-md-6">
+                        <div className="form-group">
+                            <label htmlFor="password">Password *</label>
+                            <input type="password" id="password" name="password" className={`form-control ${errors.password ? 'error' : ''}`} value={formData.password} onChange={handleChange} placeholder="Enter password (min 8 characters)" />
+                            {errors.password && <span className="error-message">{errors.password}</span>}
+                        </div>
+                    </div>
+
+                    {/* Confirm Password */}
+                    <div className="col-md-6">
+                        <div className="form-group">
+                            <label htmlFor="confirmPassword">Confirm Password *</label>
+                            <input type="password" id="confirmPassword" name="confirmPassword" className={`form-control ${errors.confirmPassword ? 'error' : ''}`} value={formData.confirmPassword} onChange={handleChange} placeholder="Confirm password" />
+                            {errors.confirmPassword && <span className="error-message">{errors.confirmPassword}</span>}
+                        </div>
+                    </div>
+                </div>
+
+                <div className="form-actions mt-4">
+                    <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
+                        {isSubmitting ? 'Creating...' : 'Create User'}
+                    </button>
+                    {onCancel && (
+                        <button type="button" className="btn btn-outline-primary" onClick={onCancel}>
+                            Cancel
+                        </button>
+                    )}
+                </div>
+            </form>
+        </div>
+    )
+}
+
+export default AddUserForm
