@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import SuccessModal from './SuccessModal'
+import SuccessModal from '../../../../components/SuccessModal'
 
 interface UserFormData {
     username: string

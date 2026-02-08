@@ -111,6 +111,8 @@
 .btn.btn-sm {
   width: -moz-fit-content !important;
   width: fit-content !important;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.85rem;
 }
 
 .icon-links {
@@ -177,6 +179,21 @@
 
 .shadow-main {
   box-shadow: rgba(0, 0, 0, 0.15) 0px 15px 25px, rgba(0, 0, 0, 0.05) 0px 5px 10px !important;
+}
+
+.badge {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 12px;
+}
+.badge.badge-success {
+  background-color: rgba(111, 171, 35, 0.15);
+  color: rgb(83.5194174757, 128.6650485437, 26.3349514563);
+}
+.badge.badge-secondary {
+  background-color: #e9ecef;
+  color: #6c757d;
 }
 
 .nav-container {
@@ -1817,10 +1834,6 @@ button:disabled {
 .settings-content-container .settings-card .badge.badge-secondary {
   background-color: #e9ecef;
   color: #6c757d;
-}
-.settings-content-container .settings-card .btn-sm {
-  padding: 0.375rem 0.75rem;
-  font-size: 0.85rem;
 }
 .settings-content-container .form-actions {
   display: flex;

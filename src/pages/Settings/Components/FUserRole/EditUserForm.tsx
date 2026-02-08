@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import SuccessModal from './SuccessModal'
+import SuccessModal from '../../../../components/SuccessModal'
 
 interface User {
     user_id: number

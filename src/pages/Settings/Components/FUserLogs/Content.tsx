@@ -96,7 +96,7 @@ function Content() {
             <div className="settings-card p-4">
                 <div className="d-flex justify-content-between align-items-center mb-4">
                     <h4 className="text bold mb-0">User Login History</h4>
-                    <button className="btn btn-outline-primary" onClick={fetchLogs}>
+                    <button className="btn btn-outline-primary btn-sm" onClick={fetchLogs}>
                         <i className="bi bi-arrow-clockwise"></i> Refresh
                     </button>
                 </div>

@@ -1,3 +1,4 @@
+import { time } from 'framer-motion'
 import { desc, path } from 'framer-motion/client'
 import { Link } from 'react-router-dom'
 
@@ -56,6 +57,12 @@ function Content() {
             description: 'Track user activities and monitor system usage',
             action: 'View Logs',
             path: '/settings/user-logs',
+        },
+        {
+            title: 'Departments',
+            description: 'Manage agency departments and organizational units',
+            action: 'Manage Departments',
+            path: '/settings/departments',
         },
     ]
 

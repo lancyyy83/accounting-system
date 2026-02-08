@@ -26,6 +26,7 @@ export const routeAccessConfig: RouteAccess[] = [
     { path: '/settings/user-management', allowedLevels: [0] },
     { path: '/settings/audit-trail', allowedLevels: [0] },
     { path: '/settings/user-logs', allowedLevels: [0] },
+    { path: '/settings/departments', allowedLevels: [0] },
 ]
 
 export const hasAccess = (path: string, userAccessLevel: number): boolean => {
@@ -37,7 +38,7 @@ export const hasAccess = (path: string, userAccessLevel: number): boolean => {
 export const getUserAccessLevel = (): number | null => {
     const userStr = localStorage.getItem('user')
     if (!userStr) return null
-    
+
     try {
         const user = JSON.parse(userStr)
         return user.access_level ?? null
