@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 function Login() {
@@ -7,6 +7,14 @@ function Login() {
     const [password, setPassword] = useState('')
     const [passwordError, setPasswordError] = useState('')
     const navigate = useNavigate()
+
+    // Redirect if already authenticated
+    useEffect(() => {
+        const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true'
+        if (isAuthenticated) {
+            navigate('/dashboard', { replace: true })
+        }
+    }, [navigate])
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
