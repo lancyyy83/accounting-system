@@ -12,7 +12,7 @@ export const routeAccessConfig: RouteAccess[] = [
     { path: '/dashboard', allowedLevels: [0, 1, 2] },
     { path: '/budget-monitoring', allowedLevels: [0, 1, 2] },
     { path: '/obligation-requests', allowedLevels: [0, 1, 2] },
-    { path: '/transaction-entry', allowedLevels: [1, 2] },
+    { path: '/transaction-entry', allowedLevels: [0, 1, 2] },
     { path: '/approval-queue', allowedLevels: [0] },
     { path: '/asset-registry', allowedLevels: [0, 1, 2] },
     { path: '/reports-gallery', allowedLevels: [0, 1, 2] },

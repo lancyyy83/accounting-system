@@ -42,6 +42,28 @@ router.get('/fund/:fund_id', async (req, res) => {
     }
 })
 
+// Get budget allocations by department_id
+router.get('/department/:dept_id', async (req, res) => {
+    const { dept_id } = req.params
+    try {
+        const result = await pool.query(
+            `
+            SELECT ba.*, f.fund_name, d.dept_name 
+            FROM public.budget_alotments ba
+            JOIN public.funds f ON ba.fund_id = f.fund_id
+            JOIN public.departments d ON ba.dept_id = d.dept_id
+            WHERE ba.dept_id = $1
+            ORDER BY ba.created_at DESC
+        `,
+            [dept_id],
+        )
+        res.json(result.rows)
+    } catch (err) {
+        console.error(err)
+        res.status(500).json({ error: 'Database error', details: err.message })
+    }
+})
+
 // Create new budget allocation
 router.post('/', async (req, res) => {
     const { fund_id, dept_id, allocated_amount, start_date, end_date } = req.body
