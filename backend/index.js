@@ -7,6 +7,7 @@ import userlogsRouter from './routes/userlogs.js'
 import departmentsRouter from './routes/departments.js'
 import fundsRouter from './routes/funds.js'
 import budgetAllocationsRouter from './routes/budgetAllocations.js'
+import assetregistry from './routes/assetregistry.js'
 
 dotenv.config()
 
