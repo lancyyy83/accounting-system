@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react'
 
 type BudgetItem = {
-    id: number
+    id: string
     payee: string
     createdAt: string
     procurementType: string
     amount: number
+    deptName?: string
+    fundName?: string
 }
 
 interface Department {
@@ -19,18 +21,42 @@ interface Fund {
     budget: number
 }
 
+interface BudgetUsage {
+    fundId: number
+    fundName: string
+    totalBudget: number
+    usedAmount: number
+    remaining: number
+    percentageUsed: number
+}
+
 function Content() {
     const [search, setSearch] = useState('')
-    const [viewingItem, setViewingItem] = useState<BudgetItem | null>(null)
+    const [viewingItem, setViewingItem] = useState<any | null>(null)
     const [departments, setDepartments] = useState<Department[]>([])
     const [funds, setFunds] = useState<Fund[]>([])
     const [selectedFundId, setSelectedFundId] = useState('')
     const [selectedDeptId, setSelectedDeptId] = useState('')
+    const [data, setData] = useState<BudgetItem[]>([])
+    const [budgetUsage, setBudgetUsage] = useState<BudgetUsage | null>(null)
+    const [loading, setLoading] = useState(false)
 
     useEffect(() => {
         fetchFunds()
         fetchDepartments()
     }, [])
+
+    useEffect(() => {
+        if (selectedFundId || selectedDeptId || search) {
+            fetchExpenses()
+        }
+    }, [selectedFundId, selectedDeptId, search])
+
+    useEffect(() => {
+        if (selectedFundId) {
+            fetchBudgetUsage()
+        }
+    }, [selectedFundId, selectedDeptId])
 
     const fetchDepartments = async () => {
         try {
@@ -52,65 +78,66 @@ function Content() {
         }
     }
 
-    const [data] = useState<BudgetItem[]>([
-        {
-            id: 1,
-            payee: 'ABC Office Solutions',
-            createdAt: '07 Aug, 4:32 pm',
-            procurementType: 'Direct Purchase',
-            amount: 1000,
-        },
-        {
-            id: 2,
-            payee: 'XYZ Maintenance Co.',
-            createdAt: '07 Aug, 4:32 pm',
-            procurementType: 'Bidding',
-            amount: 500,
-        },
-        {
-            id: 3,
-            payee: 'General Supplies Inc.',
-            createdAt: '07 Aug, 4:32 pm',
-            procurementType: 'Shopping',
-            amount: 700,
-        },
-        {
-            id: 4,
-            payee: 'Prime Office Depot',
-            createdAt: '07 Aug, 4:32 pm',
-            procurementType: 'Direct Purchase',
-            amount: 1100,
-        },
-        {
-            id: 5,
-            payee: 'Stationery World',
-            createdAt: '07 Aug, 4:32 pm',
-            procurementType: 'Shopping',
-            amount: 1200,
-        },
-        {
-            id: 6,
-            payee: 'PrintMaster Services',
-            createdAt: '07 Aug, 4:32 pm',
-            procurementType: 'Negotiated',
-            amount: 950,
-        },
-        {
-            id: 7,
-            payee: 'CleanPro Supplies',
-            createdAt: '07 Aug, 4:32 pm',
-            procurementType: 'Direct Purchase',
-            amount: 650,
-        },
-    ])
+    const fetchExpenses = async () => {
+        try {
+            setLoading(true)
+            const params = new URLSearchParams()
+            if (selectedFundId) params.append('fundId', selectedFundId)
+            if (selectedDeptId) params.append('deptId', selectedDeptId)
+            if (search) params.append('search', search)
 
-    const filteredData = data.filter((item) => {
-        const matchesSearch =
-            item.payee.toLowerCase().includes(search.toLowerCase()) ||
-            item.procurementType.toLowerCase().includes(search.toLowerCase())
+            const response = await fetch(
+                `http://localhost:3001/api/budget-monitoring/expenses?${params}`
+            )
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`)
+            }
+            
+            const data = await response.json()
+            setData(data)
+        } catch (error) {
+            console.error('Error fetching expenses:', error)
+            setData([])
+        } finally {
+            setLoading(false)
+        }
+    }
 
-        return matchesSearch
-    })
+    const fetchBudgetUsage = async () => {
+        try {
+            const params = new URLSearchParams()
+            if (selectedFundId) params.append('fundId', selectedFundId)
+            if (selectedDeptId) params.append('deptId', selectedDeptId)
+
+            const response = await fetch(`http://localhost:3001/api/budget-monitoring/budget-usage?${params}`)
+            const data = await response.json()
+            setBudgetUsage(data)
+        } catch (error) {
+            console.error('Error fetching budget usage:', error)
+            setBudgetUsage(null)
+        }
+    }
+
+    const handleViewDetails = async (item: BudgetItem) => {
+        try {
+            const response = await fetch(
+                `http://localhost:3001/api/budget-monitoring/expenses/${item.id}`
+            )
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`)
+            }
+            
+            const details = await response.json()
+            setViewingItem(details)
+        } catch (error) {
+            console.error('Error fetching expense details:', error)
+            alert('Failed to load expense details. Please try again.')
+        }
+    }
+
+    const filteredData = data
 
     return (
         <div className="page-surface">
@@ -127,17 +154,26 @@ function Content() {
                         <div className="text-end">
                             <small className="text-muted">Budget Used</small>
                             <div className="fw-semibold">
-                                ₱ 35,000 / ₱ 100,000
+                                {budgetUsage ? (
+                                    <>
+                                        ₱ {budgetUsage.usedAmount.toLocaleString()} / ₱{' '}
+                                        {budgetUsage.totalBudget.toLocaleString()}
+                                    </>
+                                ) : (
+                                    'Select a fund to view budget'
+                                )}
                             </div>
-                            <div
-                                className="progress mt-1"
-                                style={{ width: '220px', height: '6px' }}
-                            >
+                            {budgetUsage && (
                                 <div
-                                    className="progress-bar bg-success"
-                                    style={{ width: '35%' }}
-                                />
-                            </div>
+                                    className="progress mt-1"
+                                    style={{ width: '220px', height: '6px' }}
+                                >
+                                    <div
+                                        className="progress-bar bg-success"
+                                        style={{ width: `${budgetUsage.percentageUsed}%` }}
+                                    />
+                                </div>
+                            )}
                         </div>
                     </div>
 
@@ -211,48 +247,59 @@ function Content() {
                                 </thead>
 
                                 <tbody>
-                                    {filteredData.map((item) => (
-                                        <tr key={item.id}>
-                                            <td>
-                                                <input
-                                                    type="checkbox"
-                                                    className="form-check-input"
-                                                />
-                                            </td>
-                                            <td className="fw-medium">
-                                                {item.id}
-                                            </td>
-                                            <td className="text-muted">
-                                                {item.payee}
-                                            </td>
-                                            <td className="text-muted">
-                                                {item.createdAt}
-                                            </td>
-                                            <td>{item.procurementType}</td>
-                                            <td className="text-end fw-semibold">
-                                                ₱ {item.amount.toLocaleString()}
-                                            </td>
-                                            <td className="text-center">
-                                                <button
-                                                    className="btn btn-sm edit-btn px-3"
-                                                    onClick={() =>
-                                                        setViewingItem(item)
-                                                    }
-                                                >
-                                                    <i className="bi bi-eye me-1"></i>
-                                                    View
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    ))}
-
-                                    {filteredData.length === 0 && (
+                                    {loading ? (
                                         <tr>
                                             <td
                                                 colSpan={7}
                                                 className="text-center text-muted py-4"
                                             >
-                                                No Expenses Found
+                                                Loading...
+                                            </td>
+                                        </tr>
+                                    ) : filteredData.length > 0 ? (
+                                        filteredData.map((item) => (
+                                            <tr key={item.id}>
+                                                <td>
+                                                    <input
+                                                        type="checkbox"
+                                                        className="form-check-input"
+                                                    />
+                                                </td>
+                                                <td className="fw-medium">
+                                                    {item.id}
+                                                </td>
+                                                <td className="text-muted">
+                                                    {item.payee}
+                                                </td>
+                                                <td className="text-muted">
+                                                    {item.createdAt}
+                                                </td>
+                                                <td>{item.procurementType}</td>
+                                                <td className="text-end fw-semibold">
+                                                    ₱ {item.amount.toLocaleString()}
+                                                </td>
+                                                <td className="text-center">
+                                                    <button
+                                                        className="btn btn-sm edit-btn px-3"
+                                                        onClick={() =>
+                                                            handleViewDetails(item)
+                                                        }
+                                                    >
+                                                        <i className="bi bi-eye me-1"></i>
+                                                        View
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        ))
+                                    ) : (
+                                        <tr>
+                                            <td
+                                                colSpan={7}
+                                                className="text-center text-muted py-4"
+                                            >
+                                                {selectedFundId || selectedDeptId
+                                                    ? 'No Expenses Found'
+                                                    : 'Select a fund or department to view expenses'}
                                             </td>
                                         </tr>
                                     )}
@@ -284,40 +331,136 @@ function Content() {
                                             />
                                         </div>
 
-                                        <div className="modal-body">
-                                            <div className="mb-3">
-                                                <label className="form-label">
-                                                    Payee
-                                                </label>
-                                                <input
-                                                    className="form-control"
-                                                    value={viewingItem.payee}
-                                                    readOnly
-                                                />
-                                            </div>
+<div className="modal-body" style={{ maxHeight: '60vh', overflowY: 'auto' }}>
+                                        <div className="mb-3">
+                                            <label className="form-label fw-bold">
+                                                OBR ID
+                                            </label>
+                                            <input
+                                                className="form-control"
+                                                value={viewingItem.obr_id || 'N/A'}
+                                                readOnly
+                                            />
+                                        </div>
 
-                                            <div className="mb-3">
-                                                <label className="form-label">
-                                                    Procurement Type
-                                                </label>
-                                                <input
-                                                    className="form-control"
-                                                    value={viewingItem.procurementType}
-                                                    readOnly
-                                                />
-                                            </div>
+                                        <div className="mb-3">
+                                            <label className="form-label fw-bold">
+                                                Payee
+                                            </label>
+                                            <input
+                                                className="form-control"
+                                                value={viewingItem.payee || 'N/A'}
+                                                readOnly
+                                            />
+                                        </div>
 
-                                            <div className="mb-3">
-                                                <label className="form-label">
-                                                    Amount
-                                                </label>
-                                                <input
-                                                    type="text"
-                                                    className="form-control"
-                                                    value={`₱ ${viewingItem.amount.toLocaleString()}`}
-                                                    readOnly
-                                                />
-                                            </div>
+                                        <div className="mb-3">
+                                            <label className="form-label fw-bold">
+                                                Department
+                                            </label>
+                                            <input
+                                                className="form-control"
+                                                value={viewingItem.dept_name || 'N/A'}
+                                                readOnly
+                                            />
+                                        </div>
+
+                                        <div className="mb-3">
+                                            <label className="form-label fw-bold">
+                                                Fund
+                                            </label>
+                                            <input
+                                                className="form-control"
+                                                value={viewingItem.fund_name || 'N/A'}
+                                                readOnly
+                                            />
+                                        </div>
+
+                                        <div className="mb-3">
+                                            <label className="form-label fw-bold">
+                                                Procurement Type
+                                            </label>
+                                            <input
+                                                className="form-control"
+                                                value={viewingItem.procurement_type || 'N/A'}
+                                                readOnly
+                                            />
+                                        </div>
+
+                                        <div className="mb-3">
+                                            <label className="form-label fw-bold">
+                                                Purpose
+                                            </label>
+                                            <textarea
+                                                className="form-control"
+                                                value={viewingItem.purpose || 'N/A'}
+                                                rows={3}
+                                                readOnly
+                                            />
+                                        </div>
+
+                                        <div className="mb-3">
+                                            <label className="form-label fw-bold">
+                                                Amount
+                                            </label>
+                                            <input
+                                                type="text"
+                                                className="form-control"
+                                                value={`₱ ${parseFloat(viewingItem.amount || 0).toLocaleString()}`}
+                                                readOnly
+                                            />
+                                        </div>
+
+                                        {viewingItem.lineItems &&
+                                            viewingItem.lineItems.length > 0 && (
+                                                <div className="mb-3">
+                                                    <label className="form-label fw-bold">
+                                                        Line Items
+                                                    </label>
+                                                    <div className="table-responsive">
+                                                        <table className="table table-sm table-bordered">
+                                                            <thead className="table-light">
+                                                                <tr>
+                                                                    <th>Particulars</th>
+                                                                    <th>UACS Code</th>
+                                                                    <th className="text-end">
+                                                                        Amount
+                                                                    </th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                {viewingItem.lineItems.map(
+                                                                    (item: any) => (
+                                                                        <tr
+                                                                            key={
+                                                                                item.line_number
+                                                                            }
+                                                                        >
+                                                                            <td>
+                                                                                {
+                                                                                    item.particulars
+                                                                                }
+                                                                            </td>
+                                                                            <td>
+                                                                                {
+                                                                                    item.uacs_code
+                                                                                }
+                                                                            </td>
+                                                                            <td className="text-end">
+                                                                                ₱{' '}
+                                                                                {parseFloat(
+                                                                                    item.amount ||
+                                                                                        0,
+                                                                                ).toLocaleString()}
+                                                                            </td>
+                                                                        </tr>
+                                                                    ),
+                                                                )}
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            )}
                                         </div>
 
                                         <div className="modal-footer">
