@@ -1,0 +1,196 @@
+import express from 'express'
+import { pool } from '../index.js'
+
+const router = express.Router()
+
+// Get next OBR number
+router.get('/next-obr-number', async (req, res) => {
+    try {
+        const query = `
+            SELECT obr_id FROM obligations 
+            WHERE obr_id LIKE 'OBR-%'
+            ORDER BY created_at DESC 
+            LIMIT 1
+        `
+        const result = await pool.query(query)
+
+        let nextNumber = 1
+        if (result.rows.length > 0) {
+            const lastObrId = result.rows[0].obr_id
+            const match = lastObrId.match(/OBR-(\d{4})-(\d{4})/)
+            if (match) {
+                const year = new Date().getFullYear()
+                const lastYear = parseInt(match[1])
+                const lastNum = parseInt(match[2])
+
+                if (year === lastYear) {
+                    nextNumber = lastNum + 1
+                } else {
+                    nextNumber = 1
+                }
+            }
+        }
+
+        const year = new Date().getFullYear()
+        const obrNumber = `OBR-${year}-${String(nextNumber).padStart(4, '0')}`
+
+        res.json({ obrNumber })
+    } catch (error) {
+        console.error('Error generating OBR number:', error)
+        res.status(500).json({ error: error.message })
+    }
+})
+
+// Create new obligation with line items
+router.post('/', async (req, res) => {
+    const client = await pool.connect()
+
+    try {
+        await client.query('BEGIN')
+
+        const { obrId, deptId, budgetAllocationId, payee, fundClusterCode, address, mfoPapCode, purpose, totalAmount, procurementType, lineItems, createdById } = req.body
+
+        // Validate required field
+        if (!createdById) {
+            return res.status(400).json({
+                success: false,
+                message: 'User authentication required',
+            })
+        }
+
+        // Insert into obligations table
+        const obligationQuery = `
+            INSERT INTO obligations (
+                obr_id, dept_id, id, payee, fund_cluster_code, 
+                address, mfo_pap, purpose, amount, status, 
+                procurement_type, created_by_id
+            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+            RETURNING *
+        `
+
+        const obligationValues = [
+            obrId,
+            deptId,
+            budgetAllocationId,
+            payee,
+            fundClusterCode,
+            address,
+            mfoPapCode,
+            purpose,
+            totalAmount,
+            0, // status: 0 = pending/draft
+            procurementType,
+            createdById,
+        ]
+
+        const obligationResult = await client.query(obligationQuery, obligationValues)
+
+        // Insert line items into obligation_particulars table
+        for (let i = 0; i < lineItems.length; i++) {
+            const item = lineItems[i]
+            const particularsQuery = `
+                INSERT INTO obligation_particulars (
+                    obr_id, particulars, uacs_code, quantity, amount, line_number
+                ) VALUES ($1, $2, $3, $4, $5, $6)
+            `
+
+            const particularsValues = [obrId, item.particulars, item.uacsCode, item.quantity || null, item.amount, i + 1]
+
+            await client.query(particularsQuery, particularsValues)
+        }
+
+        await client.query('COMMIT')
+
+        res.status(201).json({
+            success: true,
+            message: 'Obligation request created successfully',
+            data: obligationResult.rows[0],
+        })
+    } catch (error) {
+        await client.query('ROLLBACK')
+        console.error('Error creating obligation:', error)
+        res.status(500).json({
+            success: false,
+            message: 'Failed to create obligation request',
+            error: error.message,
+        })
+    } finally {
+        client.release()
+    }
+})
+
+// Get all obligations
+router.get('/', async (req, res) => {
+    try {
+        const query = `
+            SELECT 
+                o.*,
+                d.dept_name,
+                ba.allocated_amount,
+                f.fund_name,
+                u.username as created_by
+            FROM obligations o
+            LEFT JOIN departments d ON o.dept_id = d.dept_id
+            LEFT JOIN budget_alotments ba ON o.id = ba.id
+            LEFT JOIN funds f ON ba.fund_id = f.fund_id
+            LEFT JOIN users u ON o.created_by_id = u.user_id
+            ORDER BY o.created_at DESC
+        `
+
+        const result = await pool.query(query)
+        res.json(result.rows)
+    } catch (error) {
+        console.error('Error fetching obligations:', error)
+        res.status(500).json({ error: error.message })
+    }
+})
+
+// Get obligation by ID with line items
+router.get('/:obrId', async (req, res) => {
+    try {
+        const { obrId } = req.params
+
+        // Get obligation header
+        const obligationQuery = `
+            SELECT 
+                o.*,
+                d.dept_name,
+                ba.allocated_amount,
+                f.fund_name,
+                u.username as created_by
+            FROM obligations o
+            LEFT JOIN departments d ON o.dept_id = d.dept_id
+            LEFT JOIN budget_alotments ba ON o.id = ba.id
+            LEFT JOIN funds f ON ba.fund_id = f.fund_id
+            LEFT JOIN users u ON o.created_by_id = u.user_id
+            WHERE o.obr_id = $1
+        `
+
+        const obligationResult = await pool.query(obligationQuery, [obrId])
+
+        if (obligationResult.rows.length === 0) {
+            return res.status(404).json({ error: 'Obligation not found' })
+        }
+
+        // Get line items
+        const particularsQuery = `
+            SELECT * FROM obligation_particulars
+            WHERE obr_id = $1
+            ORDER BY line_number
+        `
+
+        const particularsResult = await pool.query(particularsQuery, [obrId])
+
+        const response = {
+            ...obligationResult.rows[0],
+            lineItems: particularsResult.rows,
+        }
+
+        res.json(response)
+    } catch (error) {
+        console.error('Error fetching obligation:', error)
+        res.status(500).json({ error: error.message })
+    }
+})
+
+export default router

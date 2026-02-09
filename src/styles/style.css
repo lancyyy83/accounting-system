@@ -1678,6 +1678,17 @@
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
+.line-items-footer .total-label .remaining-budget {
+  font-size: 0.8rem;
+  font-weight: normal;
+  margin-top: 4px;
+}
+.line-items-footer .total-label .remaining-budget.positive {
+  color: #198754;
+}
+.line-items-footer .total-label .remaining-budget.negative {
+  color: #ff4d4f;
+}
 .line-items-footer .total-amount {
   font-size: 1.5rem;
   font-weight: 800;
@@ -1686,6 +1697,39 @@
   padding: 12px 24px;
   border-radius: 10px;
   border: 2px solid rgba(111, 171, 35, 0.3);
+}
+.line-items-footer .total-amount.exceeded {
+  color: #ff4d4f;
+}
+
+.budget-exceeded-alert {
+  margin: 10px 0;
+  padding: 10px 15px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.budget-allocation-info {
+  background-color: rgb(244.1626213592, 251.0072815534, 235.4927184466);
+  border-color: rgb(220.6432038835, 242.3422330097, 193.1577669903);
+  border-radius: 10px;
+  padding: 15px;
+}
+.budget-allocation-info .allocated-amount {
+  color: #198754;
+  font-weight: bold;
+}
+
+.particulars-display {
+  background-color: rgb(244.940625, 245.75, 246.559375);
+  border: 1px solid rgb(217.209375, 220.25, 223.290625);
+  padding: 10px 14px;
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+}
+.particulars-display .placeholder-text {
+  color: rgb(147.88125, 156.5, 165.11875);
 }
 
 .form-actions-footer {
