@@ -67,7 +67,7 @@ function Content() {
         try {
             const response = await fetch('http://localhost:3001/api/obligations')
             const data = await response.json()
-            setObligations(data.filter((o: any) => o.status === 1))
+            setObligations(data.filter((o: any) => o.status === 2))
         } catch (error) {
             console.error(error)
         } finally {
