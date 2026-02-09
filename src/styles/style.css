@@ -420,15 +420,21 @@
 
 .content-wrapper {
   padding: 24px;
+  background-color: #f2f2f2;
+  min-height: calc(100vh - 80px);
 }
 
 .approval-queue {
   position: relative;
   background-color: #ffffff;
-  border-radius: 10px;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
 }
 .approval-queue h5 {
   margin-bottom: 4px;
+  font-weight: 600;
 }
 .approval-queue .mb-4 {
   margin-bottom: 1rem !important;
@@ -441,6 +447,8 @@
   background-color: #f0f0f0;
   border-radius: 999px;
   padding: 4px;
+  width: -moz-fit-content;
+  width: fit-content;
 }
 .approval-queue .tab-buttons .tab-btn {
   padding: 8px 20px;
@@ -465,6 +473,8 @@
 .approval-queue .table {
   margin-bottom: 0;
   background-color: transparent;
+  border-collapse: separate;
+  border-spacing: 0;
 }
 .approval-queue .table th,
 .approval-queue .table td {
@@ -476,6 +486,10 @@
 }
 .approval-queue .table tbody tr {
   background-color: #ffffff;
+  transition: background 0.2s ease;
+}
+.approval-queue .table tbody tr:hover {
+  background-color: rgba(242, 242, 242, 0.6);
 }
 .approval-queue .table tbody tr:not(:last-child) {
   border-bottom: 1px solid #eef2ec;
@@ -498,15 +512,6 @@
 .approval-queue .form-check-input:checked {
   background-color: #6fab23;
   border-color: #6fab23;
-}
-.approval-queue .form-check-input:checked::before {
-  content: "✓";
-  display: block;
-  color: #ffffff;
-  font-size: 14px;
-  font-weight: 700;
-  text-align: center;
-  line-height: 1.2;
 }
 .approval-queue .edit-btn {
   background-color: rgba(25, 135, 84, 0.12);
@@ -536,6 +541,9 @@
   border-color: #198754;
   color: #ffffff;
 }
+.approval-queue .btn-success:hover {
+  filter: brightness(0.95);
+}
 .approval-queue .btn-success:focus {
   box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.4);
 }
@@ -543,6 +551,9 @@
   background-color: #f2f2f2;
   border-color: #eef2ec;
   color: #495057;
+}
+.approval-queue .btn-light:hover {
+  background-color: rgb(234.35, 234.35, 234.35);
 }
 .approval-queue .btn-light:focus {
   box-shadow: 0 0 0 0.2rem rgba(73, 80, 87, 0.15);
@@ -565,6 +576,8 @@
 .approval-queue .summary-table-container {
   max-height: 300px;
   overflow-y: auto;
+  border: 1px solid #eef2ec;
+  border-radius: 10px;
 }
 .approval-queue .summary-totals {
   margin-top: 1rem;
@@ -622,6 +635,16 @@
 .approval-queue .success-icon-wrapper i {
   font-size: 2.5rem;
   color: #ffffff;
+}
+
+.type-badge {
+  background: #f2f2f2;
+  color: #000000;
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 6px 12px;
+  border-radius: 999px;
+  display: inline-block;
 }
 
 .content-wrapper {

@@ -7,10 +7,11 @@ interface DataItem {
     uacsCode: string
     description: string
     amount: string
+    status?: 'pending' | 'final'
 }
 
 function Content() {
-    const [activeTab, setActiveTab] = useState('pending')
+    const [activeTab, setActiveTab] = useState<'pending' | 'final'>('pending')
     const [selectedRows, setSelectedRows] = useState<number[]>([])
     const [editingItem, setEditingItem] = useState<DataItem | null>(null)
     const [search, setSearch] = useState('')
@@ -21,187 +22,183 @@ function Content() {
     const [showSuccess, setShowSuccess] = useState(false)
     const filterRef = useRef<HTMLDivElement>(null)
 
+    const [pendingData, setPendingData] = useState<DataItem[]>([])
+    const [finalApprovalData, setFinalApprovalData] = useState<DataItem[]>([])
+
+    useEffect(() => {
+        fetchObligations()
+    }, [])
+
+    const fetchObligations = async () => {
+        try {
+            const response = await fetch('http://localhost:3001/api/obligations')
+            const data = await response.json()
+
+            const formatted: DataItem[] = data.map((item: any) => {
+                let uiStatus: 'pending' | 'final' | null = null
+
+                if (item.status === 0 || item.status === 'pending') uiStatus = 'pending'
+                if (item.status === 2 || item.status === 'final') uiStatus = 'final'
+
+                return {
+                    id: item.id,
+
+                    jevNo:
+                        item.obrId ||
+                        item.obrNo ||
+                        item.referenceNo ||
+                        item.obligationNo ||
+                        `OBR-${String(item.id).padStart(4, '0')}`,
+
+                    date:
+                        item.date ||
+                        item.created_at?.split('T')[0] ||
+                        '',
+
+                    uacsCode:
+                        item.uacs ||
+                        item.uacsCode ||
+                        item.lineItems?.[0]?.uacs ||
+                        item.lineItems?.[0]?.uacsCode ||
+                        '—',
+
+                    description:
+                        item.purpose ||
+                        item.description ||
+                        '—',
+
+                    amount: `₱${Number(
+                        item.amount ||
+                        item.totalAmount ||
+                        0
+                    ).toLocaleString('en-PH', {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                    })}`,
+
+                    status: uiStatus || undefined,
+                }
+            })
+
+            setPendingData(formatted.filter(i => i.status === 'pending'))
+            setFinalApprovalData(formatted.filter(i => i.status === 'final'))
+        } catch (err) {
+            console.error('Failed to fetch obligations', err)
+        }
+    }
+
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
-            if (
-                filterRef.current &&
-                !filterRef.current.contains(event.target as Node)
-            ) {
+            if (filterRef.current && !filterRef.current.contains(event.target as Node)) {
                 setShowFilter(false)
             }
         }
-
-        if (showFilter) {
-            document.addEventListener('mousedown', handleClickOutside)
-        }
-
-        return () => {
-            document.removeEventListener('mousedown', handleClickOutside)
-        }
+        if (showFilter) document.addEventListener('mousedown', handleClickOutside)
+        return () => document.removeEventListener('mousedown', handleClickOutside)
     }, [showFilter])
-
-    const [pendingData, setPendingData] = useState<DataItem[]>([
-        {
-            id: 1,
-            jevNo: 'OBR-2026-0051',
-            date: '2026-02-01',
-            uacsCode: '5-02-03-010',
-            description: 'Office supplies - pens, paper & toner Q1',
-            amount: '₱12,450.00',
-        },
-        {
-            id: 2,
-            jevNo: 'OBR-2026-0052',
-            date: '2026-02-02',
-            uacsCode: '5-01-04-010',
-            description: 'Electricity bill - January 2026 consumption',
-            amount: '₱42,380.00',
-        },
-        {
-            id: 3,
-            jevNo: 'OBR-2026-0053',
-            date: '2026-02-02',
-            uacsCode: '5-02-05-020',
-            description: 'Janitorial supplies - floor wax & disinfectants',
-            amount: '₱18,450.00',
-        },
-        {
-            id: 4,
-            jevNo: 'OBR-2026-0054',
-            date: '2026-02-03',
-            uacsCode: '5-02-99-990',
-            description: 'Training materials - seminar kits & handouts',
-            amount: '₱15,000.00',
-        },
-        {
-            id: 5,
-            jevNo: 'OBR-2026-0055',
-            date: '2026-02-04',
-            uacsCode: '5-01-02-010',
-            description: 'Water bill - January to February 2026',
-            amount: '₱8,120.00',
-        },
-        {
-            id: 6,
-            jevNo: 'OBR-2026-0056',
-            date: '2026-02-05',
-            uacsCode: '5-02-03-020',
-            description: 'Printer ink cartridges & specialty paper',
-            amount: '₱21,890.00',
-        },
-    ])
-
-    const [finalApprovalData, setFinalApprovalData] = useState<DataItem[]>([
-        {
-            id: 7,
-            jevNo: 'OBR-2026-0045',
-            date: '2026-01-28',
-            uacsCode: '5-02-01-010',
-            description: 'Office furniture - chairs and desks',
-            amount: '₱85,000.00',
-        },
-        {
-            id: 8,
-            jevNo: 'OBR-2026-0046',
-            date: '2026-01-29',
-            uacsCode: '5-01-03-010',
-            description: 'Internet service - January 2026',
-            amount: '₱3,500.00',
-        },
-    ])
 
     const baseData = activeTab === 'pending' ? pendingData : finalApprovalData
 
     const currentData = baseData.filter((item) => {
         const matchesSearch =
-            item.jevNo.toLowerCase().includes(search.toLowerCase()) ||
-            item.description.toLowerCase().includes(search.toLowerCase()) ||
-            item.uacsCode.toLowerCase().includes(search.toLowerCase())
+            (item.jevNo ?? '').toLowerCase().includes(search.toLowerCase()) ||
+            (item.description ?? '').toLowerCase().includes(search.toLowerCase()) ||
+            (item.uacsCode ?? '').toLowerCase().includes(search.toLowerCase())
 
-        const itemDate = new Date(item.date)
-        const matchesStartDate = !startDate || itemDate >= new Date(startDate)
-        const matchesEndDate = !endDate || itemDate <= new Date(endDate)
+        const itemDate = item.date ? new Date(item.date) : null
+        const matchesStartDate = !startDate || (itemDate && itemDate >= new Date(startDate))
+        const matchesEndDate = !endDate || (itemDate && itemDate <= new Date(endDate))
 
         return matchesSearch && matchesStartDate && matchesEndDate
     })
 
     const handleRowSelect = (id: number) => {
-        if (selectedRows.includes(id)) {
-            setSelectedRows(selectedRows.filter((rowId) => rowId !== id))
-        } else {
-            setSelectedRows([...selectedRows, id])
-        }
+        setSelectedRows(prev =>
+            prev.includes(id) ? prev.filter(rowId => rowId !== id) : [...prev, id]
+        )
     }
 
     const handleSelectAll = (e: React.ChangeEvent<HTMLInputElement>) => {
-        if (e.target.checked) {
-            setSelectedRows(currentData.map((item) => item.id))
-        } else {
-            setSelectedRows([])
-        }
+        setSelectedRows(e.target.checked ? currentData.map(item => item.id) : [])
     }
 
-    const handleViewSelected = () => {
-        setShowSummary(true)
-    }
+    const handleViewSelected = () => setShowSummary(true)
 
-    const getSelectedItems = (): DataItem[] => {
-        return baseData.filter((item) => selectedRows.includes(item.id))
-    }
+    const getSelectedItems = (): DataItem[] =>
+        baseData.filter(item => selectedRows.includes(item.id))
 
     const calculateTotal = (items: DataItem[]): string => {
         const total = items.reduce((sum, item) => {
-            const amount = parseFloat(item.amount.replace(/[₱,]/g, ''))
+            const amount = parseFloat(item.amount.replace(/[₱,]/g, '')) || 0
             return sum + amount
         }, 0)
-        return `₱${total.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+
+        return `₱${total.toLocaleString('en-PH', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+        })}`
     }
 
-    const handleSaveChanges = () => {
-        setShowSummary(false)
-        setShowSuccess(true)
-        setTimeout(() => {
-            setShowSuccess(false)
-            setSelectedRows([])
-        }, 2500)
-    }
+    const handleSaveChanges = async () => {
+        try {
+            const isMovingToFinal = activeTab === 'pending'
 
-    const handleRemoveFromSelection = (id: number) => {
-        setSelectedRows((prev) => prev.filter((rowId) => rowId !== id))
-    }
+            await Promise.all(
+                selectedRows.map(id =>
+                    fetch(
+                        isMovingToFinal
+                            ? `http://localhost:3001/api/obligations/${id}/move-final`
+                            : `http://localhost:3001/api/obligations/${id}/approve`,
+                        { method: 'PUT' }
+                    )
+                )
+            )
 
-    const formatAmount = (value: string): string => {
-        // Remove all non-numeric characters except decimal point
-        const numericValue = value.replace(/[^0-9.]/g, '')
+            setShowSummary(false)
 
-        // Parse as number and format
-        const number = parseFloat(numericValue) || 0
-        return `₱${number.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-    }
+            await fetchObligations()
 
-    const handleAmountChange = (value: string) => {
-        // Only allow numbers, commas, periods, and peso sign
-        const cleanValue = value.replace(/[^0-9.,]/g, '')
+            if (isMovingToFinal) {
+                setActiveTab('final')
+            }
 
-        if (editingItem) {
-            // Store with peso sign for display
-            setEditingItem({ ...editingItem, amount: `₱${cleanValue}` })
+            setShowSuccess(true)
+
+            setTimeout(() => {
+                setShowSuccess(false)
+                setSelectedRows([])
+            }, 2500)
+
+        } catch (err) {
+            console.error('Approval failed', err)
         }
     }
 
-    const handleAmountBlur = () => {
-        if (editingItem) {
-            const formatted = formatAmount(editingItem.amount)
-            setEditingItem({ ...editingItem, amount: formatted })
-        }
-    }
+
+    const handleRemoveFromSelection = (id: number) =>
+        setSelectedRows(prev => prev.filter(rowId => rowId !== id))
 
     const handleEdit = (id: number) => {
         const allData = [...pendingData, ...finalApprovalData]
-        const item = allData.find((data) => data.id === id)
-        if (item) {
-            setEditingItem(item)
-        }
+        const item = allData.find(data => data.id === id)
+        if (item) setEditingItem({ ...item })
+    }
+
+    const handleAmountChange = (value: string) => {
+        if (!editingItem) return
+        setEditingItem({ ...editingItem, amount: value })
+    }
+
+    const handleAmountBlur = () => {
+        if (!editingItem) return
+        const numeric = parseFloat(editingItem.amount.replace(/[₱,]/g, '')) || 0
+        setEditingItem({
+            ...editingItem,
+            amount: `₱${numeric.toLocaleString('en-PH', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+            })}`,
+        })
     }
 
     return (
@@ -347,15 +344,15 @@ function Content() {
                                             onChange={handleSelectAll}
                                             checked={
                                                 selectedRows.length ===
-                                                    currentData.length &&
+                                                currentData.length &&
                                                 currentData.length > 0
                                             }
                                         />
                                     </th>
-                                    <th>Reference</th>
-                                    <th>Date</th>
-                                    <th>Code</th>
+                                    <th>Transaction ID</th>
+                                    <th>Type</th>
                                     <th>Description</th>
+                                    <th>Date</th>
                                     <th className="text-end">Amount</th>
                                     <th className="text-center">Action</th>
                                 </tr>
@@ -376,16 +373,22 @@ function Content() {
                                                 }
                                             />
                                         </td>
-                                        <td className="fw-medium">
+                                        <td className="fw-semibold">
                                             {item.jevNo}
                                         </td>
+
+                                        <td>
+                                            <span className="type-badge">OBR</span>
+                                        </td>
+
+                                        <td className="fw-medium">
+                                            {item.description}
+                                        </td>
+
                                         <td className="text-muted">
                                             {item.date}
                                         </td>
-                                        <td className="text-muted">
-                                            {item.uacsCode}
-                                        </td>
-                                        <td>{item.description}</td>
+
                                         <td className="text-end fw-semibold">
                                             {item.amount}
                                         </td>
@@ -536,7 +539,7 @@ function Content() {
                                                     setPendingData((prev) =>
                                                         prev.map((item) =>
                                                             item.id ===
-                                                            editingItem.id
+                                                                editingItem.id
                                                                 ? editingItem
                                                                 : item,
                                                         ),
@@ -546,7 +549,7 @@ function Content() {
                                                         (prev) =>
                                                             prev.map((item) =>
                                                                 item.id ===
-                                                                editingItem.id
+                                                                    editingItem.id
                                                                     ? editingItem
                                                                     : item,
                                                             ),

@@ -193,4 +193,114 @@ router.get('/:obrId', async (req, res) => {
     }
 })
 
+// Move obligation to Final Approval
+router.put('/:id/move-final', async (req, res) => {
+    const client = await pool.connect()
+
+    try {
+        const { id } = req.params
+
+        await client.query('BEGIN')
+
+        const checkQuery = `
+            SELECT id, status 
+            FROM obligations
+            WHERE id = $1
+        `
+        const checkResult = await client.query(checkQuery, [id])
+
+        if (checkResult.rows.length === 0) {
+            await client.query('ROLLBACK')
+            return res.status(404).json({
+                success: false,
+                message: 'Obligation not found'
+            })
+        }
+
+        const updateQuery = `
+            UPDATE obligations
+            SET status = 2, updated_at = NOW()
+            WHERE id = $1
+            RETURNING *
+        `
+        const updateResult = await client.query(updateQuery, [id])
+
+        await client.query('COMMIT')
+
+        res.json({
+            success: true,
+            message: 'Moved to Final Approval successfully',
+            data: updateResult.rows[0]
+        })
+
+    } catch (error) {
+        await client.query('ROLLBACK')
+        console.error('Error moving to final approval:', error)
+
+        res.status(500).json({
+            success: false,
+            message: 'Failed to move obligation to final approval',
+            error: error.message
+        })
+    } finally {
+        client.release()
+    }
+})
+
+// Approve obligation
+router.put('/:id/approve', async (req, res) => {
+    const client = await pool.connect()
+
+    try {
+        const { id } = req.params
+
+        await client.query('BEGIN')
+
+        const checkQuery = `
+            SELECT id, status 
+            FROM obligations
+            WHERE id = $1
+        `
+        const checkResult = await client.query(checkQuery, [id])
+
+        if (checkResult.rows.length === 0) {
+            await client.query('ROLLBACK')
+            return res.status(404).json({
+                success: false,
+                message: 'Obligation not found'
+            })
+        }
+
+        const updateQuery = `
+            UPDATE obligations
+            SET status = 1, updated_at = NOW()
+            WHERE id = $1
+            RETURNING *
+        `
+        const updateResult = await client.query(updateQuery, [id])
+
+        await client.query('COMMIT')
+
+        res.json({
+            success: true,
+            message: 'Obligation approved successfully',
+            data: updateResult.rows[0]
+        })
+
+    } catch (error) {
+        await client.query('ROLLBACK')
+        console.error('Error approving obligation:', error)
+
+        res.status(500).json({
+            success: false,
+            message: 'Failed to approve obligation',
+            error: error.message
+        })
+    } finally {
+        client.release()
+    }
+})
+
+
+
 export default router
