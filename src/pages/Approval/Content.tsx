@@ -12,7 +12,7 @@ interface DataItem {
 
 function Content() {
     const [activeTab, setActiveTab] = useState<'pending' | 'final'>('pending')
-    const [selectedRows, setSelectedRows] = useState<number[]>([])
+    const [selectedRows, setSelectedRows] = useState<(number | string)[]>([])
     const [editingItem, setEditingItem] = useState<DataItem | null>(null)
     const [search, setSearch] = useState('')
     const [showFilter, setShowFilter] = useState(false)
@@ -89,7 +89,7 @@ function Content() {
         return matchesSearch && matchesStartDate && matchesEndDate
     })
 
-    const handleRowSelect = (id: number) => {
+    const handleRowSelect = (id: number | string) => {
         setSelectedRows((prev) => (prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]))
     }
 
@@ -138,9 +138,9 @@ function Content() {
         }
     }
 
-    const handleRemoveFromSelection = (id: number) => setSelectedRows((prev) => prev.filter((rowId) => rowId !== id))
+    const handleRemoveFromSelection = (id: number | string) => setSelectedRows((prev) => prev.filter((rowId) => rowId !== id))
 
-    const handleEdit = (id: number) => {
+    const handleEdit = (id: number | string) => {
         const allData = [...pendingData, ...finalApprovalData]
         const item = allData.find((data) => data.id === id)
         if (item) setEditingItem({ ...item })
