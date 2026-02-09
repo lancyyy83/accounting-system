@@ -89,33 +89,74 @@
     }
 
     .edit-btn {
-        background-color: rgba(25, 135, 84, 0.12);
-        color: $money-green;
-        border: none;
-        width: 34px;
+        background-color: transparent;
+        color: $apple-green;
+        border: 1.5px solid $apple-green;
         height: 34px;
-        padding: 0;
+        padding: 0 12px;
 
         display: inline-flex;
         align-items: center;
         justify-content: center;
 
-        border-radius: 999px;
-        transition: all 0.2s ease;
+        border-radius: 8px;
+        transition: transform 0.2s ease;
 
         i {
             font-size: 1rem;
+            color: $apple-green;
         }
 
         &:hover {
-            background-color: $money-green;
-            color: $white;
+            transform: scale(1.05);
         }
 
         &:focus {
             box-shadow: 0 0 0 0.15rem rgba(25, 135, 84, 0.25);
         }
     }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .filter-label {
+        display: flex;
+        align-items: center;
+        font-weight: 700;
+        color: $black;
+        font-size: 0.8rem;
+        margin-bottom: 10px;
+
+        i {
+            color: $green;
+            font-size: 18px;
+        }
+    }
+
+    .filter-group .filter-select {
+            min-width: 180px;
+            height: 38px;
+            border: 1.5px solid $apple-green;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            color: $apple-green;
+            background-color: transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+
+            &:focus {
+                border-color: $apple-green;
+                box-shadow: 0 0 0 0.15rem rgba(25, 135, 84, 0.15);
+                outline: none;
+            }
+
+            option {
+                color: $dark;
+            }
+        }
 }
 
 .btn-cancel {
