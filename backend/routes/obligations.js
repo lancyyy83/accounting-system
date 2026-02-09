@@ -63,8 +63,8 @@ router.post('/', async (req, res) => {
             INSERT INTO obligations (
                 obr_id, dept_id, id, payee, fund_cluster_code, 
                 address, mfo_pap, purpose, amount, status, 
-                procurement_type, created_by_id
-            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+                procurement_type, created_by_id, budget_alotment_id
+            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
             RETURNING *
         `
 
@@ -81,6 +81,7 @@ router.post('/', async (req, res) => {
             0, // status: 0 = pending/draft
             procurementType,
             createdById,
+            budgetAllocationId, // budget_alotment_id
         ]
 
         const obligationResult = await client.query(obligationQuery, obligationValues)
@@ -90,11 +91,11 @@ router.post('/', async (req, res) => {
             const item = lineItems[i]
             const particularsQuery = `
                 INSERT INTO obligation_particulars (
-                    obr_id, particulars, uacs_code, quantity, amount, line_number
-                ) VALUES ($1, $2, $3, $4, $5, $6)
+                    obr_id, particulars, uacs_code, description, quantity, amount, line_number
+                ) VALUES ($1, $2, $3, $4, $5, $6, $7)
             `
 
-            const particularsValues = [obrId, item.particulars, item.uacsCode, item.quantity || null, item.amount, i + 1]
+            const particularsValues = [obrId, item.particulars, item.uacsCode, item.description || null, item.quantity || null, item.amount, i + 1]
 
             await client.query(particularsQuery, particularsValues)
         }
@@ -190,6 +191,112 @@ router.get('/:obrId', async (req, res) => {
     } catch (error) {
         console.error('Error fetching obligation:', error)
         res.status(500).json({ error: error.message })
+    }
+})
+
+// Move obligation to Final Approval
+router.put('/:id/move-final', async (req, res) => {
+    const client = await pool.connect()
+
+    try {
+        const { id } = req.params
+
+        await client.query('BEGIN')
+
+        const checkQuery = `
+            SELECT obr_id, status 
+            FROM obligations
+            WHERE obr_id = $1
+        `
+        const checkResult = await client.query(checkQuery, [id])
+
+        if (checkResult.rows.length === 0) {
+            await client.query('ROLLBACK')
+            return res.status(404).json({
+                success: false,
+                message: 'Obligation not found',
+            })
+        }
+
+        const updateQuery = `
+            UPDATE obligations
+            SET status = 1
+            WHERE obr_id = $1
+            RETURNING *
+        `
+        const updateResult = await client.query(updateQuery, [id])
+
+        await client.query('COMMIT')
+
+        res.json({
+            success: true,
+            message: 'Moved to Final Approval successfully',
+            data: updateResult.rows[0],
+        })
+    } catch (error) {
+        await client.query('ROLLBACK')
+        console.error('Error moving to final approval:', error)
+
+        res.status(500).json({
+            success: false,
+            message: 'Failed to move obligation to final approval',
+            error: error.message,
+        })
+    } finally {
+        client.release()
+    }
+})
+
+// Approve obligation
+router.put('/:id/approve', async (req, res) => {
+    const client = await pool.connect()
+
+    try {
+        const { id } = req.params
+
+        await client.query('BEGIN')
+
+        const checkQuery = `
+            SELECT obr_id, status 
+            FROM obligations
+            WHERE obr_id = $1
+        `
+        const checkResult = await client.query(checkQuery, [id])
+
+        if (checkResult.rows.length === 0) {
+            await client.query('ROLLBACK')
+            return res.status(404).json({
+                success: false,
+                message: 'Obligation not found',
+            })
+        }
+
+        const updateQuery = `
+            UPDATE obligations
+            SET status = 2
+            WHERE obr_id = $1
+            RETURNING *
+        `
+        const updateResult = await client.query(updateQuery, [id])
+
+        await client.query('COMMIT')
+
+        res.json({
+            success: true,
+            message: 'Obligation approved successfully',
+            data: updateResult.rows[0],
+        })
+    } catch (error) {
+        await client.query('ROLLBACK')
+        console.error('Error approving obligation:', error)
+
+        res.status(500).json({
+            success: false,
+            message: 'Failed to approve obligation',
+            error: error.message,
+        })
+    } finally {
+        client.release()
     }
 })
 

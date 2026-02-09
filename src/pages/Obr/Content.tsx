@@ -12,6 +12,7 @@ interface ObrLineItem {
     id: number
     particulars: string
     uacsCode: string
+    description?: string
     quantity?: number
     amount: number
 }
@@ -133,7 +134,7 @@ function Content() {
         }
     }
 
-    const [lineItems, setLineItems] = useState<ObrLineItem[]>([{ id: 1, particulars: '', uacsCode: '', amount: 0 }])
+    const [lineItems, setLineItems] = useState<ObrLineItem[]>([{ id: 1, particulars: '', uacsCode: '', description: '', amount: 0 }])
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
         const { name, value } = e.target
@@ -154,7 +155,7 @@ function Content() {
 
     const addLineItem = () => {
         const newId = Math.max(...lineItems.map((i) => i.id), 0) + 1
-        setLineItems([...lineItems, { id: newId, particulars: '', uacsCode: '', amount: 0 }])
+        setLineItems([...lineItems, { id: newId, particulars: '', uacsCode: '', description: '', amount: 0 }])
     }
 
     const removeLineItem = (id: number) => {
@@ -169,7 +170,7 @@ function Content() {
 
     const resetForm = () => {
         setFormData(initialFormData)
-        setLineItems([{ id: 1, particulars: '', uacsCode: '', amount: 0 }])
+        setLineItems([{ id: 1, particulars: '', uacsCode: '', description: '', amount: 0 }])
         setSelectedAllocation(null)
         fetchNextObrNumber()
     }
@@ -439,6 +440,7 @@ function Content() {
                                 <div className="line-items-header">
                                     <div className="line-item-col col-particulars">Particulars</div>
                                     <div className="line-item-col col-uacs">UACS Code</div>
+                                    <div className="line-item-col col-description">Description</div>
                                     {formData.procurementType === 'Goods' && <div className="line-item-col col-quantity">Quantity</div>}
                                     <div className="line-item-col col-amount">Amount</div>
                                     <div className="line-item-col col-action"></div>
@@ -451,6 +453,9 @@ function Content() {
                                             </div>
                                             <div className="line-item-col col-uacs">
                                                 <SearchableSelect options={uacsOptions} value={item.uacsCode} onChange={(value) => handleLineItemChange(item.id, 'uacsCode', value)} placeholder="Search UACS code" />
+                                            </div>
+                                            <div className="line-item-col col-description">
+                                                <input type="text" className="form-control form-control-sm" placeholder="Enter description" value={item.description || ''} onChange={(e) => handleLineItemChange(item.id, 'description', e.target.value)} />
                                             </div>
                                             {formData.procurementType === 'Goods' && (
                                                 <div className="line-item-col col-quantity">
