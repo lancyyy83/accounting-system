@@ -1,115 +1,115 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 
 type BudgetItem = {
     id: number
-    ref: string
-    date: string
-    code: string
-    description: string
+    payee: string
+    createdAt: string
+    procurementType: string
     amount: number
+}
+
+interface Department {
+    dept_id: string
+    dept_name: string
+}
+
+interface Fund {
+    fund_id: number
+    fund_name: string
+    budget: number
 }
 
 function Content() {
     const [search, setSearch] = useState('')
-    const [startDate, setStartDate] = useState('')
-    const [endDate, setEndDate] = useState('')
-    const [showFilter, setShowFilter] = useState(false)
-    const [editingItem, setEditingItem] = useState<BudgetItem | null>(null)
-
-    const filterRef = useRef<HTMLDivElement | null>(null)
+    const [viewingItem, setViewingItem] = useState<BudgetItem | null>(null)
+    const [departments, setDepartments] = useState<Department[]>([])
+    const [funds, setFunds] = useState<Fund[]>([])
+    const [selectedFundId, setSelectedFundId] = useState('')
+    const [selectedDeptId, setSelectedDeptId] = useState('')
 
     useEffect(() => {
-        function handleClickOutside(event: MouseEvent) {
-            if (
-                showFilter &&
-                filterRef.current &&
-                !filterRef.current.contains(event.target as Node)
-            ) {
-                setShowFilter(false)
-            }
+        fetchFunds()
+        fetchDepartments()
+    }, [])
+
+    const fetchDepartments = async () => {
+        try {
+            const response = await fetch('http://localhost:3001/api/departments')
+            const data = await response.json()
+            setDepartments(data)
+        } catch (error) {
+            console.error('Error fetching departments:', error)
         }
+    }
 
-        document.addEventListener('mousedown', handleClickOutside)
-
-        return () => {
-            document.removeEventListener('mousedown', handleClickOutside)
+    const fetchFunds = async () => {
+        try {
+            const response = await fetch('http://localhost:3001/api/funds')
+            const data = await response.json()
+            setFunds(data)
+        } catch (error) {
+            console.error('Error fetching funds:', error)
         }
-    }, [showFilter])
+    }
 
-    const [data, setData] = useState<BudgetItem[]>([
+    const [data] = useState<BudgetItem[]>([
         {
             id: 1,
-            ref: 'ALLT-000001',
-            date: '07 Aug, 4:32 pm',
-            code: '5-02-03',
-            description: 'Office Supplies',
+            payee: 'ABC Office Solutions',
+            createdAt: '07 Aug, 4:32 pm',
+            procurementType: 'Direct Purchase',
             amount: 1000,
         },
         {
             id: 2,
-            ref: 'ALLT-000002',
-            date: '07 Aug, 4:32 pm',
-            code: '5-02-04',
-            description: 'Maintenance Supplies',
+            payee: 'XYZ Maintenance Co.',
+            createdAt: '07 Aug, 4:32 pm',
+            procurementType: 'Bidding',
             amount: 500,
         },
         {
             id: 3,
-            ref: 'ALLT-000003',
-            date: '07 Aug, 4:32 pm',
-            code: '5-02-05',
-            description: 'General Items',
+            payee: 'General Supplies Inc.',
+            createdAt: '07 Aug, 4:32 pm',
+            procurementType: 'Shopping',
             amount: 700,
         },
         {
             id: 4,
-            ref: 'ALLT-000004',
-            date: '07 Aug, 4:32 pm',
-            code: '5-02-06',
-            description: 'Office Supplies',
+            payee: 'Prime Office Depot',
+            createdAt: '07 Aug, 4:32 pm',
+            procurementType: 'Direct Purchase',
             amount: 1100,
         },
         {
             id: 5,
-            ref: 'ALLT-000005',
-            date: '07 Aug, 4:32 pm',
-            code: '5-02-07',
-            description: 'Stationery Items',
+            payee: 'Stationery World',
+            createdAt: '07 Aug, 4:32 pm',
+            procurementType: 'Shopping',
             amount: 1200,
         },
         {
             id: 6,
-            ref: 'ALLT-000006',
-            date: '07 Aug, 4:32 pm',
-            code: '5-02-08',
-            description: 'Printing Supplies',
+            payee: 'PrintMaster Services',
+            createdAt: '07 Aug, 4:32 pm',
+            procurementType: 'Negotiated',
             amount: 950,
         },
         {
             id: 7,
-            ref: 'ALLT-000007',
-            date: '07 Aug, 4:32 pm',
-            code: '5-02-09',
-            description: 'Cleaning Materials',
+            payee: 'CleanPro Supplies',
+            createdAt: '07 Aug, 4:32 pm',
+            procurementType: 'Direct Purchase',
             amount: 650,
         },
     ])
 
-    const parseItemDate = (dateStr: string) => {
-        return new Date(`${dateStr} 2025`)
-    }
-
     const filteredData = data.filter((item) => {
         const matchesSearch =
-            item.ref.toLowerCase().includes(search.toLowerCase()) ||
-            item.description.toLowerCase().includes(search.toLowerCase())
+            item.payee.toLowerCase().includes(search.toLowerCase()) ||
+            item.procurementType.toLowerCase().includes(search.toLowerCase())
 
-        const itemDate = parseItemDate(item.date)
-
-        const matchesStartDate = !startDate || itemDate >= new Date(startDate)
-        const matchesEndDate = !endDate || itemDate <= new Date(endDate)
-
-        return matchesSearch && matchesStartDate && matchesEndDate
+        return matchesSearch
     })
 
     return (
@@ -141,7 +141,7 @@ function Content() {
                         </div>
                     </div>
 
-                    <div className="d-flex justify-content-between align-items-center mb-3">
+                    <div className="d-flex align-items-end gap-3 mb-3 flex-wrap">
                         <div
                             className="position-relative"
                             style={{ width: '280px' }}
@@ -156,72 +156,42 @@ function Content() {
                             <i className="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
                         </div>
 
-                        <div className="position-relative" ref={filterRef}>
-                            <button
-                                className="btn btn-light rounded-pill"
-                                onClick={() => setShowFilter((prev) => !prev)}
+                        <div className="filter-group">
+                            <label className="filter-label">
+                                <i className="bi bi-wallet2 me-1"></i>
+                                Fund
+                            </label>
+                            <select
+                                className="form-control filter-select"
+                                value={selectedFundId}
+                                onChange={(e) => setSelectedFundId(e.target.value)}
                             >
-                                <i className="bi bi-funnel me-1"></i>
-                                Filter
-                            </button>
+                                <option value="">Select Fund</option>
+                                {funds.map((fund) => (
+                                    <option key={fund.fund_id} value={fund.fund_id}>
+                                        {fund.fund_name}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
 
-                            {showFilter && (
-                                <div
-                                    className="position-absolute end-0 mt-2 p-3 bg-white rounded-4 shadow"
-                                    style={{ width: '260px', zIndex: 10 }}
-                                >
-                                    <div className="fw-semibold mb-2">
-                                        Date Range
-                                    </div>
-
-                                    <div className="mb-2">
-                                        <label className="form-label small text-muted">
-                                            From
-                                        </label>
-                                        <input
-                                            type="date"
-                                            className="form-control form-control-sm"
-                                            value={startDate}
-                                            onChange={(e) =>
-                                                setStartDate(e.target.value)
-                                            }
-                                        />
-                                    </div>
-
-                                    <div className="mb-3">
-                                        <label className="form-label small text-muted">
-                                            To
-                                        </label>
-                                        <input
-                                            type="date"
-                                            className="form-control form-control-sm"
-                                            value={endDate}
-                                            onChange={(e) =>
-                                                setEndDate(e.target.value)
-                                            }
-                                        />
-                                    </div>
-
-                                    <div className="d-flex justify-content-between">
-                                        <button
-                                            className="btn btn-sm btn-light"
-                                            onClick={() => {
-                                                setStartDate('')
-                                                setEndDate('')
-                                            }}
-                                        >
-                                            Clear
-                                        </button>
-
-                                        <button
-                                            className="btn btn-sm btn-primary"
-                                            onClick={() => setShowFilter(false)}
-                                        >
-                                            Apply
-                                        </button>
-                                    </div>
-                                </div>
-                            )}
+                        <div className="filter-group">
+                            <label className="filter-label">
+                                <i className="bi bi-building me-1"></i>
+                                Department
+                            </label>
+                            <select
+                                className="form-control filter-select"
+                                value={selectedDeptId}
+                                onChange={(e) => setSelectedDeptId(e.target.value)}
+                            >
+                                <option value="">Select Department</option>
+                                {departments.map((dept) => (
+                                    <option key={dept.dept_id} value={dept.dept_id}>
+                                        {dept.dept_name}
+                                    </option>
+                                ))}
+                            </select>
                         </div>
                     </div>
 
@@ -231,10 +201,10 @@ function Content() {
                                 <thead className="table-header-green">
                                     <tr>
                                         <th></th>
-                                        <th>Reference</th>
-                                        <th>Date</th>
-                                        <th>Code</th>
-                                        <th>Description</th>
+                                        <th>ID</th>
+                                        <th>Payee</th>
+                                        <th>Created At</th>
+                                        <th>Procurement Type</th>
                                         <th className="text-end">Amount</th>
                                         <th className="text-center">Action</th>
                                     </tr>
@@ -250,26 +220,27 @@ function Content() {
                                                 />
                                             </td>
                                             <td className="fw-medium">
-                                                {item.ref}
+                                                {item.id}
                                             </td>
                                             <td className="text-muted">
-                                                {item.date}
+                                                {item.payee}
                                             </td>
                                             <td className="text-muted">
-                                                {item.code}
+                                                {item.createdAt}
                                             </td>
-                                            <td>{item.description}</td>
+                                            <td>{item.procurementType}</td>
                                             <td className="text-end fw-semibold">
                                                 ₱ {item.amount.toLocaleString()}
                                             </td>
                                             <td className="text-center">
                                                 <button
-                                                    className="btn btn-sm edit-btn"
+                                                    className="btn btn-sm edit-btn px-3"
                                                     onClick={() =>
-                                                        setEditingItem(item)
+                                                        setViewingItem(item)
                                                     }
                                                 >
-                                                    <i className="bi bi-pencil-square"></i>
+                                                    <i className="bi bi-eye me-1"></i>
+                                                    View
                                                 </button>
                                             </td>
                                         </tr>
@@ -290,7 +261,7 @@ function Content() {
                         </div>
                     </div>
 
-                    {editingItem && (
+                    {viewingItem && (
                         <>
                             <div
                                 className="modal fade show d-block"
@@ -303,12 +274,12 @@ function Content() {
                                     <div className="modal-content rounded-4 border-0 shadow">
                                         <div className="modal-header">
                                             <h5 className="modal-title">
-                                                Edit Expense
+                                                View Expense
                                             </h5>
                                             <button
                                                 className="btn-close"
                                                 onClick={() =>
-                                                    setEditingItem(null)
+                                                    setViewingItem(null)
                                                 }
                                             />
                                         </div>
@@ -316,20 +287,23 @@ function Content() {
                                         <div className="modal-body">
                                             <div className="mb-3">
                                                 <label className="form-label">
-                                                    Description
+                                                    Payee
                                                 </label>
                                                 <input
                                                     className="form-control"
-                                                    value={
-                                                        editingItem.description
-                                                    }
-                                                    onChange={(e) =>
-                                                        setEditingItem({
-                                                            ...editingItem,
-                                                            description:
-                                                                e.target.value,
-                                                        })
-                                                    }
+                                                    value={viewingItem.payee}
+                                                    readOnly
+                                                />
+                                            </div>
+
+                                            <div className="mb-3">
+                                                <label className="form-label">
+                                                    Procurement Type
+                                                </label>
+                                                <input
+                                                    className="form-control"
+                                                    value={viewingItem.procurementType}
+                                                    readOnly
                                                 />
                                             </div>
 
@@ -339,48 +313,21 @@ function Content() {
                                                 </label>
                                                 <input
                                                     type="text"
-                                                    inputMode="numeric"
                                                     className="form-control"
-                                                    value={editingItem.amount}
-                                                    onChange={(e) =>
-                                                        setEditingItem({
-                                                            ...editingItem,
-                                                            amount: Number(
-                                                                e.target.value.replace(
-                                                                    /\D/g,
-                                                                    '',
-                                                                ),
-                                                            ),
-                                                        })
-                                                    }
+                                                    value={`₱ ${viewingItem.amount.toLocaleString()}`}
+                                                    readOnly
                                                 />
                                             </div>
                                         </div>
 
                                         <div className="modal-footer">
                                             <button
-                                                className="btn btn-outline-primary"
+                                                className="btn btn-primary"
                                                 onClick={() =>
-                                                    setEditingItem(null)
+                                                    setViewingItem(null)
                                                 }
                                             >
-                                                Cancel
-                                            </button>
-                                            <button
-                                                className="btn btn-primary"
-                                                onClick={() => {
-                                                    setData((prev) =>
-                                                        prev.map((item) =>
-                                                            item.id ===
-                                                            editingItem.id
-                                                                ? editingItem
-                                                                : item,
-                                                        ),
-                                                    )
-                                                    setEditingItem(null)
-                                                }}
-                                            >
-                                                Save Changes
+                                                Close
                                             </button>
                                         </div>
                                     </div>
