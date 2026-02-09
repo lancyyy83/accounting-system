@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react'
+import React, { useState, useRef, useEffect } from 'react'
 
 function Content() {
     interface DraftEntry {
@@ -13,424 +13,365 @@ function Content() {
         fundCluster: string
         attachment: string
     }
+
+    interface ObrLineItem {
+        id?: number
+        obr_id?: string
+        particulars: string
+        uacs_code: string
+        quantity?: number
+        amount: number
+        line_number?: number
+    }
+
+    interface Obligation {
+        obr_id: string
+        dept_id: string
+        dept_name: string
+        fund_name: string
+        payee: string
+        fund_cluster_code: string
+        address: string
+        mfo_pap: string
+        purpose: string
+        amount: number
+        procurement_type: string
+        created_at: string
+        lineItems?: ObrLineItem[]
+    }
+
     const fileInputRef = useRef<HTMLInputElement>(null)
-    const [selectedDraftId, setSelectedDraftId] = useState<number | null>(1)
+
     const [showModal, setShowModal] = useState(false)
+    const [showObligationsModal, setShowObligationsModal] = useState(false)
+    const [obligations, setObligations] = useState<Obligation[]>([])
+    const [searchTerm, setSearchTerm] = useState('')
+    const [loading, setLoading] = useState(false)
+    const [selectedObligation, setSelectedObligation] = useState<Obligation | null>(null)
+    const [obrLineItems, setObrLineItems] = useState<ObrLineItem[]>([])
+    const [totalAmount, setTotalAmount] = useState(0)
 
     const [formData, setFormData] = useState({
-        date: '01/01/1999',
-        uacsCode: '5-02-03-10',
-        description: '',
+        jevDate: new Date().toISOString().split('T')[0],
         debitAmount: '0.00',
         creditAmount: '0.00',
-        payee: 'NKTI',
-        fundCluster: 'Regular Agency Fund',
-        attachment: '-',
+        comments: '',
     })
 
-    const [draftList, setDraftList] = useState<DraftEntry[]>([
-        {
-            no: 1,
-            jevNo: 'JEV-2602-0001',
-            date: '01/01/1999',
-            uacsCode: '5-02-03-10',
-            description: 'Sample Transaction 1',
-            debitAmount: '0.00',
-            creditAmount: '0.00',
-            payee: 'NKTI',
-            fundCluster: 'Regular Agency Fund',
-            attachment: '-',
-        },
-        {
-            no: 2,
-            jevNo: 'JEV-2602-0002',
-            date: '01/01/1999',
-            uacsCode: '5-02-03-10',
-            description: 'Sample Transaction 2',
-            debitAmount: '0.00',
-            creditAmount: '0.00',
-            payee: 'NKTI',
-            fundCluster: 'Regular Agency Fund',
-            attachment: '-',
-        },
-        {
-            no: 3,
-            jevNo: 'JEV-2602-0003',
-            date: '01/01/1999',
-            uacsCode: '5-02-03-10',
-            description: 'Sample Transaction 3',
-            debitAmount: '0.00',
-            creditAmount: '0.00',
-            payee: 'NKTI',
-            fundCluster: 'Regular Agency Fund',
-            attachment: '-',
-        },
-    ])
+    useEffect(() => {
+        fetchApprovedObligations()
+    }, [])
 
-    const handleInputChange = (
-        e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-    ) => {
-        const { name, value } = e.target
-        setFormData((prev) => ({ ...prev, [name]: value }))
+    const fetchApprovedObligations = async () => {
+        setLoading(true)
+        try {
+            const response = await fetch('http://localhost:3001/api/obligations')
+            const data = await response.json()
+            setObligations(data.filter((o: any) => o.status === 1))
+        } catch (error) {
+            console.error(error)
+        } finally {
+            setLoading(false)
+        }
     }
 
-    const handleSaveDraft = () => {
-        const nextNo = draftList.length + 1
-        const jevNo = `JEV-2602-${nextNo.toString().padStart(4, '0')}`
-        const newEntry: DraftEntry = { no: nextNo, jevNo, ...formData }
-        setDraftList([newEntry, ...draftList])
-        setFormData((prev) => ({ ...prev, description: '' }))
+    const fetchObligationDetails = async (obrId: string) => {
+        try {
+            const response = await fetch(`http://localhost:3001/api/obligations/${obrId}`)
+            return await response.json()
+        } catch (error) {
+            console.error(error)
+            return null
+        }
     }
 
-    const selectedEntry =
-        draftList.find((d) => d.no === selectedDraftId) || draftList[0]
+    const handleSelectObligation = async (obl: Obligation) => {
+        const full = await fetchObligationDetails(obl.obr_id)
+        if (!full) return
+
+        setSelectedObligation(full)
+        setObrLineItems(full.lineItems || [])
+
+        const total = (full.lineItems || []).reduce((sum: number, i: ObrLineItem) => sum + Number(i.amount), 0)
+        setTotalAmount(total)
+
+        setFormData({
+            jevDate: new Date().toISOString().split('T')[0],
+            debitAmount: '0.00',
+            creditAmount: '0.00',
+            comments: '',
+        })
+
+        setShowObligationsModal(false)
+    }
+
+    const filteredObligations = obligations.filter((o) => o.obr_id.toLowerCase().includes(searchTerm.toLowerCase()) || o.payee.toLowerCase().includes(searchTerm.toLowerCase()) || o.dept_name.toLowerCase().includes(searchTerm.toLowerCase()))
+
+    const handleSave = async () => {
+        if (!selectedObligation) {
+            alert('Please select an obligation first')
+            return
+        }
+
+        const userStr = localStorage.getItem('user')
+        if (!userStr) {
+            alert('Please login to save JEV')
+            return
+        }
+        const user = JSON.parse(userStr)
+
+        const debit = parseFloat(formData.debitAmount) || 0
+        const credit = parseFloat(formData.creditAmount) || 0
+
+        if (debit + credit > totalAmount) {
+            alert('Total amount exceeds OBR total')
+            return
+        }
+
+        if (debit === 0 && credit === 0) {
+            alert('Please enter debit or credit amount')
+            return
+        }
+
+        const jevData = {
+            obrId: selectedObligation.obr_id,
+            jevDate: formData.jevDate,
+            comments: formData.comments,
+            createdById: user.user_id,
+            debit: debit,
+            credit: credit,
+        }
+
+        try {
+            const response = await fetch('http://localhost:3001/api/jev', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(jevData),
+            })
+
+            const result = await response.json()
+
+            if (result.success) {
+                alert(`JEV ${result.jevId} created successfully!`)
+                // Reset form
+                setSelectedObligation(null)
+                setObrLineItems([])
+                setTotalAmount(0)
+                setFormData({
+                    jevDate: new Date().toISOString().split('T')[0],
+                    debitAmount: '0.00',
+                    creditAmount: '0.00',
+                    comments: '',
+                })
+            } else {
+                alert(result.message || 'Failed to create JEV')
+            }
+        } catch (error) {
+            console.error('Error saving JEV:', error)
+            alert('An error occurred while saving JEV')
+        }
+    }
 
     return (
-        <div className="row g-4 mb-5 p-4">
-            <div className="col-lg-7">
-                <div className="unified-transaction-card shadow-main h-100">
-                    <div className="jev-header-area">
-                        <div className="header-icon">
-                            <i className="bi bi-journal-text"></i>
+        <>
+            <div className="row g-4 mb-5 p-4">
+                <div className="col-lg-12">
+                    <div className="unified-transaction-card shadow-main h-100">
+                        <div className="jev-header-area">
+                            <h2 className="unified-title">Journal Entry Voucher</h2>
                         </div>
-                        <h2 className="unified-title">Journal Entry Voucher</h2>
-                        <p className="header-subtitle">
-                            Create and manage transaction entries
-                        </p>
-                    </div>
 
-                    <div className="unified-card-body p-4 pt-0">
-                        <form className="unified-form mt-4">
-                            <div className="form-group-modern">
-                                <label className="form-label-modern">
-                                    <i className="bi bi-calendar3 me-2"></i>
-                                    Date
-                                </label>
-                                <input
-                                    type="text"
-                                    name="date"
-                                    className="form-control"
-                                    value={formData.date}
-                                    onChange={handleInputChange}
-                                />
-                            </div>
+                        <div className="unified-card-body p-4 pt-0">
+                            <button className="btn btn-outline-primary btn-sm mb-3 mt-3" onClick={() => setShowObligationsModal(true)}>
+                                + Add from Obligations
+                            </button>
 
-                            <div className="form-group-modern">
-                                <label className="form-label-modern">
-                                    <i className="bi bi-hash me-2"></i>
-                                    UACS Code
-                                </label>
-                                <input
-                                    type="text"
-                                    name="uacsCode"
-                                    className="form-control"
-                                    value={formData.uacsCode}
-                                    onChange={handleInputChange}
-                                />
-                            </div>
-
-                            <div className="form-group-modern">
-                                <label className="form-label-modern">
-                                    <i className="bi bi-text-left me-2"></i>
-                                    Description
-                                </label>
-                                <textarea
-                                    name="description"
-                                    className="form-control"
-                                    rows={4}
-                                    placeholder="Enter transaction description..."
-                                    value={formData.description}
-                                    onChange={handleInputChange}
-                                ></textarea>
-                            </div>
-
-                            <div className="row g-3">
-                                <div className="col-md-6">
-                                    <div className="form-group-modern">
-                                        <label className="form-label-modern">
-                                            <i className="bi bi-arrow-up-circle me-2"></i>
-                                            Debit Amount
-                                        </label>
-                                        <input
-                                            type="text"
-                                            name="debitAmount"
-                                            className="form-control"
-                                            value={formData.debitAmount}
-                                            onChange={handleInputChange}
-                                        />
+                            {selectedObligation && (
+                                <div className="obr-details-section mb-4 p-3 border rounded">
+                                    <div className="d-flex justify-content-between align-items-center mb-3">
+                                        <h6 className="mb-0">Obligation Request Details</h6>
+                                        <span className="badge bg-primary">{selectedObligation.obr_id}</span>
                                     </div>
-                                </div>
-                                <div className="col-md-6">
-                                    <div className="form-group-modern">
-                                        <label className="form-label-modern">
-                                            <i className="bi bi-arrow-down-circle me-2"></i>
-                                            Credit Amount
-                                        </label>
-                                        <input
-                                            type="text"
-                                            name="creditAmount"
-                                            className="form-control"
-                                            value={formData.creditAmount}
-                                            onChange={handleInputChange}
-                                        />
+
+                                    <div className="row g-3 mb-3">
+                                        <div className="col-md-4">
+                                            <label className="text-muted small">Department</label>
+                                            <div>{selectedObligation.dept_name}</div>
+                                        </div>
+                                        <div className="col-md-4">
+                                            <label className="text-muted small">Fund</label>
+                                            <div>{selectedObligation.fund_name}</div>
+                                        </div>
+                                        <div className="col-md-4">
+                                            <label className="text-muted small">Address</label>
+                                            <div>{selectedObligation.address || 'N/A'}</div>
+                                        </div>
                                     </div>
+
+                                    <div className="row g-3 mb-3">
+                                        <div className="col-md-6">
+                                            <label className="text-muted small">MFO/PAP Code</label>
+                                            <div>{selectedObligation.mfo_pap}</div>
+                                        </div>
+                                        <div className="col-md-6">
+                                            <label className="text-muted small">Procurement Type</label>
+                                            <div>{selectedObligation.procurement_type}</div>
+                                        </div>
+                                    </div>
+
+                                    {obrLineItems.length > 0 && (
+                                        <table className="table table-bordered table-sm">
+                                            <thead>
+                                                <tr>
+                                                    <th>Particulars</th>
+                                                    <th>UACS</th>
+                                                    <th className="text-end">Amount</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {obrLineItems.map((item, i) => (
+                                                    <tr key={i}>
+                                                        <td>{item.particulars}</td>
+                                                        <td>{item.uacs_code}</td>
+                                                        <td className="text-end">₱{item.amount.toLocaleString()}</td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    )}
                                 </div>
-                            </div>
+                            )}
 
-                            <div className="form-group-modern">
-                                <label className="form-label-modern">
-                                    <i className="bi bi-person-badge me-2"></i>
-                                    Payee
-                                </label>
-                                <input
-                                    type="text"
-                                    name="payee"
-                                    className="form-control"
-                                    value={formData.payee}
-                                    onChange={handleInputChange}
-                                />
-                            </div>
+                            <form className="unified-form mt-4">
+                                {selectedObligation && (
+                                    <>
+                                        <div className="form-group-modern mb-3">
+                                            <label className="form-label-modern">JEV Date</label>
+                                            <input type="date" name="jevDate" className="form-control" value={formData.jevDate} onChange={(e) => setFormData({ ...formData, jevDate: e.target.value })} />
+                                        </div>
 
-                            <div className="form-group-modern">
-                                <label className="form-label-modern">
-                                    <i className="bi bi-bank me-2"></i>
-                                    Fund Cluster
-                                </label>
-                                <input
-                                    type="text"
-                                    name="fundCluster"
-                                    className="form-control"
-                                    value={formData.fundCluster}
-                                    onChange={handleInputChange}
-                                />
-                            </div>
+                                        <div className="alert alert-light border mb-3">
+                                            <div className="d-flex justify-content-between align-items-center mb-2">
+                                                <span className="text-muted small">Total Amount from OBR:</span>
+                                                <strong className="text-success">₱{totalAmount.toLocaleString('en-US', { minimumFractionDigits: 2 })}</strong>
+                                            </div>
+                                            <div className="d-flex justify-content-between align-items-center">
+                                                <span className="text-muted small">Remaining to Allocate:</span>
+                                                <strong className={`${totalAmount - (parseFloat(formData.debitAmount) || 0) - (parseFloat(formData.creditAmount) || 0) < 0 ? 'text-danger' : 'text-primary'}`}>
+                                                    ₱{(totalAmount - (parseFloat(formData.debitAmount) || 0) - (parseFloat(formData.creditAmount) || 0)).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                    <span className="ms-2 badge bg-secondary">{(((totalAmount - (parseFloat(formData.debitAmount) || 0) - (parseFloat(formData.creditAmount) || 0)) / totalAmount) * 100).toFixed(1)}%</span>
+                                                </strong>
+                                            </div>
+                                        </div>
 
-                            <div className="form-group-modern">
-                                <label className="form-label-modern">
-                                    <i className="bi bi-paperclip me-2"></i>
-                                    Attachment
-                                </label>
-                                <div className="attachment-input-group">
-                                    <input
-                                        type="text"
-                                        className="form-control"
-                                        value={formData.attachment}
-                                        readOnly
-                                    />
-                                    <button
-                                        type="button"
-                                        className="btn-attachment"
-                                        onClick={() =>
-                                            fileInputRef.current?.click()
-                                        }
-                                    >
-                                        <i className="bi bi-folder2-open me-2"></i>
-                                        Browse
+                                        <div className="row g-3 mb-3">
+                                            <div className="col-md-6">
+                                                <div className="form-group-modern">
+                                                    <label className="form-label-modern">Debit Amount</label>
+                                                    <input
+                                                        type="number"
+                                                        name="debitAmount"
+                                                        className="form-control"
+                                                        placeholder="0.00"
+                                                        value={formData.debitAmount}
+                                                        onChange={(e) => {
+                                                            const value = parseFloat(e.target.value) || 0
+                                                            const remaining = totalAmount - (parseFloat(formData.creditAmount) || 0)
+                                                            if (value <= remaining) {
+                                                                setFormData({ ...formData, debitAmount: e.target.value })
+                                                            }
+                                                        }}
+                                                        step="0.01"
+                                                        min="0"
+                                                        max={totalAmount - (parseFloat(formData.creditAmount) || 0)}
+                                                    />
+                                                    <small className="text-muted">
+                                                        Available: ₱{(totalAmount - (parseFloat(formData.creditAmount) || 0)).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                        {formData.debitAmount && parseFloat(formData.debitAmount) > 0 && <span className="ms-2 text-primary">({((parseFloat(formData.debitAmount) / totalAmount) * 100).toFixed(1)}% of total)</span>}
+                                                    </small>
+                                                </div>
+                                            </div>
+                                            <div className="col-md-6">
+                                                <div className="form-group-modern">
+                                                    <label className="form-label-modern">Credit Amount</label>
+                                                    <input
+                                                        type="number"
+                                                        name="creditAmount"
+                                                        className="form-control"
+                                                        placeholder="0.00"
+                                                        value={formData.creditAmount}
+                                                        onChange={(e) => {
+                                                            const value = parseFloat(e.target.value) || 0
+                                                            const remaining = totalAmount - (parseFloat(formData.debitAmount) || 0)
+                                                            if (value <= remaining) {
+                                                                setFormData({ ...formData, creditAmount: e.target.value })
+                                                            }
+                                                        }}
+                                                        step="0.01"
+                                                        min="0"
+                                                        max={totalAmount - (parseFloat(formData.debitAmount) || 0)}
+                                                    />
+                                                    <small className="text-muted">
+                                                        Available: ₱{(totalAmount - (parseFloat(formData.debitAmount) || 0)).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                        {formData.creditAmount && parseFloat(formData.creditAmount) > 0 && <span className="ms-2 text-primary">({((parseFloat(formData.creditAmount) / totalAmount) * 100).toFixed(1)}% of total)</span>}
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {parseFloat(formData.debitAmount) + parseFloat(formData.creditAmount) > totalAmount && (
+                                            <div className="alert alert-danger mb-3">
+                                                <small>Total debit and credit amounts cannot exceed ₱{totalAmount.toLocaleString('en-US', { minimumFractionDigits: 2 })}</small>
+                                            </div>
+                                        )}
+                                    </>
+                                )}
+
+                                <div className="form-group-modern mb-3">
+                                    <label className="form-label-modern">Comments / Remarks</label>
+                                    <textarea name="comments" className="form-control" rows={4} placeholder="Enter any comments or remarks for this journal entry..." value={formData.comments} onChange={(e) => setFormData({ ...formData, comments: e.target.value })}></textarea>
+                                </div>
+
+                                <div className="form-actions">
+                                    <button type="button" className="btn btn-outline-primary">
+                                        Save to Draft
+                                    </button>
+                                    <button type="button" className="btn btn-primary" onClick={handleSave} disabled={!selectedObligation || !!(selectedObligation && parseFloat(formData.debitAmount) + parseFloat(formData.creditAmount) > totalAmount)}>
+                                        Save
                                     </button>
                                 </div>
-                                <input
-                                    type="file"
-                                    ref={fileInputRef}
-                                    style={{ display: 'none' }}
-                                    onChange={(e) => {
-                                        if (e.target.files?.[0])
-                                            setFormData({
-                                                ...formData,
-                                                attachment:
-                                                    e.target.files[0].name,
-                                            })
-                                    }}
-                                />
-                            </div>
-
-                            <div className="form-actions">
-                                <button
-                                    type="button"
-                                    className="btn btn-outline-primary"
-                                    onClick={handleSaveDraft}
-                                >
-                                    <i className="bi bi-file-earmark-plus"></i>
-                                    Save to Draft
-                                </button>
-                                <button
-                                    type="button"
-                                    className="btn btn-primary"
-                                >
-                                    <i className="bi bi-check-circle"></i>
-                                    Save
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-
-            <div className="col-lg-5">
-                <div className="unified-transaction-card shadow-main h-100 d-flex flex-column">
-                    <div className="draft-header-area">
-                        <div className="header-icon">
-                            <i className="bi bi-list-ul"></i>
-                        </div>
-                        <h2 className="unified-title">Draft List</h2>
-                        <p className="header-subtitle">
-                            {draftList.length} draft{' '}
-                            {draftList.length === 1 ? 'entry' : 'entries'}
-                        </p>
-                    </div>
-
-                    <div className="unified-card-body p-0 d-flex flex-column flex-grow-1">
-                        <div className="unified-draft-table-box mt-2 flex-grow-1">
-                            <div className="unified-scroller">
-                                <table className="table bold-draft-table">
-                                    <thead>
-                                        <tr>
-                                            <th className="th-sticky-no">No</th>
-                                            <th className="th-sticky-jev">
-                                                JEV No.
-                                            </th>
-                                            <th>Date</th>
-                                            <th>UACS Fund</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {draftList.map((d) => (
-                                            <tr
-                                                key={d.no}
-                                                onClick={() => {
-                                                    setSelectedDraftId(d.no)
-                                                    setShowModal(true)
-                                                }}
-                                                className={
-                                                    selectedDraftId === d.no
-                                                        ? 'active'
-                                                        : ''
-                                                }
-                                            >
-                                                <td className="td-bold-no">
-                                                    {d.no}
-                                                </td>
-                                                <td className="td-bold-jev">
-                                                    {d.jevNo}
-                                                </td>
-                                                <td>{d.date}</td>
-                                                <td>{d.uacsCode}</td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
+                            </form>
                         </div>
                     </div>
                 </div>
             </div>
 
-            {showModal && selectedEntry && (
-                <div
-                    className="jev-modal-backdrop"
-                    onClick={() => setShowModal(false)}
-                >
-                    <div
-                        className="jev-modal-box"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <div className="modal-header-modern">
-                            <div>
-                                <h4 className="modal-title">Entry Details</h4>
-                                <span className="modal-subtitle">
-                                    {selectedEntry.jevNo}
-                                </span>
-                            </div>
-                            <button
-                                className="btn-close-modern"
-                                onClick={() => setShowModal(false)}
-                            >
-                                <i className="bi bi-x-lg"></i>
-                            </button>
-                        </div>
-                        <div className="modal-body-modern">
-                            <div className="detail-grid">
-                                <div className="detail-item">
-                                    <span className="detail-label">
-                                        <i className="bi bi-calendar3 me-2"></i>
-                                        Date
-                                    </span>
-                                    <span className="detail-value">
-                                        {selectedEntry.date}
-                                    </span>
-                                </div>
-                                <div className="detail-item">
-                                    <span className="detail-label">
-                                        <i className="bi bi-person-badge me-2"></i>
-                                        Payee
-                                    </span>
-                                    <span className="detail-value">
-                                        {selectedEntry.payee}
-                                    </span>
-                                </div>
-                                <div className="detail-item">
-                                    <span className="detail-label">
-                                        <i className="bi bi-hash me-2"></i>UACS
-                                        Code
-                                    </span>
-                                    <span className="detail-value">
-                                        {selectedEntry.uacsCode}
-                                    </span>
-                                </div>
-                                <div className="detail-item">
-                                    <span className="detail-label">
-                                        <i className="bi bi-arrow-up-circle me-2"></i>
-                                        Debit Amount
-                                    </span>
-                                    <span className="detail-value amount-debit">
-                                        ₱ {selectedEntry.debitAmount}
-                                    </span>
-                                </div>
-                                <div className="detail-item">
-                                    <span className="detail-label">
-                                        <i className="bi bi-arrow-down-circle me-2"></i>
-                                        Credit Amount
-                                    </span>
-                                    <span className="detail-value amount-credit">
-                                        ₱ {selectedEntry.creditAmount}
-                                    </span>
-                                </div>
-                                <div className="detail-item">
-                                    <span className="detail-label">
-                                        <i className="bi bi-bank me-2"></i>Fund
-                                        Cluster
-                                    </span>
-                                    <span className="detail-value">
-                                        {selectedEntry.fundCluster}
-                                    </span>
-                                </div>
-                            </div>
-                            <div className="description-box">
-                                <div className="description-label">
-                                    <i className="bi bi-text-left me-2"></i>
-                                    Description
-                                </div>
-                                <div className="description-content">
-                                    {selectedEntry.description ||
-                                        'No description provided'}
-                                </div>
-                            </div>
-                        </div>
-                        <div className="modal-footer-modern">
-                            <button
-                                className="btn btn-outline-primary"
-                                onClick={() => setShowModal(false)}
-                            >
-                                Close
-                            </button>
-                            <button className="btn btn-primary">
-                                <i className="bi bi-printer"></i>
-                                Print
-                            </button>
-                        </div>
+            {showObligationsModal && (
+                <div className="jev-modal-backdrop" onClick={() => setShowObligationsModal(false)}>
+                    <div className="jev-modal-box" onClick={(e) => e.stopPropagation()}>
+                        <h4>Select Approved Obligation</h4>
+
+                        <input className="form-control mb-3" placeholder="Search..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
+
+                        <table className="table">
+                            <tbody>
+                                {filteredObligations.map((obl) => (
+                                    <tr key={obl.obr_id}>
+                                        <td>{obl.obr_id}</td>
+                                        <td>{obl.payee}</td>
+                                        <td>
+                                            <button className="btn btn-sm btn-primary" onClick={() => handleSelectObligation(obl)}>
+                                                Select
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             )}
-        </div>
+        </>
     )
 }
 

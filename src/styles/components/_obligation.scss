@@ -296,6 +296,20 @@
         color: $gray;
         text-transform: uppercase;
         letter-spacing: 0.5px;
+
+        .remaining-budget {
+            font-size: 0.8rem;
+            font-weight: normal;
+            margin-top: 4px;
+
+            &.positive {
+                color: $money-green;
+            }
+
+            &.negative {
+                color: $red;
+            }
+        }
     }
 
     .total-amount {
@@ -306,6 +320,42 @@
         padding: 12px 24px;
         border-radius: 10px;
         border: 2px solid rgba($green, 0.3);
+
+        &.exceeded {
+            color: $red;
+        }
+    }
+}
+
+.budget-exceeded-alert {
+    margin: 10px 0;
+    padding: 10px 15px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+}
+
+.budget-allocation-info {
+    background-color: lighten($green, 55%);
+    border-color: lighten($green, 45%);
+    border-radius: 10px;
+    padding: 15px;
+
+    .allocated-amount {
+        color: $money-green;
+        font-weight: bold;
+    }
+}
+
+.particulars-display {
+    background-color: lighten($gray, 65%);
+    border: 1px solid lighten($gray, 55%);
+    padding: 10px 14px;
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+
+    .placeholder-text {
+        color: lighten($gray, 30%);
     }
 }
 

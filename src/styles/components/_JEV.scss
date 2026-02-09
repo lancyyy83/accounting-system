@@ -14,40 +14,39 @@
 
 .unified-transaction-card {
     background-color: $white;
-    border-radius: 20px;
+    border-radius: 12px;
     min-height: 720px;
-    box-shadow: 0 8px 24px rgba($black, 0.06);
+    box-shadow: 0 2px 8px rgba($black, 0.04);
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-    border: 1px solid rgba($black, 0.05);
+    transition: box-shadow 0.3s ease;
+    border: 1px solid rgba($black, 0.06);
 
     &:hover {
-        box-shadow: 0 12px 32px rgba($black, 0.1);
+        box-shadow: 0 4px 12px rgba($black, 0.08);
     }
 
     .jev-header-area,
     .draft-header-area {
-        background: linear-gradient(135deg, rgba($green, 0.05), rgba($green, 0.02));
-        padding: 32px 24px;
-        border-bottom: 1px solid rgba($black, 0.08);
+        background: rgba($green, 0.02);
+        padding: 24px;
+        border-bottom: 1px solid rgba($black, 0.06);
         text-align: center;
         position: relative;
 
         .header-icon {
-            width: 56px;
-            height: 56px;
-            margin: 0 auto 16px;
-            background: linear-gradient(135deg, $medium-spring, $apple-green);
-            border-radius: 16px;
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 12px;
+            background: $green;
+            border-radius: 8px;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 8px 16px rgba($green, 0.2);
 
             i {
-                font-size: 28px;
+                font-size: 24px;
                 color: $white;
             }
         }
@@ -80,17 +79,10 @@
     }
 
     .form-label-modern {
-        display: flex;
-        align-items: center;
         font-weight: 600;
         color: $gray;
         font-size: 0.875rem;
-        margin-bottom: 8px;
-
-        i {
-            color: $green;
-            font-size: 16px;
-        }
+        margin-bottom: 6px;
     }
 
     label {
@@ -102,13 +94,13 @@
 
     .form-control {
         background-color: $white;
-        border: 1.5px solid rgba($gray, 0.2);
-        border-radius: 10px;
-        padding: 11px 16px;
+        border: 1px solid rgba($gray, 0.2);
+        border-radius: 6px;
+        padding: 10px 14px;
         font-size: 0.9rem;
         color: $black;
         font-family: 'Poppins', sans-serif;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        transition: all 0.2s ease;
 
         &::placeholder {
             color: $muted-gray;
@@ -117,14 +109,14 @@
 
         &:focus {
             border-color: $green;
-            box-shadow: 0 0 0 3px rgba($green, 0.08);
+            box-shadow: 0 0 0 2px rgba($green, 0.08);
             outline: none;
-            background-color: rgba($green, 0.02);
         }
 
         &[readonly] {
-            background-color: rgba($muted-gray, 0.3);
+            background-color: rgba($muted-gray, 0.08);
             cursor: not-allowed;
+            border-color: rgba($gray, 0.15);
         }
     }
 
@@ -141,38 +133,15 @@
         .form-control {
             flex: 1;
         }
-
-        .btn-attachment {
-            background: linear-gradient(135deg, $medium-spring, $apple-green);
-            color: $white;
-            border: none;
-            border-radius: 10px;
-            padding: 11px 20px;
-            font-weight: 600;
-            font-size: 0.875rem;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            white-space: nowrap;
-            box-shadow: 0 4px 12px rgba($green, 0.25);
-
-            &:hover {
-                transform: translateY(-2px);
-                box-shadow: 0 6px 16px rgba($green, 0.35);
-            }
-
-            &:active {
-                transform: translateY(0);
-            }
-        }
     }
 
     .form-actions {
-        margin-top: 32px;
-        padding-top: 24px;
-        border-top: 1px solid rgba($black, 0.08);
+        margin-top: 24px;
+        padding-top: 20px;
+        border-top: 1px solid rgba($black, 0.06);
         display: flex;
         justify-content: flex-end;
-        gap: 12px;
+        gap: 10px;
     }
 }
 
@@ -214,18 +183,17 @@
     font-size: 0.875rem;
 
     thead th {
-        font-weight: 700;
+        font-weight: 600;
         color: $gray;
-        padding: 14px 12px;
-        background: linear-gradient(135deg, rgba($green, 0.08), rgba($green, 0.04));
-        border-bottom: 2px solid rgba($green, 0.2);
+        padding: 12px;
+        background: rgba($green, 0.04);
+        border-bottom: 1px solid rgba($green, 0.15);
         text-align: center;
         white-space: nowrap;
         position: sticky;
         top: 0;
         z-index: 10;
         font-size: 0.8rem;
-        letter-spacing: 0.5px;
 
         &.th-sticky-no {
             width: 50px;
@@ -260,19 +228,15 @@
 
     tbody tr {
         cursor: pointer;
-        transition: all 0.25s ease;
+        transition: background-color 0.2s ease;
 
         &:hover {
-            background-color: rgba($green, 0.05);
-
-            td {
-                color: $black;
-            }
+            background-color: rgba($green, 0.03);
         }
 
         &.active {
-            background: linear-gradient(135deg, rgba($green, 0.12), rgba($green, 0.08));
-            box-shadow: inset 4px 0 0 $green;
+            background: rgba($green, 0.06);
+            border-left: 3px solid $green;
 
             td {
                 color: $black;
@@ -280,12 +244,12 @@
 
             .td-bold-no {
                 color: $green;
-                font-weight: 800;
+                font-weight: 700;
             }
 
             .td-bold-jev {
                 color: $black;
-                font-weight: 700;
+                font-weight: 600;
             }
         }
     }
@@ -297,13 +261,13 @@
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba($black, 0.5);
-    backdrop-filter: blur(10px);
+    background: rgba($black, 0.4);
+    backdrop-filter: blur(4px);
     display: flex;
     justify-content: center;
     align-items: center;
     z-index: 9999;
-    animation: fadeIn 0.3s ease;
+    animation: fadeIn 0.2s ease;
 }
 
 @keyframes fadeIn {
@@ -320,11 +284,10 @@
     width: 560px;
     max-width: 90vw;
     max-height: 85vh;
-    border-radius: 24px;
-    box-shadow: 0 32px 64px rgba($black, 0.2);
-    border: 1px solid rgba($white, 0.2);
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba($black, 0.15);
     overflow: hidden;
-    animation: modal-appear 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    animation: modal-appear 0.3s ease;
 }
 
 @keyframes modal-appear {
@@ -339,16 +302,16 @@
 }
 
 .modal-header-modern {
-    padding: 24px 28px;
-    border-bottom: 1px solid rgba($black, 0.08);
+    padding: 20px 24px;
+    border-bottom: 1px solid rgba($black, 0.06);
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    background: linear-gradient(135deg, rgba($green, 0.05), rgba($green, 0.02));
+    background: rgba($green, 0.02);
 
     .modal-title {
-        font-size: 1.25rem;
-        font-weight: 700;
+        font-size: 1.15rem;
+        font-weight: 600;
         color: $gray;
         margin-bottom: 4px;
     }
@@ -356,15 +319,15 @@
     .modal-subtitle {
         font-size: 0.875rem;
         color: $green;
-        font-weight: 600;
+        font-weight: 500;
     }
 
     .btn-close-modern {
-        background: rgba($black, 0.05);
+        background: transparent;
         border: none;
-        width: 36px;
-        height: 36px;
-        border-radius: 10px;
+        width: 32px;
+        height: 32px;
+        border-radius: 6px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -375,7 +338,6 @@
         &:hover {
             background: rgba($red, 0.1);
             color: $red;
-            transform: rotate(90deg);
         }
 
         i {
@@ -469,4 +431,85 @@
     justify-content: flex-end;
     gap: 12px;
     background: rgba($gray, 0.02);
+}
+// OBR Details Section Styles
+.obr-details-section {
+    background: rgba($green, 0.02);
+    border: 1px solid rgba($green, 0.12) !important;
+    border-radius: 8px;
+
+    h6 {
+        color: $gray;
+        font-weight: 600;
+        font-size: 0.95rem;
+        border-bottom: 1px solid rgba($green, 0.15);
+        padding-bottom: 8px;
+        margin-bottom: 16px;
+    }
+
+    .fw-medium {
+        color: $black;
+        font-size: 0.95rem;
+    }
+
+    .table {
+        margin-bottom: 0;
+        font-size: 0.875rem;
+
+        thead {
+            background: rgba($green, 0.04);
+
+            th {
+                font-weight: 600;
+                font-size: 0.8rem;
+                color: $gray;
+                border-color: rgba($green, 0.15);
+                padding: 10px 12px;
+            }
+        }
+
+        tbody {
+            tr {
+                transition: background-color 0.2s ease;
+
+                &:hover {
+                    background-color: rgba($green, 0.02);
+                }
+
+                td {
+                    padding: 10px 12px;
+                    vertical-align: middle;
+                    border-color: rgba($black, 0.06);
+
+                    code {
+                        background-color: rgba($green, 0.08);
+                        color: $green;
+                        padding: 2px 6px;
+                        border-radius: 4px;
+                        font-size: 0.85rem;
+                        font-weight: 500;
+                    }
+                }
+            }
+
+            .table-info {
+                background-color: rgba($green, 0.06);
+                font-weight: 600;
+
+                td {
+                    border-color: rgba($green, 0.15);
+                    color: $gray;
+                }
+            }
+        }
+    }
+}
+
+// OBR Selected Banner
+.obr-selected-banner {
+    padding: 8px 12px;
+    background: rgba($green, 0.04);
+    border-radius: 6px;
+    border: 1px solid rgba($green, 0.12);
+    font-size: 0.9rem;
 }

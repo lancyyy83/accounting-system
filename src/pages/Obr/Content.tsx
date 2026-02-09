@@ -1,5 +1,6 @@
-import { useState, useEffect, Fragment } from 'react'
+import { useState, useEffect } from 'react'
 import SearchableSelect from '../../components/SearchableSelect'
+import SuccessModal from '../../components/SuccessModal'
 import { parseUacsExcel, parseFundClusterExcel, parseProgramProjectExcel } from '../../utils/excelParser'
 import type { UacsOption, FundClusterOption, ProgramProjectOption } from '../../utils/excelParser'
 import { generateObrPdf } from '../../utils/obrPdfGenerator'
@@ -42,10 +43,12 @@ function Content() {
     const [uacsOptions, setUacsOptions] = useState<UacsOption[]>([])
     const [fundClusterOptions, setFundClusterOptions] = useState<FundClusterOption[]>([])
     const [programProjectOptions, setProgramProjectOptions] = useState<ProgramProjectOption[]>([])
+    const [showModal, setShowModal] = useState(false)
+    const [modalContent, setModalContent] = useState({ title: '', message: '' })
 
-    const [formData, setFormData] = useState({
-        obrNumber: 'OBR-2026-0001',
-        date: '2026-02-05',
+    const initialFormData = {
+        obrNumber: '',
+        date: new Date().toISOString().split('T')[0],
         fund_id: '',
         dept_id: '',
         budget_allocation_id: '',
@@ -56,12 +59,15 @@ function Content() {
         mfoPayCode: '',
         purpose: '',
         procurementType: '',
-    })
+    }
+
+    const [formData, setFormData] = useState(initialFormData)
 
     useEffect(() => {
         fetchFunds()
         fetchDepartments()
         loadExcelData()
+        fetchNextObrNumber()
     }, [])
 
     useEffect(() => {
@@ -69,6 +75,16 @@ function Content() {
             findBudgetAllocation()
         }
     }, [formData.fund_id, formData.dept_id])
+
+    const fetchNextObrNumber = async () => {
+        try {
+            const response = await fetch('http://localhost:3001/api/obligations/next-obr-number')
+            const data = await response.json()
+            setFormData((prev) => ({ ...prev, obrNumber: data.obrNumber }))
+        } catch (error) {
+            console.error('Error fetching next OBR number:', error)
+        }
+    }
 
     const loadExcelData = async () => {
         const uacsData = await parseUacsExcel(uacsFile)
@@ -148,6 +164,15 @@ function Content() {
     }
 
     const totalAmount = lineItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
+    const isBudgetExceeded = selectedAllocation ? totalAmount > selectedAllocation.allocated_amount : false
+    const remainingBudget = selectedAllocation ? selectedAllocation.allocated_amount - totalAmount : 0
+
+    const resetForm = () => {
+        setFormData(initialFormData)
+        setLineItems([{ id: 1, particulars: '', uacsCode: '', amount: 0 }])
+        setSelectedAllocation(null)
+        fetchNextObrNumber()
+    }
 
     const handleGeneratePdf = () => {
         const selectedFund = funds.find((f) => f.fund_id === Number(formData.fund_id))
@@ -169,6 +194,69 @@ function Content() {
         }
 
         generateObrPdf(pdfData)
+    }
+
+    const handleSubmit = async () => {
+        try {
+            // Get logged in user from localStorage
+            const userStr = localStorage.getItem('user')
+            if (!userStr) {
+                setModalContent({
+                    title: 'Authentication Required',
+                    message: 'Please login to submit obligation request',
+                })
+                setShowModal(true)
+                return
+            }
+            const user = JSON.parse(userStr)
+
+            const obligationData = {
+                obrId: formData.obrNumber,
+                deptId: formData.dept_id,
+                budgetAllocationId: formData.budget_allocation_id,
+                payee: formData.payee,
+                fundClusterCode: formData.fundClusterCode,
+                address: formData.address,
+                mfoPapCode: formData.mfoPayCode,
+                purpose: formData.purpose,
+                totalAmount: totalAmount,
+                procurementType: formData.procurementType,
+                lineItems: lineItems,
+                createdById: user.user_id,
+            }
+
+            const response = await fetch('http://localhost:3001/api/obligations', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(obligationData),
+            })
+
+            const result = await response.json()
+
+            if (result.success) {
+                setModalContent({
+                    title: 'Success',
+                    message: 'Obligation request submitted successfully!',
+                })
+                setShowModal(true)
+                resetForm()
+            } else {
+                setModalContent({
+                    title: 'Error',
+                    message: result.message || 'Failed to submit obligation request',
+                })
+                setShowModal(true)
+            }
+        } catch (error) {
+            console.error('Error submitting obligation:', error)
+            setModalContent({
+                title: 'Error',
+                message: 'An error occurred while submitting the obligation request',
+            })
+            setShowModal(true)
+        }
     }
 
     return (
@@ -241,7 +329,7 @@ function Content() {
                         </div>
 
                         {selectedAllocation && (
-                            <div className="alert alert-info mt-3" style={{ backgroundColor: '#e7f3ff', borderColor: '#b3d9ff', borderRadius: '10px', padding: '15px' }}>
+                            <div className="alert alert-info budget-allocation-info mt-3">
                                 <div className="row">
                                     <div className="col-md-6">
                                         <strong>
@@ -254,9 +342,7 @@ function Content() {
                                     <div className="col-md-6 text-end">
                                         <div className="mt-2">
                                             <span className="text-muted">Allocated Budget:</span>
-                                            <h5 className="mb-0" style={{ color: '#28a745', fontWeight: 'bold' }}>
-                                                ₱{(selectedAllocation.allocated_amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                                            </h5>
+                                            <h5 className="mb-0 allocated-amount">₱{(selectedAllocation.allocated_amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</h5>
                                         </div>
                                     </div>
                                 </div>
@@ -342,7 +428,7 @@ function Content() {
                                 <i className="bi bi-list-ul me-2"></i>
                                 Particulars & Amounts
                             </h6>
-                            <button type="button" className="btn-add-line" onClick={addLineItem}>
+                            <button type="button" className="btn btn-primary btn-sm" onClick={addLineItem}>
                                 <i className="bi bi-plus-circle me-2"></i>
                                 Add Line
                             </button>
@@ -361,9 +447,7 @@ function Content() {
                                     {lineItems.map((item) => (
                                         <div key={item.id} className="line-item-row">
                                             <div className="line-item-col col-particulars">
-                                                <div className="form-control form-control-sm" style={{ backgroundColor: '#f8f9fa', border: '1px solid #dee2e6', padding: '10px 14px', minHeight: '38px', display: 'flex', alignItems: 'center' }}>
-                                                    {item.particulars || <span style={{ color: '#999' }}>Select UACS code first</span>}
-                                                </div>
+                                                <div className="particulars-display">{item.particulars || <span className="placeholder-text">Select UACS code first</span>}</div>
                                             </div>
                                             <div className="line-item-col col-uacs">
                                                 <SearchableSelect options={uacsOptions} value={item.uacsCode} onChange={(value) => handleLineItemChange(item.id, 'uacsCode', value)} placeholder="Search UACS code" />
@@ -384,9 +468,18 @@ function Content() {
                                         </div>
                                     ))}
                                 </div>
+                                {isBudgetExceeded && (
+                                    <div className="alert alert-danger budget-exceeded-alert">
+                                        <i className="bi bi-exclamation-triangle-fill me-2"></i>
+                                        <strong>Budget Exceeded!</strong> The total amount (₱{totalAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}) exceeds the allocated budget (₱{selectedAllocation?.allocated_amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })})
+                                    </div>
+                                )}
                                 <div className="line-items-footer">
-                                    <div className="total-label">Total Amount:</div>
-                                    <div className="total-amount">
+                                    <div className="total-label">
+                                        Total Amount:
+                                        {selectedAllocation && <div className={`remaining-budget ${isBudgetExceeded ? 'negative' : 'positive'}`}>Remaining: ₱{remainingBudget.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>}
+                                    </div>
+                                    <div className={`total-amount ${isBudgetExceeded ? 'exceeded' : ''}`}>
                                         ₱{' '}
                                         {totalAmount.toLocaleString('en-US', {
                                             minimumFractionDigits: 2,
@@ -400,10 +493,6 @@ function Content() {
 
                     {/* Form Actions */}
                     <div className="form-actions-footer">
-                        <button type="button" className="btn btn-outline-primary">
-                            <i className="bi bi-x-circle"></i>
-                            Cancel
-                        </button>
                         <button type="button" className="btn btn-outline-secondary" onClick={handleGeneratePdf}>
                             <i className="bi bi-file-earmark-pdf"></i>
                             Download PDF
@@ -412,13 +501,15 @@ function Content() {
                             <i className="bi bi-file-earmark-plus"></i>
                             Save as Draft
                         </button>
-                        <button type="button" className="btn btn-primary">
+                        <button type="button" className="btn btn-primary" onClick={handleSubmit} disabled={isBudgetExceeded} title={isBudgetExceeded ? 'Total amount exceeds allocated budget' : ''}>
                             <i className="bi bi-check-circle"></i>
                             Submit
                         </button>
                     </div>
                 </form>
             </div>
+
+            <SuccessModal isOpen={showModal} onClose={() => setShowModal(false)} title={modalContent.title} message={modalContent.message} />
         </div>
     )
 }
