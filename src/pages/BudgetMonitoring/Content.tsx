@@ -194,7 +194,7 @@ function Content() {
         }
     }
 
-    const handleCheckboxChange = (itemId: string, amount: number) => {
+    const handleCheckboxChange = (itemId: string) => {
         setCheckedItems(prev => {
             const newSet = new Set(prev)
             if (newSet.has(itemId)) {
@@ -515,7 +515,7 @@ function Content() {
                                                             type="checkbox"
                                                             className="form-check-input"
                                                             checked={checkedItems.has(item.id)}
-                                                            onChange={() => handleCheckboxChange(item.id, item.amount)}
+                                                            onChange={() => handleCheckboxChange(item.id)}
                                                         />
                                                     </td>
                                                 )}
