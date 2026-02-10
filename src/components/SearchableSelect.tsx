@@ -17,51 +17,98 @@ interface SearchableSelectProps {
 const customStyles: StylesConfig<Option, false> = {
     control: (provided, state) => ({
         ...provided,
-        minHeight: '42px',
-        borderColor: state.isFocused ? 'rgba(13, 110, 253, 0.5)' : 'rgba(0, 0, 0, 0.3)',
+        minHeight: '46px',
+        borderRadius: '10px',
         borderWidth: '2px',
-        boxShadow: state.isFocused ? '0 0 0 0.2rem rgba(13, 110, 253, 0.15)' : 'none',
-        '&:hover': {
-            borderColor: 'rgba(13, 110, 253, 0.5)',
-        },
-        backgroundColor: '#ffffff',
+
+        borderColor: state.isFocused
+            ? 'rgba(34, 139, 34, 1)'
+            : 'rgba(108, 117, 125, 0.3)',
+
+        backgroundColor: state.isFocused
+            ? 'rgba(34, 139, 34, 0.03)'
+            : '#ffffff',
+
+        boxShadow: state.isFocused
+            ? '0 0 0 4px rgba(34, 139, 34, 0.12)'
+            : 'none',
+
+        paddingLeft: '4px',
         fontSize: '0.95rem',
+        fontWeight: 500,
+        transition: 'all .3s ease',
+
+        '&:hover': {
+            borderColor: 'rgba(34, 139, 34, 0.8)',
+        },
     }),
+
+    valueContainer: (provided) => ({
+        ...provided,
+        padding: '8px 12px',
+    }),
+
+    placeholder: (provided) => ({
+        ...provided,
+        color: 'rgba(108, 117, 125, 0.6)',
+        fontWeight: 500,
+    }),
+
+    singleValue: (provided) => ({
+        ...provided,
+        color: '#212529',
+        fontWeight: 500,
+    }),
+
+    input: (provided) => ({
+        ...provided,
+        color: '#212529',
+    }),
+
+    dropdownIndicator: (provided, state) => ({
+        ...provided,
+        color: state.isFocused ? '#228B22' : '#6c757d',
+        '&:hover': {
+            color: '#228B22',
+        },
+    }),
+
+    indicatorSeparator: () => ({
+        display: 'none',
+    }),
+
+    menu: (provided) => ({
+        ...provided,
+        marginTop: '6px',
+        borderRadius: '10px',
+        backgroundColor: '#ffffff',
+        border: '1px solid rgba(0,0,0,0.08)',
+        boxShadow: '0 8px 20px rgba(0,0,0,0.08)',
+        overflow: 'hidden',
+    }),
+
+    menuList: (provided) => ({
+        ...provided,
+        padding: '6px',
+        maxHeight: '280px',
+    }),
+
     option: (provided, state) => ({
         ...provided,
-        backgroundColor: state.isSelected ? '#0d6efd' : state.isFocused ? 'rgba(13, 110, 253, 0.1)' : 'white',
-        color: state.isSelected ? 'white' : '#333',
+        backgroundColor: state.isSelected
+            ? 'rgba(34, 139, 34, 0.12)'
+            : state.isFocused
+                ? 'rgba(34, 139, 34, 0.06)'
+                : '#ffffff',
+
+        color: '#212529',
         padding: '10px 12px',
         cursor: 'pointer',
         fontSize: '0.9rem',
+
         '&:active': {
-            backgroundColor: 'rgba(13, 110, 253, 0.2)',
+            backgroundColor: 'rgba(34, 139, 34, 0.15)',
         },
-    }),
-    menu: (provided) => ({
-        ...provided,
-        zIndex: 9999,
-        boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
-        borderRadius: '8px',
-    }),
-    menuList: (provided) => ({
-        ...provided,
-        maxHeight: '300px',
-        padding: '4px',
-    }),
-    placeholder: (provided) => ({
-        ...provided,
-        color: '#999',
-        fontSize: '0.9rem',
-    }),
-    singleValue: (provided) => ({
-        ...provided,
-        color: '#333',
-        fontWeight: 500,
-    }),
-    input: (provided) => ({
-        ...provided,
-        color: '#333',
     }),
 }
 
