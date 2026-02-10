@@ -1,7 +1,27 @@
 .nav-container {
     background-color: $white;
     border-bottom: solid 2px $light-gray;
-    
+
+    .breadcrumb {
+        .breadcrumb-item {
+            font-size: 0.75rem;
+
+            & + .breadcrumb-item::before {
+                content: '>';
+                font-size: 0.65rem;
+                vertical-align: middle;
+                color: $muted-gray;
+            }
+
+            a {
+                transition: color 0.2s ease;
+                &:hover {
+                    color: $green !important;
+                }
+            }
+        }
+    }
+
     .profile-dropdown {
         position: relative;
         display: inline-block;

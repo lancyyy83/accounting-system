@@ -16,6 +16,7 @@ export const routeAccessConfig: RouteAccess[] = [
     { path: '/approval-queue', allowedLevels: [0] },
     { path: '/asset-registry', allowedLevels: [0, 1, 2] },
     { path: '/reports-gallery', allowedLevels: [0, 1, 2] },
+    { path: '/liabilities', allowedLevels: [0] },
     { path: '/settings', allowedLevels: [0] },
     { path: '/settings/general', allowedLevels: [0] },
     { path: '/settings/charts', allowedLevels: [0] },

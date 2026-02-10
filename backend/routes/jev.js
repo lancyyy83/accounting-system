@@ -385,4 +385,62 @@ router.put('/:id/return-verification', async (req, res) => {
     }
 })
 
+// Get active liabilities (jev_lines with credit_status = false)
+router.get('/liabilities/active', async (req, res) => {
+    try {
+        const query = `
+            SELECT 
+                jl.*,
+                jh.jev_date,
+                jh.obr_id,
+                jh.comments as jev_comments,
+                o.payee,
+                o.purpose,
+                o.address,
+                o.fund_cluster_code,
+                o.mfo_pap,
+                o.procurement_type,
+                o.amount as obr_amount,
+                d.dept_name,
+                f.fund_name
+            FROM jev_lines jl
+            JOIN jev_headers jh ON jl.jev_id = jh.jev_id
+            JOIN obligations o ON jh.obr_id = o.obr_id
+            JOIN departments d ON o.dept_id = d.dept_id
+            LEFT JOIN budget_alotments ba ON o.id = ba.id
+            LEFT JOIN funds f ON ba.fund_id = f.fund_id
+            WHERE jl.credit_status = false
+            ORDER BY jh.jev_date DESC
+        `
+        const result = await pool.query(query)
+        res.json(result.rows)
+    } catch (error) {
+        console.error('Error fetching active liabilities:', error)
+        res.status(500).json({ error: error.message })
+    }
+})
+
+// Settle liability (mark credit_status = true)
+router.put('/liabilities/settle/:lineId', async (req, res) => {
+    try {
+        const { lineId } = req.params
+        const query = `
+            UPDATE jev_lines
+            SET credit_status = true
+            WHERE line_id = $1
+            RETURNING *
+        `
+        const result = await pool.query(query, [lineId])
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({ success: false, message: 'Liability line not found' })
+        }
+
+        res.json({ success: true, message: 'Liability marked as paid', data: result.rows[0] })
+    } catch (error) {
+        console.error('Error settling liability:', error)
+        res.status(500).json({ error: error.message })
+    }
+})
+
 export default router

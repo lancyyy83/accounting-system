@@ -184,17 +184,28 @@ function Content() {
 
     return (
         <>
-            <div className="row g-4 mb-5 p-4">
+            <div className="row g-3 mb-3 px-3">
                 <div className="col-lg-12">
                     <div className="unified-transaction-card shadow-main h-100">
                         <div className="jev-header-area">
                             <h2 className="unified-title">Journal Entry Voucher</h2>
+
+                            <p className="jev-subtitle">
+                                <i className="bi bi-journal-text me-2"></i>
+                                Record, allocate, and balance obligation transactions into journal entries
+                            </p>
                         </div>
 
                         <div className="unified-card-body p-4 pt-0">
-                            <button className="btn btn-outline-primary btn-sm mb-3 mt-3" onClick={() => setShowObligationsModal(true)}>
-                                + Add from Obligations
-                            </button>
+                            <div className="add-obligation-wrapper">
+                                <button
+                                    className="add-obligation-btn"
+                                    onClick={() => setShowObligationsModal(true)}
+                                >
+                                    <span className="icon">+</span>
+                                    <span>Add Obligation</span>
+                                </button>
+                            </div>
 
                             {selectedObligation && (
                                 <div className="obr-details-section mb-4 p-3 border rounded">
@@ -276,6 +287,46 @@ function Content() {
                                                     <span className="ms-2 badge bg-secondary">{(((totalAmount - (parseFloat(formData.debitAmount) || 0) - (parseFloat(formData.creditAmount) || 0)) / totalAmount) * 100).toFixed(1)}%</span>
                                                 </strong>
                                             </div>
+                                            <div className="d-flex justify-content-between align-items-center mt-2 pt-2 border-top">
+                                                <span className="text-muted small">Debit / Credit Computation:</span>
+
+                                                <div className="text-end">
+                                                    <div className="small">
+                                                        Debit:
+                                                        <strong className="ms-1 text-success">
+                                                            ₱{(parseFloat(formData.debitAmount) || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                        </strong>
+                                                    </div>
+
+                                                    <div className="small">
+                                                        Credit:
+                                                        <strong className="ms-1 text-primary">
+                                                            ₱{(parseFloat(formData.creditAmount) || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                        </strong>
+                                                    </div>
+
+                                                    <div className="small">
+                                                        Difference:
+                                                        <strong
+                                                            className={`ms-1 ${(parseFloat(formData.debitAmount) || 0) === (parseFloat(formData.creditAmount) || 0)
+                                                                ? 'text-success'
+                                                                : 'text-danger'
+                                                                }`}
+                                                        >
+                                                            ₱{Math.abs((parseFloat(formData.debitAmount) || 0) - (parseFloat(formData.creditAmount) || 0)).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                        </strong>
+
+                                                        <span className={`ms-2 badge ${(parseFloat(formData.debitAmount) || 0) === (parseFloat(formData.creditAmount) || 0)
+                                                            ? 'bg-success'
+                                                            : 'bg-danger'
+                                                            }`}>
+                                                            {(parseFloat(formData.debitAmount) || 0) === (parseFloat(formData.creditAmount) || 0)
+                                                                ? 'Balanced'
+                                                                : 'Not Balanced'}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
 
                                         <div className="row g-3 mb-3">
@@ -341,19 +392,38 @@ function Content() {
                                     </>
                                 )}
 
-                                <div className="form-group-modern mb-3">
-                                    <label className="form-label-modern">Comments / Remarks</label>
-                                    <textarea name="comments" className="form-control" rows={4} placeholder="Enter any comments or remarks for this journal entry..." value={formData.comments} onChange={(e) => setFormData({ ...formData, comments: e.target.value })}></textarea>
-                                </div>
+                                {selectedObligation && (
+                                    <div className="form-group-modern mb-3">
+                                        <label className="form-label-modern">Comments / Remarks</label>
+                                        <textarea
+                                            name="comments"
+                                            className="form-control"
+                                            rows={4}
+                                            placeholder="Enter any comments or remarks for this journal entry..."
+                                            value={formData.comments}
+                                            onChange={(e) => setFormData({ ...formData, comments: e.target.value })}
+                                        />
+                                    </div>
+                                )}
 
-                                <div className="form-actions">
-                                    <button type="button" className="btn btn-outline-primary">
-                                        Save to Draft
-                                    </button>
-                                    <button type="button" className="btn btn-primary" onClick={handleSave} disabled={!selectedObligation || !!(selectedObligation && parseFloat(formData.debitAmount) + parseFloat(formData.creditAmount) > totalAmount)}>
-                                        Save
-                                    </button>
-                                </div>
+                                {selectedObligation && (
+                                    <div className="form-actions">
+                                        <button type="button" className="btn btn-outline-primary">
+                                            Save to Draft
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="btn btn-primary"
+                                            onClick={handleSave}
+                                            disabled={
+                                                !selectedObligation ||
+                                                parseFloat(formData.debitAmount) + parseFloat(formData.creditAmount) > totalAmount
+                                            }
+                                        >
+                                            Save
+                                        </button>
+                                    </div>
+                                )}
                             </form>
                         </div>
                     </div>
@@ -362,37 +432,58 @@ function Content() {
 
             {showObligationsModal && (
                 <div className="jev-modal-backdrop" onClick={() => setShowObligationsModal(false)}>
-                    <div className="jev-modal-box" onClick={(e) => e.stopPropagation()}>
-                        <h4>Select Approved Obligation</h4>
+                    <div className="jev-modal-box modern-obligation-modal" onClick={(e) => e.stopPropagation()}>
 
-                        <input className="form-control mb-3" placeholder="Search..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
+                        <div className="modal-header-modern">
+                            <div>
+                                <div className="modal-title">Select Approved Obligation</div>
+                                <div className="modal-subtitle">Choose an obligation to generate JEV</div>
+                            </div>
 
-                        <table className="table">
-                            <thead>
-                                <tr>
-                                    <th>OBR ID</th>
-                                    <th>Payee</th>
-                                    <th>Department</th>
-                                    <th className="text-end">Balance</th>
-                                    <th>Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
+                            <button className="btn-close-modern" onClick={() => setShowObligationsModal(false)}>
+                                ✕
+                            </button>
+                        </div>
+
+                        <div className="modal-body-modern">
+
+                            <div className="search-modern mb-3">
+                                <input
+                                    className="form-control"
+                                    placeholder="Search OBR ID, payee, department..."
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                />
+                            </div>
+
+                            <div className="obligation-list-modern">
                                 {filteredObligations.map((obl) => (
-                                    <tr key={obl.obr_id}>
-                                        <td>{obl.obr_id}</td>
-                                        <td>{obl.payee}</td>
-                                        <td>{obl.dept_name}</td>
-                                        <td className="text-end">₱{Number(obl.remaining_balance ?? obl.amount).toLocaleString()}</td>
-                                        <td>
-                                            <button className="btn btn-sm btn-primary" onClick={() => handleSelectObligation(obl)}>
+                                    <div key={obl.obr_id} className="obligation-card-modern">
+
+                                        <div className="obr-main">
+                                            <div className="obr-id">{obl.obr_id}</div>
+                                            <div className="obr-dept">{obl.dept_name}</div>
+                                            <div className="obr-payee">{obl.payee}</div>
+                                        </div>
+
+                                        <div className="obr-right">
+                                            <div className="obr-balance">
+                                                ₱{Number(obl.remaining_balance ?? obl.amount).toLocaleString()}
+                                            </div>
+
+                                            <button
+                                                className="btn btn-primary btn-sm"
+                                                onClick={() => handleSelectObligation(obl)}
+                                            >
                                                 Select
                                             </button>
-                                        </td>
-                                    </tr>
+                                        </div>
+
+                                    </div>
                                 ))}
-                            </tbody>
-                        </table>
+                            </div>
+
+                        </div>
                     </div>
                 </div>
             )}

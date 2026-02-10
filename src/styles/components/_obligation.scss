@@ -25,19 +25,26 @@
     }
 
     .obr-number-badge {
-        background: linear-gradient(135deg, $medium-spring, $apple-green);
-        color: $white;
-        padding: 12px 24px;
-        border-radius: 12px;
-        font-weight: 700;
-        font-size: 1.125rem;
-        box-shadow: 0 4px 12px rgba($green, 0.3);
         display: flex;
         align-items: center;
         gap: 8px;
 
+        background: linear-gradient(135deg, rgba($green, 0.06), rgba($green, 0.02));
+        color: $green;
+        border: 1px solid $green;
+        ;
+
+        padding: 10px 18px;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 0.95rem;
+
+        box-shadow: none;
+        letter-spacing: 0.3px;
+
         i {
-            font-size: 1.25rem;
+            font-size: 1rem;
+            opacity: 0.8;
         }
     }
 }
@@ -142,11 +149,9 @@
         min-height: 100px;
     }
 
-    // Searchable select dropdown styling
     .form-group-modern {
         position: relative;
 
-        // Override react-select styles to match form design
         [class*='control'] {
             min-height: 46px !important;
             border-radius: 10px !important;
@@ -187,15 +192,94 @@
     border-radius: 14px;
     padding: 20px;
     border: 1px solid rgba($gray, 0.1);
+    overflow-x: auto;
 }
 
+.line-items-cards {
+    display: flex;
+    gap: 18px;
+    min-width: max-content;
+}
+
+.line-item-card {
+    min-width: 320px;
+    max-width: 320px;
+    flex: 0 0 auto;
+}
+
+.line-items-container::-webkit-scrollbar {
+    height: 8px;
+}
+
+.line-items-container::-webkit-scrollbar-thumb {
+    background: rgba($green, 0.4);
+    border-radius: 10px;
+}
+
+.line-item-card {
+    background: $white;
+    border-radius: 14px;
+    border: 1px solid rgba($gray, 0.15);
+    padding: 16px;
+    transition: all 0.25s ease;
+    box-shadow: 0 6px 14px rgba($black, 0.04);
+
+    display: flex;
+    flex-direction: column;
+
+    &:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 20px rgba($black, 0.08);
+        border-color: rgba($green, 0.35);
+    }
+}
+
+.line-item-card .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba($gray, 0.15);
+}
+
+.line-item-card .card-title {
+    font-weight: 700;
+    color: $green;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.line-item-card .card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex: 1;
+}
+
+@media (max-width: 1200px) {
+    .line-items-cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .line-items-cards {
+        grid-template-columns: 1fr;
+    }
+}
+
+
 .line-items-table {
+
     .line-items-header,
     .line-item-row {
         display: grid;
-        grid-template-columns: 2fr 1.2fr 0.8fr 1fr 50px;
+        grid-template-columns: minmax(180px, 2fr) minmax(140px, 1.2fr) minmax(90px, 0.8fr) minmax(120px, 1fr) 50px;
         gap: 12px;
         align-items: center;
+        width: 100%;
     }
 
     .line-items-header {
@@ -206,17 +290,41 @@
 
         .line-item-col {
             font-weight: 700;
-            font-size: 0.875rem;
+            font-size: 0.8rem;
             color: $gray;
             text-transform: uppercase;
             letter-spacing: 0.5px;
+
+            &.col-uacs {
+                grid-column: 2;
+                min-width: 0;
+            }
+
+            &.col-uacs select {
+                width: 100%;
+                max-width: 100%;
+                min-width: 0;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            &.col-uacs select option {
+                white-space: normal;
+            }
         }
     }
 
     .line-items-body {
         .line-item-row {
-            padding: 8px 0;
+            padding: 10px 12px;
             margin-bottom: 8px;
+            border-radius: 8px;
+            transition: background 0.15s ease;
+
+            &:hover {
+                background: rgba($green, 0.04);
+            }
 
             &:last-child {
                 margin-bottom: 0;
@@ -225,6 +333,8 @@
     }
 
     .line-item-col {
+        min-width: 0;
+
         &.col-particulars {
             grid-column: 1;
         }
@@ -235,10 +345,12 @@
 
         &.col-quantity {
             grid-column: 3;
+            text-align: right;
         }
 
         &.col-amount {
             grid-column: 4;
+            text-align: right;
         }
 
         &.col-action {
@@ -260,6 +372,8 @@
     justify-content: center;
     cursor: pointer;
     transition: all 0.2s ease;
+    align-self: flex-end;
+    margin-top: auto;
 
     &:hover {
         background: rgba($red, 0.2);
@@ -366,4 +480,18 @@
     margin-top: 32px;
     padding-top: 24px;
     border-top: 2px solid $silver-lining;
+}
+
+.uacs-badge {
+    background: rgba($green, 0.1);
+    color: $green;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.description-field textarea {
+    min-height: 110px;
+    resize: none;
 }
