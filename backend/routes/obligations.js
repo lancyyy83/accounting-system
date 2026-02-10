@@ -200,6 +200,7 @@ router.put('/:id/move-final', async (req, res) => {
 
     try {
         const { id } = req.params
+        const { userId } = req.body
 
         await client.query('BEGIN')
 
@@ -220,11 +221,11 @@ router.put('/:id/move-final', async (req, res) => {
 
         const updateQuery = `
             UPDATE obligations
-            SET status = 1
+            SET status = 1, verified_by_id = $2
             WHERE obr_id = $1
             RETURNING *
         `
-        const updateResult = await client.query(updateQuery, [id])
+        const updateResult = await client.query(updateQuery, [id, userId || null])
 
         await client.query('COMMIT')
 
@@ -253,6 +254,7 @@ router.put('/:id/approve', async (req, res) => {
 
     try {
         const { id } = req.params
+        const { userId } = req.body
 
         await client.query('BEGIN')
 
@@ -273,11 +275,11 @@ router.put('/:id/approve', async (req, res) => {
 
         const updateQuery = `
             UPDATE obligations
-            SET status = 2
+            SET status = 3, approved_by_id = $2
             WHERE obr_id = $1
             RETURNING *
         `
-        const updateResult = await client.query(updateQuery, [id])
+        const updateResult = await client.query(updateQuery, [id, userId || null])
 
         await client.query('COMMIT')
 
@@ -293,6 +295,59 @@ router.put('/:id/approve', async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Failed to approve obligation',
+            error: error.message,
+        })
+    } finally {
+        client.release()
+    }
+})
+
+// Return obligation for verification
+router.put('/:id/return-verification', async (req, res) => {
+    const client = await pool.connect()
+
+    try {
+        const { id } = req.params
+
+        await client.query('BEGIN')
+
+        const checkQuery = `
+            SELECT obr_id, status 
+            FROM obligations
+            WHERE obr_id = $1
+        `
+        const checkResult = await client.query(checkQuery, [id])
+
+        if (checkResult.rows.length === 0) {
+            await client.query('ROLLBACK')
+            return res.status(404).json({
+                success: false,
+                message: 'Obligation not found',
+            })
+        }
+
+        const updateQuery = `
+            UPDATE obligations
+            SET status = 0, verified_by_id = NULL
+            WHERE obr_id = $1
+            RETURNING *
+        `
+        const updateResult = await client.query(updateQuery, [id])
+
+        await client.query('COMMIT')
+
+        res.json({
+            success: true,
+            message: 'Returned for verification successfully',
+            data: updateResult.rows[0],
+        })
+    } catch (error) {
+        await client.query('ROLLBACK')
+        console.error('Error returning for verification:', error)
+
+        res.status(500).json({
+            success: false,
+            message: 'Failed to return obligation for verification',
             error: error.message,
         })
     } finally {

@@ -1,0 +1,91 @@
+import React from 'react'
+
+interface JevDetailsModalProps {
+    selectedJev: any
+    setSelectedJev: (val: any | null) => void
+    activeTab: 'pending' | 'final'
+    handleReturnForVerification: (id: string, type: 'OBR' | 'JEV') => void
+    handleMoveToFinal: (id: string, type: 'OBR' | 'JEV') => void
+    handleApproveJev: (id: string) => void
+}
+
+const JevDetailsModal: React.FC<JevDetailsModalProps> = ({ selectedJev, setSelectedJev, activeTab, handleReturnForVerification, handleMoveToFinal, handleApproveJev }) => {
+    return (
+        <>
+            <div className="modal fade show d-block" tabIndex={-1}>
+                <div className="modal-dialog modal-dialog-centered modal-lg">
+                    <div className="modal-content rounded-4 border-0 shadow">
+                        <div className="modal-header">
+                            <div>
+                                <h5 className="modal-title">Journal Entry Voucher Details</h5>
+                                <small className="text-muted">JEV ID: {selectedJev.jev_id}</small>
+                            </div>
+                            <button className="btn-close" onClick={() => setSelectedJev(null)} />
+                        </div>
+
+                        <div className="modal-body">
+                            <div className="row mb-4">
+                                <div className="col-md-6">
+                                    <label className="text-muted small">Date</label>
+                                    <div className="fw-medium">{selectedJev.jev_date?.split('T')[0]}</div>
+                                </div>
+                                <div className="col-md-6">
+                                    <label className="text-muted small">Reference OBR</label>
+                                    <div className="fw-medium text-primary">{selectedJev.obr_id}</div>
+                                </div>
+                            </div>
+
+                            <div className="mb-4">
+                                <label className="text-muted small">Payee</label>
+                                <div className="fw-medium">{selectedJev.payee}</div>
+                            </div>
+
+                            <div className="mb-4">
+                                <label className="text-muted small">Comments / Remarks</label>
+                                <div className="p-3 bg-light rounded">{selectedJev.comments || 'No comments'}</div>
+                            </div>
+
+                            <table className="table table-bordered">
+                                <thead className="table-light">
+                                    <tr>
+                                        <th>Description</th>
+                                        <th className="text-end">Debit</th>
+                                        <th className="text-end">Credit</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {selectedJev.lines?.map((line: any, idx: number) => (
+                                        <tr key={idx}>
+                                            <td className="text-muted italic">Journal Entry Line</td>
+                                            <td className="text-end fw-bold text-success">₱{Number(line.debit).toLocaleString('en-PH', { minimumFractionDigits: 2 })}</td>
+                                            <td className="text-end fw-bold text-danger">₱{Number(line.credit).toLocaleString('en-PH', { minimumFractionDigits: 2 })}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div className="modal-footer">
+                            <button className="btn btn-light" onClick={() => setSelectedJev(null)}>
+                                Close
+                            </button>
+                            {activeTab === 'final' && (
+                                <button className="btn btn-warning" onClick={() => handleReturnForVerification(selectedJev.jev_id, 'JEV')}>
+                                    <i className="bi bi-arrow-left-circle me-1"></i>
+                                    Return for Verification
+                                </button>
+                            )}
+                            <button className="btn btn-primary" onClick={() => (activeTab === 'pending' ? handleMoveToFinal(selectedJev.jev_id, 'JEV') : handleApproveJev(selectedJev.jev_id))}>
+                                <i className="bi bi-check-circle me-1"></i>
+                                {activeTab === 'pending' ? 'Move to Final Approval' : 'Approve'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div className="modal-backdrop fade show"></div>
+        </>
+    )
+}
+
+export default JevDetailsModal

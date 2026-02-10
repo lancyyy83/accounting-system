@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react'
+import SuccessModal from '../../components/SuccessModal'
 
 function Content() {
     interface DraftEntry {
@@ -44,6 +45,8 @@ function Content() {
 
     const [showModal, setShowModal] = useState(false)
     const [showObligationsModal, setShowObligationsModal] = useState(false)
+    const [showSuccessModal, setShowSuccessModal] = useState(false)
+    const [successMessage, setSuccessMessage] = useState('')
     const [obligations, setObligations] = useState<Obligation[]>([])
     const [searchTerm, setSearchTerm] = useState('')
     const [loading, setLoading] = useState(false)
@@ -67,7 +70,7 @@ function Content() {
         try {
             const response = await fetch('http://localhost:3001/api/obligations')
             const data = await response.json()
-            setObligations(data.filter((o: any) => o.status === 2))
+            setObligations(data.filter((o: any) => o.status === 3))
         } catch (error) {
             console.error(error)
         } finally {
@@ -152,7 +155,9 @@ function Content() {
             const result = await response.json()
 
             if (result.success) {
-                alert(`JEV ${result.jevId} created successfully!`)
+                setSuccessMessage(`JEV ${result.jevId} created successfully!`)
+                setShowSuccessModal(true)
+
                 // Reset form
                 setSelectedObligation(null)
                 setObrLineItems([])
@@ -163,6 +168,7 @@ function Content() {
                     creditAmount: '0.00',
                     comments: '',
                 })
+                fetchApprovedObligations()
             } else {
                 alert(result.message || 'Failed to create JEV')
             }
@@ -371,6 +377,8 @@ function Content() {
                     </div>
                 </div>
             )}
+
+            <SuccessModal isOpen={showSuccessModal} onClose={() => setShowSuccessModal(false)} title="Success" message={successMessage} />
         </>
     )
 }
