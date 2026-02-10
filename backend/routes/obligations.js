@@ -62,9 +62,9 @@ router.post('/', async (req, res) => {
         const obligationQuery = `
             INSERT INTO obligations (
                 obr_id, dept_id, id, payee, fund_cluster_code, 
-                address, mfo_pap, purpose, amount, status, 
+                address, mfo_pap, purpose, amount, remaining_balance, status, 
                 procurement_type, created_by_id, budget_alotment_id
-            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
             RETURNING *
         `
 
@@ -78,6 +78,7 @@ router.post('/', async (req, res) => {
             mfoPapCode,
             purpose,
             totalAmount,
+            totalAmount, // remaining_balance initially same as amount
             0, // status: 0 = pending/draft
             procurementType,
             createdById,

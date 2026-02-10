@@ -36,6 +36,7 @@ function Content() {
         mfo_pap: string
         purpose: string
         amount: number
+        remaining_balance: number
         procurement_type: string
         created_at: string
         lineItems?: ObrLineItem[]
@@ -95,7 +96,10 @@ function Content() {
         setSelectedObligation(full)
         setObrLineItems(full.lineItems || [])
 
-        const total = (full.lineItems || []).reduce((sum: number, i: ObrLineItem) => sum + Number(i.amount), 0)
+        // Use remaining_balance for validation, fall back to amount or line items sum for older records
+        const balance = full.remaining_balance !== null && full.remaining_balance !== undefined ? Number(full.remaining_balance) : Number(full.amount)
+
+        const total = balance || (full.lineItems || []).reduce((sum: number, i: ObrLineItem) => sum + Number(i.amount), 0)
         setTotalAmount(total)
 
         setFormData({
@@ -127,7 +131,7 @@ function Content() {
         const credit = parseFloat(formData.creditAmount) || 0
 
         if (debit + credit > totalAmount) {
-            alert('Total amount exceeds OBR total')
+            alert(`Total amount (₱${(debit + credit).toLocaleString()}) exceeds the remaining balance (₱${totalAmount.toLocaleString()})`)
             return
         }
 
@@ -219,9 +223,13 @@ function Content() {
                                             <label className="text-muted small">MFO/PAP Code</label>
                                             <div>{selectedObligation.mfo_pap}</div>
                                         </div>
-                                        <div className="col-md-6">
-                                            <label className="text-muted small">Procurement Type</label>
-                                            <div>{selectedObligation.procurement_type}</div>
+                                        <div className="col-md-3">
+                                            <label className="text-muted small">Total Obligation</label>
+                                            <div className="fw-bold">₱{Number(selectedObligation.amount).toLocaleString()}</div>
+                                        </div>
+                                        <div className="col-md-3">
+                                            <label className="text-muted small text-danger fw-bold">Remaining Balance</label>
+                                            <div className="text-danger fw-bold fs-5">₱{Number(selectedObligation.remaining_balance ?? selectedObligation.amount).toLocaleString()}</div>
                                         </div>
                                     </div>
 
@@ -360,11 +368,22 @@ function Content() {
                         <input className="form-control mb-3" placeholder="Search..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
 
                         <table className="table">
+                            <thead>
+                                <tr>
+                                    <th>OBR ID</th>
+                                    <th>Payee</th>
+                                    <th>Department</th>
+                                    <th className="text-end">Balance</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
                             <tbody>
                                 {filteredObligations.map((obl) => (
                                     <tr key={obl.obr_id}>
                                         <td>{obl.obr_id}</td>
                                         <td>{obl.payee}</td>
+                                        <td>{obl.dept_name}</td>
+                                        <td className="text-end">₱{Number(obl.remaining_balance ?? obl.amount).toLocaleString()}</td>
                                         <td>
                                             <button className="btn btn-sm btn-primary" onClick={() => handleSelectObligation(obl)}>
                                                 Select

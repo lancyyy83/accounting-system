@@ -7,9 +7,10 @@ interface JevDetailsModalProps {
     handleReturnForVerification: (id: string, type: 'OBR' | 'JEV') => void
     handleMoveToFinal: (id: string, type: 'OBR' | 'JEV') => void
     handleApproveJev: (id: string) => void
+    handleRejectJev: (id: string) => void
 }
 
-const JevDetailsModal: React.FC<JevDetailsModalProps> = ({ selectedJev, setSelectedJev, activeTab, handleReturnForVerification, handleMoveToFinal, handleApproveJev }) => {
+const JevDetailsModal: React.FC<JevDetailsModalProps> = ({ selectedJev, setSelectedJev, activeTab, handleReturnForVerification, handleMoveToFinal, handleApproveJev, handleRejectJev }) => {
     return (
         <>
             <div className="modal fade show d-block" tabIndex={-1}>
@@ -66,15 +67,18 @@ const JevDetailsModal: React.FC<JevDetailsModalProps> = ({ selectedJev, setSelec
                         </div>
 
                         <div className="modal-footer">
-                            <button className="btn btn-light" onClick={() => setSelectedJev(null)}>
-                                Close
+                            <button className="btn btn-outline-primary" onClick={() => setSelectedJev(null)}>
+                                <i className="bi bi-x-circle me-1"></i> Close
                             </button>
                             {activeTab === 'final' && (
-                                <button className="btn btn-warning" onClick={() => handleReturnForVerification(selectedJev.jev_id, 'JEV')}>
+                                <button className="btn btn-outline-primary" onClick={() => handleReturnForVerification(selectedJev.jev_id, 'JEV')}>
                                     <i className="bi bi-arrow-left-circle me-1"></i>
                                     Return for Verification
                                 </button>
                             )}
+                            <button className="btn btn-outline-danger" onClick={() => handleRejectJev(selectedJev.jev_id)}>
+                                <i className="bi bi-x-circle me-1"></i> Reject
+                            </button>
                             <button className="btn btn-primary" onClick={() => (activeTab === 'pending' ? handleMoveToFinal(selectedJev.jev_id, 'JEV') : handleApproveJev(selectedJev.jev_id))}>
                                 <i className="bi bi-check-circle me-1"></i>
                                 {activeTab === 'pending' ? 'Move to Final Approval' : 'Approve'}

@@ -31,6 +31,7 @@ export interface ObligationDetail {
     mfo_pap: string
     purpose: string
     amount: number
+    remaining_balance?: number
     procurement_type: string
     created_at: string
     created_by?: string

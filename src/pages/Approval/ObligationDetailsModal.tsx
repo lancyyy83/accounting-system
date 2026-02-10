@@ -134,11 +134,11 @@ const ObligationDetailsModal: React.FC<ObligationDetailsModalProps> = ({ selecte
                         </div>
 
                         <div className="modal-footer">
-                            <button className="btn btn-light" onClick={() => setSelectedObligation(null)}>
-                                Close
+                            <button className="btn btn-outline-primary" onClick={() => setSelectedObligation(null)}>
+                                <i className="bi bi-x-circle me-1"></i> Close
                             </button>
                             {activeTab === 'final' && (
-                                <button className="btn btn-warning" onClick={() => handleReturnForVerification(selectedObligation.obr_id, 'OBR')}>
+                                <button className="btn btn-outline-primary" onClick={() => handleReturnForVerification(selectedObligation.obr_id, 'OBR')}>
                                     <i className="bi bi-arrow-left-circle me-1"></i>
                                     Return for Verification
                                 </button>
