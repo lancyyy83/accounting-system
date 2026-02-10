@@ -103,7 +103,7 @@
         transition: all 0.2s ease;
 
         &::placeholder {
-            color: $muted-gray;
+            color: $gray;
             opacity: 0.6;
         }
 
@@ -274,6 +274,7 @@
     from {
         opacity: 0;
     }
+
     to {
         opacity: 1;
     }
@@ -295,6 +296,7 @@
         transform: scale(0.9) translateY(20px);
         opacity: 0;
     }
+
     to {
         transform: scale(1) translateY(0);
         opacity: 1;
@@ -432,6 +434,7 @@
     gap: 12px;
     background: rgba($gray, 0.02);
 }
+
 // OBR Details Section Styles
 .obr-details-section {
     background: rgba($green, 0.02);
@@ -512,4 +515,140 @@
     border-radius: 6px;
     border: 1px solid rgba($green, 0.12);
     font-size: 0.9rem;
+}
+
+.modern-obligation-modal {
+    width: 640px;
+}
+
+.search-modern input {
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 0.9rem;
+}
+
+.obligation-list-modern {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.obligation-card-modern {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba($gray, 0.12);
+    background: $white;
+    transition: all 0.2s ease;
+    cursor: pointer;
+
+    &:hover {
+        border-color: rgba($green, 0.35);
+        background: rgba($green, 0.03);
+        transform: translateY(-1px);
+    }
+}
+
+.obr-main {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.obr-id {
+    font-weight: 700;
+    color: $green;
+    font-size: 0.95rem;
+}
+
+.obr-dept {
+    font-size: 0.85rem;
+    color: $gray;
+    font-weight: 600;
+}
+
+.obr-payee {
+    font-size: 0.82rem;
+    color: rgba($gray, 0.7);
+}
+
+.obr-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.obr-balance {
+    font-weight: 700;
+    color: $black;
+    font-size: 1rem;
+}
+
+.add-obligation-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 24px 0 18px;
+    padding: 18px;
+    border-radius: 12px;
+    background: rgba($green, 0.02);
+    border: 1px dashed rgba($green, 0.2);
+}
+
+.add-obligation-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 22px;
+    border-radius: 999px;
+    border: 1px solid rgba($green, 0.25);
+    background: linear-gradient(135deg, rgba($green, 0.08), rgba($green, 0.03));
+    color: $green;
+    font-weight: 600;
+    font-size: 0.95rem;
+    font-family: 'Poppins', sans-serif;
+    letter-spacing: 0.2px;
+    transition: all 0.25s ease;
+    box-shadow: 0 2px 6px rgba($black, 0.05);
+
+    .icon {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: $green;
+        color: $white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    &:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 14px rgba($black, 0.08);
+        background: linear-gradient(135deg, rgba($green, 0.12), rgba($green, 0.05));
+        border-color: rgba($green, 0.4);
+    }
+
+    &:active {
+        transform: scale(0.98);
+        box-shadow: 0 2px 6px rgba($black, 0.06);
+    }
+}
+
+.jev-subtitle {
+    margin-top: 6px;
+    font-size: 0.9rem;
+    color: $gray;
+    opacity: 0.8;
+    font-weight: 500;
+    font-family: 'Poppins', sans-serif;
+
+    i {
+        color: $green;
+        font-size: 0.95rem;
+    }
 }
