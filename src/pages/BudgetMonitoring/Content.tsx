@@ -25,6 +25,7 @@ interface BudgetUsage {
     fundId: number
     fundName: string
     totalBudget: number
+    allocatedBudget: number
     usedAmount: number
     remaining: number
     percentageUsed: number
@@ -37,6 +38,7 @@ function Content() {
     const [funds, setFunds] = useState<Fund[]>([])
     const [selectedFundId, setSelectedFundId] = useState('')
     const [selectedDeptId, setSelectedDeptId] = useState('')
+    const [selectedTransactionType, setSelectedTransactionType] = useState('')
     const [data, setData] = useState<BudgetItem[]>([])
     const [budgetUsage, setBudgetUsage] = useState<BudgetUsage | null>(null)
     const [loading, setLoading] = useState(false)
@@ -47,10 +49,19 @@ function Content() {
     }, [])
 
     useEffect(() => {
-        if (selectedFundId || selectedDeptId || search) {
+        // Fetch departments filtered by selected fund
+        fetchDepartments()
+        // Reset department selection when fund changes
+        if (selectedFundId) {
+            setSelectedDeptId('')
+        }
+    }, [selectedFundId])
+
+    useEffect(() => {
+        if (selectedFundId || selectedDeptId || search || selectedTransactionType) {
             fetchExpenses()
         }
-    }, [selectedFundId, selectedDeptId, search])
+    }, [selectedFundId, selectedDeptId, search, selectedTransactionType])
 
     useEffect(() => {
         if (selectedFundId) {
@@ -60,7 +71,13 @@ function Content() {
 
     const fetchDepartments = async () => {
         try {
-            const response = await fetch('http://localhost:3001/api/departments')
+            const params = new URLSearchParams()
+            if (selectedFundId) {
+                params.append('fundId', selectedFundId)
+            }
+            
+            const url = `http://localhost:3001/api/budget-monitoring/departments-by-fund?${params}`
+            const response = await fetch(url)
             const data = await response.json()
             setDepartments(data)
         } catch (error) {
@@ -85,6 +102,7 @@ function Content() {
             if (selectedFundId) params.append('fundId', selectedFundId)
             if (selectedDeptId) params.append('deptId', selectedDeptId)
             if (search) params.append('search', search)
+            if (selectedTransactionType) params.append('transactionType', selectedTransactionType)
 
             const response = await fetch(
                 `http://localhost:3001/api/budget-monitoring/expenses?${params}`
@@ -151,27 +169,46 @@ function Content() {
                             </small>
                         </div>
 
-                        <div className="text-end">
-                            <small className="text-muted">Budget Used</small>
-                            <div className="fw-semibold">
-                                {budgetUsage ? (
-                                    <>
-                                        ₱ {budgetUsage.usedAmount.toLocaleString()} / ₱{' '}
-                                        {budgetUsage.totalBudget.toLocaleString()}
-                                    </>
-                                ) : (
-                                    'Select a fund to view budget'
-                                )}
-                            </div>
+                        <div className="d-flex gap-4 align-items-center">
                             {budgetUsage && (
-                                <div
-                                    className="progress mt-1"
-                                    style={{ width: '220px', height: '6px' }}
-                                >
-                                    <div
-                                        className="progress-bar bg-success"
-                                        style={{ width: `${budgetUsage.percentageUsed}%` }}
-                                    />
+                                <>
+                                    <div className="text-end">
+                                        <small className="text-muted d-block">
+                                            Total Budget - {budgetUsage.fundName}
+                                        </small>
+                                        <div className="fw-semibold fs-5">
+                                            ₱ {budgetUsage.totalBudget.toLocaleString()}
+                                        </div>
+                                    </div>
+                                    
+                                    {selectedDeptId && (
+                                        <>
+                                            <div style={{ borderLeft: '2px solid #dee2e6', height: '40px' }}></div>
+                                            <div className="text-end">
+                                                <small className="text-muted d-block">
+                                                    Allocated Budget - {departments.find(d => d.dept_id === selectedDeptId)?.dept_name || 'Department'}
+                                                </small>
+                                                <div className="fw-semibold">
+                                                    ₱ {budgetUsage.usedAmount.toLocaleString()} / ₱{' '}
+                                                    {budgetUsage.allocatedBudget.toLocaleString()}
+                                                </div>
+                                                <div
+                                                    className="progress mt-1"
+                                                    style={{ width: '220px', height: '6px' }}
+                                                >
+                                                    <div
+                                                        className="progress-bar bg-success"
+                                                        style={{ width: `${budgetUsage.percentageUsed}%` }}
+                                                    />
+                                                </div>
+                                            </div>
+                                        </>
+                                    )}
+                                </>
+                            )}
+                            {!budgetUsage && (
+                                <div className="text-end">
+                                    <small className="text-muted">Select a fund to view budget</small>
                                 </div>
                             )}
                         </div>
@@ -229,6 +266,22 @@ function Content() {
                                 ))}
                             </select>
                         </div>
+
+                        <div className="filter-group">
+                            <label className="filter-label">
+                                <i className="bi bi-receipt me-1"></i>
+                                Transaction
+                            </label>
+                            <select
+                                className="form-control filter-select"
+                                value={selectedTransactionType}
+                                onChange={(e) => setSelectedTransactionType(e.target.value)}
+                            >
+                                <option value="">All Transactions</option>
+                                <option value="obr">Obligation Request</option>
+                                <option value="jev">Journal Entry Voucher</option>
+                            </select>
+                        </div>
                     </div>
 
                     <div className="rounded-4">
@@ -236,7 +289,6 @@ function Content() {
                             <table className="table align-middle mb-0">
                                 <thead className="table-header-green">
                                     <tr>
-                                        <th></th>
                                         <th>ID</th>
                                         <th>Payee</th>
                                         <th>Created At</th>
@@ -250,7 +302,7 @@ function Content() {
                                     {loading ? (
                                         <tr>
                                             <td
-                                                colSpan={7}
+                                                colSpan={6}
                                                 className="text-center text-muted py-4"
                                             >
                                                 Loading...
@@ -259,12 +311,6 @@ function Content() {
                                     ) : filteredData.length > 0 ? (
                                         filteredData.map((item) => (
                                             <tr key={item.id}>
-                                                <td>
-                                                    <input
-                                                        type="checkbox"
-                                                        className="form-check-input"
-                                                    />
-                                                </td>
                                                 <td className="fw-medium">
                                                     {item.id}
                                                 </td>
@@ -274,7 +320,9 @@ function Content() {
                                                 <td className="text-muted">
                                                     {item.createdAt}
                                                 </td>
-                                                <td>{item.procurementType}</td>
+                                                    <td>
+                                                        {item.procurementType}
+                                                    </td>
                                                 <td className="text-end fw-semibold">
                                                     ₱ {item.amount.toLocaleString()}
                                                 </td>
@@ -294,7 +342,7 @@ function Content() {
                                     ) : (
                                         <tr>
                                             <td
-                                                colSpan={7}
+                                                colSpan={6}
                                                 className="text-center text-muted py-4"
                                             >
                                                 {selectedFundId || selectedDeptId
@@ -321,7 +369,9 @@ function Content() {
                                     <div className="modal-content rounded-4 border-0 shadow">
                                         <div className="modal-header">
                                             <h5 className="modal-title">
-                                                View Expense
+                                                {viewingItem.transactionType === 'JEV' 
+                                                    ? 'View Journal Entry Voucher' 
+                                                    : 'View Obligation Request'}
                                             </h5>
                                             <button
                                                 className="btn-close"
@@ -331,10 +381,25 @@ function Content() {
                                             />
                                         </div>
 
-<div className="modal-body" style={{ maxHeight: '60vh', overflowY: 'auto' }}>
+                                    <div className="modal-body" style={{ maxHeight: '60vh', overflowY: 'auto' }}>
+                                        {viewingItem.transactionType === 'JEV' && (
+                                            <div className="mb-3">
+                                                <label className="form-label fw-bold">
+                                                    JEV ID
+                                                </label>
+                                                <input
+                                                    className="form-control"
+                                                    value={viewingItem.jev_id || 'N/A'}
+                                                    readOnly
+                                                />
+                                            </div>
+                                        )}
+
                                         <div className="mb-3">
                                             <label className="form-label fw-bold">
-                                                OBR ID
+                                                {viewingItem.transactionType === 'JEV' 
+                                                    ? 'Related OBR ID' 
+                                                    : 'OBR ID'}
                                             </label>
                                             <input
                                                 className="form-control"
@@ -342,6 +407,21 @@ function Content() {
                                                 readOnly
                                             />
                                         </div>
+
+                                        {viewingItem.transactionType === 'JEV' && (
+                                            <div className="mb-3">
+                                                <label className="form-label fw-bold">
+                                                    JEV Date
+                                                </label>
+                                                <input
+                                                    className="form-control"
+                                                    value={viewingItem.jev_date 
+                                                        ? new Date(viewingItem.jev_date).toLocaleDateString() 
+                                                        : 'N/A'}
+                                                    readOnly
+                                                />
+                                            </div>
+                                        )}
 
                                         <div className="mb-3">
                                             <label className="form-label fw-bold">
@@ -376,24 +456,30 @@ function Content() {
                                             />
                                         </div>
 
-                                        <div className="mb-3">
-                                            <label className="form-label fw-bold">
-                                                Procurement Type
-                                            </label>
-                                            <input
-                                                className="form-control"
-                                                value={viewingItem.procurement_type || 'N/A'}
-                                                readOnly
-                                            />
-                                        </div>
+                                        {viewingItem.transactionType !== 'JEV' && (
+                                            <div className="mb-3">
+                                                <label className="form-label fw-bold">
+                                                    Procurement Type
+                                                </label>
+                                                <input
+                                                    className="form-control"
+                                                    value={viewingItem.procurement_type || 'N/A'}
+                                                    readOnly
+                                                />
+                                            </div>
+                                        )}
 
                                         <div className="mb-3">
                                             <label className="form-label fw-bold">
-                                                Purpose
+                                                {viewingItem.transactionType === 'JEV' 
+                                                    ? 'Comments' 
+                                                    : 'Purpose'}
                                             </label>
                                             <textarea
                                                 className="form-control"
-                                                value={viewingItem.purpose || 'N/A'}
+                                                value={viewingItem.transactionType === 'JEV' 
+                                                    ? (viewingItem.comments || 'N/A')
+                                                    : (viewingItem.purpose || 'N/A')}
                                                 rows={3}
                                                 readOnly
                                             />
@@ -415,44 +501,52 @@ function Content() {
                                             viewingItem.lineItems.length > 0 && (
                                                 <div className="mb-3">
                                                     <label className="form-label fw-bold">
-                                                        Line Items
+                                                        {viewingItem.transactionType === 'JEV' 
+                                                            ? 'JEV Lines' 
+                                                            : 'Line Items'}
                                                     </label>
                                                     <div className="table-responsive">
                                                         <table className="table table-sm table-bordered">
                                                             <thead className="table-light">
                                                                 <tr>
-                                                                    <th>Particulars</th>
-                                                                    <th>UACS Code</th>
-                                                                    <th className="text-end">
-                                                                        Amount
-                                                                    </th>
+                                                                    {viewingItem.transactionType === 'JEV' ? (
+                                                                        <>
+                                                                            <th>Line</th>
+                                                                            <th className="text-end">Debit</th>
+                                                                            <th className="text-end">Credit</th>
+                                                                        </>
+                                                                    ) : (
+                                                                        <>
+                                                                            <th>Particulars</th>
+                                                                            <th>UACS Code</th>
+                                                                            <th className="text-end">Amount</th>
+                                                                        </>
+                                                                    )}
                                                                 </tr>
                                                             </thead>
                                                             <tbody>
                                                                 {viewingItem.lineItems.map(
-                                                                    (item: any) => (
-                                                                        <tr
-                                                                            key={
-                                                                                item.line_number
-                                                                            }
-                                                                        >
-                                                                            <td>
-                                                                                {
-                                                                                    item.particulars
-                                                                                }
-                                                                            </td>
-                                                                            <td>
-                                                                                {
-                                                                                    item.uacs_code
-                                                                                }
-                                                                            </td>
-                                                                            <td className="text-end">
-                                                                                ₱{' '}
-                                                                                {parseFloat(
-                                                                                    item.amount ||
-                                                                                        0,
-                                                                                ).toLocaleString()}
-                                                                            </td>
+                                                                    (item: any, index: number) => (
+                                                                        <tr key={index}>
+                                                                            {viewingItem.transactionType === 'JEV' ? (
+                                                                                <>
+                                                                                    <td>{item.line_id || index + 1}</td>
+                                                                                    <td className="text-end">
+                                                                                        ₱ {parseFloat(item.debit || 0).toLocaleString()}
+                                                                                    </td>
+                                                                                    <td className="text-end">
+                                                                                        ₱ {parseFloat(item.credit || 0).toLocaleString()}
+                                                                                    </td>
+                                                                                </>
+                                                                            ) : (
+                                                                                <>
+                                                                                    <td>{item.particulars}</td>
+                                                                                    <td>{item.uacs_code}</td>
+                                                                                    <td className="text-end">
+                                                                                        ₱ {parseFloat(item.amount || 0).toLocaleString()}
+                                                                                    </td>
+                                                                                </>
+                                                                            )}
                                                                         </tr>
                                                                     ),
                                                                 )}

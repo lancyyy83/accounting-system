@@ -3,32 +3,87 @@ import { pool } from '../index.js'
 
 const router = express.Router()
 
+// Get departments that have allocations in a specific fund
+router.get('/departments-by-fund', async (req, res) => {
+    try {
+        const { fundId } = req.query
+        
+        if (!fundId || fundId === '') {
+            // If no fund is selected, return all departments
+            const query = 'SELECT dept_id, dept_name FROM departments ORDER BY dept_name'
+            const result = await pool.query(query)
+            return res.json(result.rows)
+        }
+        
+        // Get departments that have obligations with allocations in the specified fund
+        const query = `
+            SELECT DISTINCT d.dept_id, d.dept_name
+            FROM departments d
+            INNER JOIN obligations o ON d.dept_id = o.dept_id
+            INNER JOIN budget_alotments ba ON o.id = ba.id
+            WHERE ba.fund_id = $1
+            ORDER BY d.dept_name
+        `
+        
+        const result = await pool.query(query, [parseInt(fundId)])
+        res.json(result.rows)
+    } catch (err) {
+        console.error('Error fetching departments by fund:', err)
+        res.status(500).json({ error: 'Database error', details: err.message })
+    }
+})
+
 // Get filtered expenses from obligations table
 router.get('/expenses', async (req, res) => {
     try {
-        const { fundId, deptId, search } = req.query
-        console.log('Fetching expenses with filters:', { fundId, deptId, search })
+        const { fundId, deptId, search, transactionType } = req.query
+        console.log('Fetching expenses with filters:', { fundId, deptId, search, transactionType })
         
-        let query = `
-            SELECT 
-                o.obr_id as id,
-                o.payee,
-                o.created_at,
-                o.procurement_type,
-                o.amount,
-                o.dept_id,
-                ba.fund_id,
-                d.dept_name,
-                f.fund_name
-            FROM obligations o
-            LEFT JOIN budget_alotments ba ON o.id = ba.id
-            LEFT JOIN departments d ON o.dept_id = d.dept_id
-            LEFT JOIN funds f ON ba.fund_id = f.fund_id
-            WHERE 1=1
-        `
-        
+        let query = ''
         const params = []
         let paramIndex = 1
+        
+        // Check transaction type filter
+        if (transactionType === 'jev') {
+            // Query for Journal Entry Vouchers
+            query = `
+                SELECT 
+                    jh.jev_id as id,
+                    o.payee,
+                    jh.created_at,
+                    o.procurement_type,
+                    o.amount,
+                    o.dept_id,
+                    ba.fund_id,
+                    d.dept_name,
+                    f.fund_name
+                FROM jev_headers jh
+                INNER JOIN obligations o ON jh.obr_id = o.obr_id
+                LEFT JOIN budget_alotments ba ON o.id = ba.id
+                LEFT JOIN departments d ON o.dept_id = d.dept_id
+                LEFT JOIN funds f ON ba.fund_id = f.fund_id
+                WHERE 1=1
+            `
+        } else {
+            // Query for Obligation Requests (default)
+            query = `
+                SELECT 
+                    o.obr_id as id,
+                    o.payee,
+                    o.created_at,
+                    o.procurement_type,
+                    o.amount,
+                    o.dept_id,
+                    ba.fund_id,
+                    d.dept_name,
+                    f.fund_name
+                FROM obligations o
+                LEFT JOIN budget_alotments ba ON o.id = ba.id
+                LEFT JOIN departments d ON o.dept_id = d.dept_id
+                LEFT JOIN funds f ON ba.fund_id = f.fund_id
+                WHERE 1=1
+            `
+        }
         
         // Apply fund filter
         if (fundId && fundId !== '') {
@@ -39,19 +94,23 @@ router.get('/expenses', async (req, res) => {
         
         // Apply department filter
         if (deptId && deptId !== '') {
-            query += ` AND o.dept_id = $${paramIndex}`
+            query += ` AND ${transactionType === 'jev' ? 'o' : 'o'}.dept_id = $${paramIndex}`
             params.push(deptId)
             paramIndex++
         }
         
         // Apply search filter
         if (search && search !== '') {
-            query += ` AND (o.payee ILIKE $${paramIndex} OR CAST(o.procurement_type AS TEXT) ILIKE $${paramIndex} OR o.obr_id ILIKE $${paramIndex})`
+            if (transactionType === 'jev') {
+                query += ` AND (o.payee ILIKE $${paramIndex} OR jh.jev_id ILIKE $${paramIndex})`
+            } else {
+                query += ` AND (o.payee ILIKE $${paramIndex} OR CAST(o.procurement_type AS TEXT) ILIKE $${paramIndex} OR o.obr_id ILIKE $${paramIndex})`
+            }
             params.push(`%${search}%`)
             paramIndex++
         }
         
-        query += ` ORDER BY o.created_at DESC`
+        query += ` ORDER BY ${transactionType === 'jev' ? 'jh' : 'o'}.created_at DESC`
         
         console.log('Executing query:', query)
         console.log('With params:', params)
@@ -83,48 +142,102 @@ router.get('/expenses', async (req, res) => {
     }
 })
 
-// Get detailed information for a specific obligation
+// Get detailed information for a specific obligation or JEV
 router.get('/expenses/:id', async (req, res) => {
     try {
         const { id } = req.params
         
-        const query = `
-            SELECT 
-                o.*,
-                d.dept_name,
-                ba.allocated_amount,
-                f.fund_name,
-                u.username as created_by,
-                u.first_name,
-                u.last_name
-            FROM obligations o
-            LEFT JOIN departments d ON o.dept_id = d.dept_id
-            LEFT JOIN budget_alotments ba ON o.id = ba.id
-            LEFT JOIN funds f ON ba.fund_id = f.fund_id
-            LEFT JOIN users u ON o.created_by_id = u.user_id
-            WHERE o.obr_id = $1
-        `
+        // Check if this is a JEV or OBR by the ID prefix
+        const isJEV = id.startsWith('JEV-')
         
-        const result = await pool.query(query, [id])
-        
-        if (result.rows.length === 0) {
-            return res.status(404).json({ error: 'Obligation not found' })
+        if (isJEV) {
+            // Query JEV with related obligation data
+            const query = `
+                SELECT 
+                    jh.*,
+                    o.obr_id,
+                    o.payee,
+                    o.dept_id,
+                    o.amount,
+                    o.purpose,
+                    o.procurement_type,
+                    d.dept_name,
+                    ba.allocated_amount,
+                    f.fund_name,
+                    u.username as created_by,
+                    u.first_name,
+                    u.last_name
+                FROM jev_headers jh
+                INNER JOIN obligations o ON jh.obr_id = o.obr_id
+                LEFT JOIN departments d ON o.dept_id = d.dept_id
+                LEFT JOIN budget_alotments ba ON o.id = ba.id
+                LEFT JOIN funds f ON ba.fund_id = f.fund_id
+                LEFT JOIN users u ON jh.created_by_id = u.user_id
+                WHERE jh.jev_id = $1
+            `
+            
+            const result = await pool.query(query, [id])
+            
+            if (result.rows.length === 0) {
+                return res.status(404).json({ error: 'JEV not found' })
+            }
+            
+            // Get JEV lines
+            const linesQuery = `
+                SELECT * FROM jev_lines
+                WHERE jev_id = $1
+                ORDER BY line_id
+            `
+            const linesResult = await pool.query(linesQuery, [id])
+            
+            const response = {
+                ...result.rows[0],
+                lineItems: linesResult.rows,
+                transactionType: 'JEV'
+            }
+            
+            res.json(response)
+        } else {
+            // Query Obligation Request
+            const query = `
+                SELECT 
+                    o.*,
+                    d.dept_name,
+                    ba.allocated_amount,
+                    f.fund_name,
+                    u.username as created_by,
+                    u.first_name,
+                    u.last_name
+                FROM obligations o
+                LEFT JOIN departments d ON o.dept_id = d.dept_id
+                LEFT JOIN budget_alotments ba ON o.id = ba.id
+                LEFT JOIN funds f ON ba.fund_id = f.fund_id
+                LEFT JOIN users u ON o.created_by_id = u.user_id
+                WHERE o.obr_id = $1
+            `
+            
+            const result = await pool.query(query, [id])
+            
+            if (result.rows.length === 0) {
+                return res.status(404).json({ error: 'Obligation not found' })
+            }
+            
+            // Get line items
+            const particularsQuery = `
+                SELECT * FROM obligation_particulars
+                WHERE obr_id = $1
+                ORDER BY line_number
+            `
+            const particularsResult = await pool.query(particularsQuery, [id])
+            
+            const response = {
+                ...result.rows[0],
+                lineItems: particularsResult.rows,
+                transactionType: 'OBR'
+            }
+            
+            res.json(response)
         }
-        
-        // Get line items
-        const particularsQuery = `
-            SELECT * FROM obligation_particulars
-            WHERE obr_id = $1
-            ORDER BY line_number
-        `
-        const particularsResult = await pool.query(particularsQuery, [id])
-        
-        const response = {
-            ...result.rows[0],
-            lineItems: particularsResult.rows
-        }
-        
-        res.json(response)
     } catch (err) {
         console.error('Error fetching expense details:', err)
         res.status(500).json({ error: 'Database error' })
@@ -155,33 +268,51 @@ router.get('/budget-usage', async (req, res) => {
         const fund = fundResult.rows[0]
         const totalBudget = parseFloat(fund.total_budget_amount) || 0
         
-        // Calculate used amount from obligations
-        let usedQuery = `
-            SELECT COALESCE(SUM(o.amount), 0) as total_used
-            FROM obligations o
-            LEFT JOIN budget_alotments ba ON o.id = ba.id
-            WHERE ba.fund_id = $1
-        `
+        let allocatedBudget = 0
+        let usedAmount = 0
         
-        const params = [parseInt(fundId)]
-        
-        // Add department filter if provided
         if (deptId && deptId !== '') {
-            usedQuery += ` AND o.dept_id = $2`
-            params.push(deptId)
+            // Get allocated budget for the department
+            const allocatedQuery = `
+                SELECT COALESCE(SUM(ba.allocated_amount), 0) as total_allocated
+                FROM budget_alotments ba
+                INNER JOIN obligations o ON ba.id = o.id
+                WHERE ba.fund_id = $1 AND o.dept_id = $2
+            `
+            const allocatedResult = await pool.query(allocatedQuery, [parseInt(fundId), deptId])
+            allocatedBudget = parseFloat(allocatedResult.rows[0].total_allocated) || 0
+            
+            // Calculate used amount for this department
+            const usedQuery = `
+                SELECT COALESCE(SUM(o.amount), 0) as total_used
+                FROM obligations o
+                LEFT JOIN budget_alotments ba ON o.id = ba.id
+                WHERE ba.fund_id = $1 AND o.dept_id = $2
+            `
+            const usedResult = await pool.query(usedQuery, [parseInt(fundId), deptId])
+            usedAmount = parseFloat(usedResult.rows[0].total_used) || 0
+        } else {
+            // No department selected, show fund totals
+            const usedQuery = `
+                SELECT COALESCE(SUM(o.amount), 0) as total_used
+                FROM obligations o
+                LEFT JOIN budget_alotments ba ON o.id = ba.id
+                WHERE ba.fund_id = $1
+            `
+            const usedResult = await pool.query(usedQuery, [parseInt(fundId)])
+            usedAmount = parseFloat(usedResult.rows[0].total_used) || 0
+            allocatedBudget = totalBudget
         }
         
-        const usedResult = await pool.query(usedQuery, params)
-        const usedAmount = parseFloat(usedResult.rows[0].total_used) || 0
-        
-        // Calculate remaining and percentage
-        const remaining = totalBudget - usedAmount
-        const percentageUsed = totalBudget > 0 ? (usedAmount / totalBudget) * 100 : 0
+        // Calculate remaining and percentage based on allocated budget
+        const remaining = allocatedBudget - usedAmount
+        const percentageUsed = allocatedBudget > 0 ? (usedAmount / allocatedBudget) * 100 : 0
         
         res.json({
             fundId: fund.fund_id,
             fundName: fund.fund_name,
             totalBudget,
+            allocatedBudget,
             usedAmount,
             remaining,
             percentageUsed: Math.round(percentageUsed * 100) / 100
