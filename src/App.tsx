@@ -20,6 +20,7 @@ import UserRole from './pages/Settings/Components/FUserRole/UserRole'
 import AuditTrail from './pages/Settings/Components/FAuditTrail/AuditTrail'
 import UserLogs from './pages/Settings/Components/FUserLogs/UserLogs'
 import Departments from './pages/Settings/Components/FDepartments/Departments'
+import Liability from './pages/Liability/Liability'
 
 function App() {
     return (
@@ -80,6 +81,14 @@ function App() {
                     element={
                         <ProtectedRoute>
                             <Reports />
+                        </ProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/liabilities"
+                    element={
+                        <ProtectedRoute>
+                            <Liability />
                         </ProtectedRoute>
                     }
                 />

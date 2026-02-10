@@ -28,6 +28,11 @@ function Sidebar({ activeButton }: { activeButton: string }) {
             path: '/transaction-entry',
         },
         {
+            label: 'Liabilities',
+            icon: <i className="bi bi-wallet2"></i>,
+            path: '/liabilities',
+        },
+        {
             label: 'Approval Queue',
             icon: <i className="bi bi-check2-square"></i>,
             path: '/approval-queue',
