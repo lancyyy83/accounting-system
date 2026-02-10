@@ -95,23 +95,26 @@ router.post('/', async (req, res) => {
         // Insert into jev_headers
         const headerQuery = `
             INSERT INTO jev_headers (
-                jev_id, obr_id, jev_date, comments, created_by_id
-            ) VALUES ($1, $2, $3, $4, $5)
+                jev_id, obr_id, jev_date, comments, created_by_id, status
+            ) VALUES ($1, $2, $3, $4, $5, $6)
             RETURNING *
         `
 
-        const headerValues = [jevId, obrId, jevDate, comments, createdById]
+        const headerValues = [jevId, obrId, jevDate, comments, createdById, 0]
         const headerResult = await client.query(headerQuery, headerValues)
 
         // Insert into jev_lines
         const lineQuery = `
             INSERT INTO jev_lines (
-                jev_id, debit, credit
-            ) VALUES ($1, $2, $3)
+                jev_id, debit, credit, credit_status
+            ) VALUES ($1, $2, $3, $4)
             RETURNING *
         `
 
-        const lineValues = [jevId, debit || 0, credit || 0]
+        const creditAmount = credit || 0
+        const creditStatus = creditAmount > 0 ? false : true
+
+        const lineValues = [jevId, debit || 0, creditAmount, creditStatus]
         await client.query(lineQuery, lineValues)
 
         await client.query('COMMIT')
@@ -202,6 +205,183 @@ router.get('/:jevId', async (req, res) => {
     } catch (error) {
         console.error('Error fetching JEV:', error)
         res.status(500).json({ error: error.message })
+    }
+})
+
+// Move JEV to Final Approval
+router.put('/:id/move-final', async (req, res) => {
+    const client = await pool.connect()
+    try {
+        const { id } = req.params
+        const { userId } = req.body
+        await client.query('BEGIN')
+        const updateQuery = `
+            UPDATE jev_headers
+            SET status = 1, verified_by_id = $2
+            WHERE jev_id = $1
+            RETURNING *
+        `
+        const result = await client.query(updateQuery, [id, userId || null])
+        await client.query('COMMIT')
+        res.json({ success: true, message: 'JEV moved to final approval', data: result.rows[0] })
+    } catch (error) {
+        await client.query('ROLLBACK')
+        res.status(500).json({ success: false, error: error.message })
+    } finally {
+        client.release()
+    }
+})
+
+// Approve JEV
+router.put('/:id/approve', async (req, res) => {
+    const client = await pool.connect()
+    try {
+        const { id } = req.params
+        const { userId } = req.body
+        await client.query('BEGIN')
+
+        // 1. Get JEV info and line amounts
+        const jevQuery = `
+            SELECT jh.obr_id, jh.status, SUM(COALESCE(jl.debit, 0) + COALESCE(jl.credit, 0)) as total_amount
+            FROM jev_headers jh
+            JOIN jev_lines jl ON jh.jev_id = jl.jev_id
+            WHERE jh.jev_id = $1
+            GROUP BY jh.obr_id, jh.status
+        `
+        const jevResult = await client.query(jevQuery, [id])
+
+        if (jevResult.rows.length === 0) {
+            await client.query('ROLLBACK')
+            return res.status(404).json({ success: false, message: 'JEV not found or has no lines' })
+        }
+
+        const { obr_id, total_amount, status: currentStatus } = jevResult.rows[0]
+
+        // 2. Only deduct if it wasn't already approved
+        if (currentStatus !== 3) {
+            const obligationBalanceQuery = `
+                SELECT remaining_balance, amount 
+                FROM obligations 
+                WHERE obr_id = $1
+            `
+            const balanceResult = await client.query(obligationBalanceQuery, [obr_id])
+
+            if (balanceResult.rows.length > 0) {
+                const dbBalance = balanceResult.rows[0].remaining_balance
+                const dbAmount = balanceResult.rows[0].amount
+
+                const currentBalance = dbBalance !== null ? parseFloat(dbBalance) : parseFloat(dbAmount) || 0
+                const newBalance = Math.max(0, currentBalance - parseFloat(total_amount))
+
+                // Update obligation balance and status (set to 4/Closed if balance is 0)
+                const updateObligationQuery = `
+                    UPDATE obligations
+                    SET remaining_balance = $1,
+                        status = CASE WHEN $1::numeric = 0 THEN 4 ELSE status END
+                    WHERE obr_id = $2
+                `
+                await client.query(updateObligationQuery, [newBalance, obr_id])
+            }
+        }
+
+        // 3. Update JEV status to 3
+        const updateQuery = `
+            UPDATE jev_headers
+            SET status = 3, approved_by_id = $2
+            WHERE jev_id = $1
+            RETURNING *
+        `
+        const result = await client.query(updateQuery, [id, userId || null])
+
+        await client.query('COMMIT')
+        res.json({ success: true, message: 'JEV approved and OBR balance updated', data: result.rows[0] })
+    } catch (error) {
+        await client.query('ROLLBACK')
+        console.error('Error approving JEV:', error)
+        res.status(500).json({ success: false, error: error.message })
+    } finally {
+        client.release()
+    }
+})
+
+// Reject JEV
+router.put('/:id/reject', async (req, res) => {
+    const client = await pool.connect()
+    try {
+        const { id } = req.params
+        const { userId } = req.body
+        await client.query('BEGIN')
+
+        // 1. Get JEV info to check status and find OBR
+        const jevQuery = `
+            SELECT jh.obr_id, jh.status, SUM(COALESCE(jl.debit, 0) + COALESCE(jl.credit, 0)) as total_amount
+            FROM jev_headers jh
+            JOIN jev_lines jl ON jh.jev_id = jl.jev_id
+            WHERE jh.jev_id = $1
+            GROUP BY jh.obr_id, jh.status
+        `
+        const jevResult = await client.query(jevQuery, [id])
+
+        if (jevResult.rows.length === 0) {
+            await client.query('ROLLBACK')
+            return res.status(404).json({ success: false, message: 'JEV not found or has no lines' })
+        }
+
+        const { obr_id, total_amount, status: currentStatus } = jevResult.rows[0]
+
+        // 2. Only restore balance if the JEV was already approved (status 3)
+        // Note: Rejection usually happens while status is 1 (Verified/Queue),
+        // so deduction hasn't happened yet.
+        if (currentStatus === 3) {
+            const updateObligationQuery = `
+                UPDATE obligations
+                SET remaining_balance = remaining_balance + $1,
+                    status = 3
+                WHERE obr_id = $2
+            `
+            await client.query(updateObligationQuery, [total_amount, obr_id])
+        }
+
+        // 3. Update JEV status to 2 (Rejected)
+        const updateJevQuery = `
+            UPDATE jev_headers
+            SET status = 2, rejected_by_id = $2
+            WHERE jev_id = $1
+            RETURNING *
+        `
+        const result = await client.query(updateJevQuery, [id, userId || null])
+
+        await client.query('COMMIT')
+        res.json({ success: true, message: 'JEV rejected successfully', data: result.rows[0] })
+    } catch (error) {
+        await client.query('ROLLBACK')
+        console.error('Error rejecting JEV:', error)
+        res.status(500).json({ success: false, error: error.message })
+    } finally {
+        client.release()
+    }
+})
+
+// Return JEV for verification
+router.put('/:id/return-verification', async (req, res) => {
+    const client = await pool.connect()
+    try {
+        const { id } = req.params
+        await client.query('BEGIN')
+        const updateQuery = `
+            UPDATE jev_headers
+            SET status = 0, verified_by_id = NULL
+            WHERE jev_id = $1
+            RETURNING *
+        `
+        const result = await client.query(updateQuery, [id])
+        await client.query('COMMIT')
+        res.json({ success: true, message: 'JEV returned for verification', data: result.rows[0] })
+    } catch (error) {
+        await client.query('ROLLBACK')
+        res.status(500).json({ success: false, error: error.message })
+    } finally {
+        client.release()
     }
 })
 
