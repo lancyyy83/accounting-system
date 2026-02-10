@@ -6,6 +6,8 @@ type BudgetItem = {
     createdAt: string
     procurementType: string
     amount: number
+    status: string
+    statusValue: number
     deptName?: string
     fundName?: string
 }
@@ -29,6 +31,12 @@ interface BudgetUsage {
     usedAmount: number
     remaining: number
     percentageUsed: number
+    approvedAmount: number
+    paidViaDebit: number
+    paidViaCredit: number
+    percentageApproved: number
+    percentagePaidDebit: number
+    percentagePaidCredit: number
 }
 
 function Content() {
@@ -38,10 +46,13 @@ function Content() {
     const [funds, setFunds] = useState<Fund[]>([])
     const [selectedFundId, setSelectedFundId] = useState('')
     const [selectedDeptId, setSelectedDeptId] = useState('')
-    const [selectedTransactionType, setSelectedTransactionType] = useState('')
+    const [selectedStatus, setSelectedStatus] = useState('')
     const [data, setData] = useState<BudgetItem[]>([])
     const [budgetUsage, setBudgetUsage] = useState<BudgetUsage | null>(null)
     const [loading, setLoading] = useState(false)
+    const [checkedItems, setCheckedItems] = useState<Set<string>>(new Set())
+    const [showTooltip, setShowTooltip] = useState(false)
+    const [viewingJev, setViewingJev] = useState<any | null>(null)
 
     useEffect(() => {
         fetchFunds()
@@ -58,10 +69,17 @@ function Content() {
     }, [selectedFundId])
 
     useEffect(() => {
-        if (selectedFundId || selectedDeptId || search || selectedTransactionType) {
+        // Clear checked items when status filter changes away from Pending
+        if (selectedStatus !== '0') {
+            setCheckedItems(new Set())
+        }
+    }, [selectedStatus])
+
+    useEffect(() => {
+        if (selectedFundId || selectedDeptId || search || selectedStatus) {
             fetchExpenses()
         }
-    }, [selectedFundId, selectedDeptId, search, selectedTransactionType])
+    }, [selectedFundId, selectedDeptId, search, selectedStatus])
 
     useEffect(() => {
         if (selectedFundId) {
@@ -102,7 +120,7 @@ function Content() {
             if (selectedFundId) params.append('fundId', selectedFundId)
             if (selectedDeptId) params.append('deptId', selectedDeptId)
             if (search) params.append('search', search)
-            if (selectedTransactionType) params.append('transactionType', selectedTransactionType)
+            if (selectedStatus !== '') params.append('status', selectedStatus)
 
             const response = await fetch(
                 `http://localhost:3001/api/budget-monitoring/expenses?${params}`
@@ -155,6 +173,53 @@ function Content() {
         }
     }
 
+    const handleViewJev = async (jevId: string) => {
+        try {
+            // Close the OBR modal to avoid overlapping
+            setViewingItem(null)
+            
+            const response = await fetch(
+                `http://localhost:3001/api/budget-monitoring/jev/${jevId}`
+            )
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`)
+            }
+            
+            const details = await response.json()
+            setViewingJev(details)
+        } catch (error) {
+            console.error('Error fetching JEV details:', error)
+            alert('Failed to load JEV details. Please try again.')
+        }
+    }
+
+    const handleCheckboxChange = (itemId: string, amount: number) => {
+        setCheckedItems(prev => {
+            const newSet = new Set(prev)
+            if (newSet.has(itemId)) {
+                newSet.delete(itemId)
+            } else {
+                newSet.add(itemId)
+            }
+            return newSet
+        })
+    }
+
+    const handleCheckAll = () => {
+        if (checkedItems.size === data.length) {
+            setCheckedItems(new Set())
+        } else {
+            setCheckedItems(new Set(data.map(item => item.id)))
+        }
+    }
+
+    // Calculate simulated approved amount from checked pending items
+    const simulatedApprovedAmount = Array.from(checkedItems).reduce((sum, itemId) => {
+        const item = data.find(d => d.id === itemId)
+        return sum + (item?.amount || 0)
+    }, 0)
+
     const filteredData = data
 
     return (
@@ -192,14 +257,136 @@ function Content() {
                                                     ₱ {budgetUsage.usedAmount.toLocaleString()} / ₱{' '}
                                                     {budgetUsage.allocatedBudget.toLocaleString()}
                                                 </div>
-                                                <div
-                                                    className="progress mt-1"
-                                                    style={{ width: '220px', height: '6px' }}
+                                                
+                                                {/* Multi-layered Progress Bar */}
+                                                <div 
+                                                    className="position-relative mt-2" 
+                                                    style={{ width: '220px', height: '24px' }}
+                                                    onMouseEnter={() => setShowTooltip(true)}
+                                                    onMouseLeave={() => setShowTooltip(false)}
                                                 >
-                                                    <div
-                                                        className="progress-bar bg-success"
-                                                        style={{ width: `${budgetUsage.percentageUsed}%` }}
-                                                    />
+                                                    {/* Tooltip */}
+                                                    {showTooltip && (
+                                                        <div
+                                                            className="position-absolute bg-dark text-white rounded p-2 shadow"
+                                                            style={{
+                                                                bottom: '32px',
+                                                                left: '50%',
+                                                                transform: 'translateX(-50%)',
+                                                                zIndex: 1000,
+                                                                whiteSpace: 'nowrap',
+                                                                fontSize: '0.75rem'
+                                                            }}
+                                                        >
+                                                            <div className="fw-bold mb-1 border-bottom pb-1">Budget Breakdown</div>
+                                                            <div className="d-flex justify-content-between gap-3 mb-1">
+                                                                <span>Allocated Budget:</span>
+                                                                <span className="fw-semibold">₱{budgetUsage.allocatedBudget.toLocaleString()}</span>
+                                                            </div>
+                                                            <div className="d-flex justify-content-between gap-3 mb-1">
+                                                                <span>
+                                                                    <span style={{ display: 'inline-block', width: '10px', height: '10px', backgroundColor: '#6c757d', borderRadius: '2px', marginRight: '4px' }}></span>
+                                                                    Approved:
+                                                                </span>
+                                                                <span className="fw-semibold">₱{budgetUsage.approvedAmount.toLocaleString()}</span>
+                                                            </div>
+                                                            {simulatedApprovedAmount > 0 && (
+                                                                <div className="d-flex justify-content-between gap-3 mb-1 text-warning">
+                                                                    <span className="ms-3">+ Simulated:</span>
+                                                                    <span className="fw-semibold">₱{simulatedApprovedAmount.toLocaleString()}</span>
+                                                                </div>
+                                                            )}
+                                                            <div className="d-flex justify-content-between gap-3 mb-1">
+                                                                <span>
+                                                                    <span style={{ display: 'inline-block', width: '10px', height: '10px', backgroundColor: '#28a745', borderRadius: '2px', marginRight: '4px' }}></span>
+                                                                    Paid (Debit):
+                                                                </span>
+                                                                <span className="fw-semibold">₱{budgetUsage.paidViaDebit.toLocaleString()}</span>
+                                                            </div>
+                                                            <div className="d-flex justify-content-between gap-3 mb-1">
+                                                                <span>
+                                                                    <span style={{ display: 'inline-block', width: '10px', height: '10px', backgroundColor: '#dc3545', borderRadius: '2px', marginRight: '4px' }}></span>
+                                                                    Paid (Credit):
+                                                                </span>
+                                                                <span className="fw-semibold">₱{budgetUsage.paidViaCredit.toLocaleString()}</span>
+                                                            </div>
+                                                            <div className="border-top pt-1 mt-1">
+                                                                <div className="d-flex justify-content-between gap-3">
+                                                                    <span>Remaining:</span>
+                                                                    <span className="fw-semibold">₱{(budgetUsage.allocatedBudget - budgetUsage.approvedAmount - simulatedApprovedAmount - budgetUsage.paidViaDebit - budgetUsage.paidViaCredit).toLocaleString()}</span>
+                                                                </div>
+                                                            </div>
+                                                            {/* Tooltip arrow */}
+                                                            <div
+                                                                style={{
+                                                                    position: 'absolute',
+                                                                    bottom: '-6px',
+                                                                    left: '50%',
+                                                                    transform: 'translateX(-50%)',
+                                                                    width: 0,
+                                                                    height: 0,
+                                                                    borderLeft: '6px solid transparent',
+                                                                    borderRight: '6px solid transparent',
+                                                                    borderTop: '6px solid #343a40'
+                                                                }}
+                                                            />
+                                                        </div>
+                                                    )}
+                                                    
+                                                    {/* Progress Bar Container */}
+                                                    <div style={{ width: '100%', height: '100%', backgroundColor: '#e9ecef', borderRadius: '4px', position: 'relative' }}>
+                                                        {/* Approved (Gray) - includes simulated */}
+                                                        <div
+                                                            className="position-absolute"
+                                                            style={{
+                                                                width: `${Math.min(100, ((budgetUsage.approvedAmount + simulatedApprovedAmount) / budgetUsage.allocatedBudget) * 100)}%`,
+                                                                height: '100%',
+                                                                backgroundColor: '#6c757d',
+                                                                borderRadius: '4px',
+                                                                transition: 'width 0.3s ease'
+                                                            }}
+                                                        />
+                                                        
+                                                        {/* Paid via Credit (Red) - liabilities */}
+                                                        <div
+                                                            className="position-absolute"
+                                                            style={{
+                                                                width: `${Math.min(100, (budgetUsage.paidViaCredit / budgetUsage.allocatedBudget) * 100)}%`,
+                                                                height: '100%',
+                                                                backgroundColor: '#dc3545',
+                                                                borderRadius: '4px',
+                                                                transition: 'width 0.3s ease'
+                                                            }}
+                                                        />
+                                                        
+                                                        {/* Paid via Debit (Green) - no liabilities */}
+                                                        <div
+                                                            className="position-absolute"
+                                                            style={{
+                                                                width: `${Math.min(100, (budgetUsage.paidViaDebit / budgetUsage.allocatedBudget) * 100)}%`,
+                                                                height: '100%',
+                                                                backgroundColor: '#28a745',
+                                                                borderRadius: '4px',
+                                                                transition: 'width 0.3s ease'
+                                                            }}
+                                                        />
+                                                    </div>
+                                                </div>
+                                                
+                                                {/* Legend */}
+                                                <div className="d-flex gap-2 mt-2 justify-content-end" style={{ fontSize: '0.7rem' }}>
+                                                    <div className="d-flex align-items-center gap-1">
+                                                        <div style={{ width: '10px', height: '10px', backgroundColor: '#6c757d', borderRadius: '2px' }}></div>
+                                                        <span>Approved</span>
+                                                    </div>
+                                                    <div className="d-flex align-items-center gap-1">
+                                                        <div style={{ width: '10px', height: '10px', backgroundColor: '#28a745', borderRadius: '2px' }}></div>
+                                                        <span>Paid (Debit)</span>
+                                                    </div>
+                                                    <div className="d-flex align-items-center gap-1">
+                                                        <div style={{ width: '10px', height: '10px', backgroundColor: '#dc3545', borderRadius: '2px' }}></div>
+                                                        <span>Paid (Credit)</span>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </>
@@ -269,17 +456,18 @@ function Content() {
 
                         <div className="filter-group">
                             <label className="filter-label">
-                                <i className="bi bi-receipt me-1"></i>
-                                Transaction
+                                <i className="bi bi-flag me-1"></i>
+                                Status
                             </label>
                             <select
                                 className="form-control filter-select"
-                                value={selectedTransactionType}
-                                onChange={(e) => setSelectedTransactionType(e.target.value)}
+                                value={selectedStatus}
+                                onChange={(e) => setSelectedStatus(e.target.value)}
                             >
-                                <option value="">All Transactions</option>
-                                <option value="obr">Obligation Request</option>
-                                <option value="jev">Journal Entry Voucher</option>
+                                <option value="">All Status</option>
+                                <option value="0">Pending</option>
+                                <option value="3">Approved</option>
+                                <option value="4">Paid</option>
                             </select>
                         </div>
                     </div>
@@ -289,6 +477,16 @@ function Content() {
                             <table className="table align-middle mb-0">
                                 <thead className="table-header-green">
                                     <tr>
+                                        {selectedStatus === '0' && (
+                                            <th className="text-center" style={{ width: '50px' }}>
+                                                <input
+                                                    type="checkbox"
+                                                    className="form-check-input"
+                                                    checked={checkedItems.size === data.length && data.length > 0}
+                                                    onChange={handleCheckAll}
+                                                />
+                                            </th>
+                                        )}
                                         <th>ID</th>
                                         <th>Payee</th>
                                         <th>Created At</th>
@@ -302,7 +500,7 @@ function Content() {
                                     {loading ? (
                                         <tr>
                                             <td
-                                                colSpan={6}
+                                                colSpan={selectedStatus === '0' ? 7 : 6}
                                                 className="text-center text-muted py-4"
                                             >
                                                 Loading...
@@ -311,6 +509,16 @@ function Content() {
                                     ) : filteredData.length > 0 ? (
                                         filteredData.map((item) => (
                                             <tr key={item.id}>
+                                                {selectedStatus === '0' && (
+                                                    <td className="text-center">
+                                                        <input
+                                                            type="checkbox"
+                                                            className="form-check-input"
+                                                            checked={checkedItems.has(item.id)}
+                                                            onChange={() => handleCheckboxChange(item.id, item.amount)}
+                                                        />
+                                                    </td>
+                                                )}
                                                 <td className="fw-medium">
                                                     {item.id}
                                                 </td>
@@ -342,7 +550,7 @@ function Content() {
                                     ) : (
                                         <tr>
                                             <td
-                                                colSpan={6}
+                                                colSpan={selectedStatus === '0' ? 7 : 6}
                                                 className="text-center text-muted py-4"
                                             >
                                                 {selectedFundId || selectedDeptId
@@ -363,16 +571,22 @@ function Content() {
                                 tabIndex={-1}
                             >
                                 <div
-                                    className="modal-dialog modal-dialog-centered"
-                                    style={{ maxWidth: '380px' }}
+                                    className="modal-dialog modal-dialog-centered modal-xl"
                                 >
                                     <div className="modal-content rounded-4 border-0 shadow">
                                         <div className="modal-header">
-                                            <h5 className="modal-title">
-                                                {viewingItem.transactionType === 'JEV' 
-                                                    ? 'View Journal Entry Voucher' 
-                                                    : 'View Obligation Request'}
-                                            </h5>
+                                            <div>
+                                                <h5 className="modal-title">
+                                                    {viewingItem.transactionType === 'JEV' 
+                                                        ? 'Journal Entry Voucher Details' 
+                                                        : 'Obligation Request Details'}
+                                                </h5>
+                                                <small className="text-muted">
+                                                    {viewingItem.transactionType === 'JEV' 
+                                                        ? `JEV ID: ${viewingItem.jev_id}` 
+                                                        : `OBR ID: ${viewingItem.obr_id}`}
+                                                </small>
+                                            </div>
                                             <button
                                                 className="btn-close"
                                                 onClick={() =>
@@ -381,132 +595,124 @@ function Content() {
                                             />
                                         </div>
 
-                                    <div className="modal-body" style={{ maxHeight: '60vh', overflowY: 'auto' }}>
-                                        {viewingItem.transactionType === 'JEV' && (
-                                            <div className="mb-3">
-                                                <label className="form-label fw-bold">
-                                                    JEV ID
-                                                </label>
-                                                <input
-                                                    className="form-control"
-                                                    value={viewingItem.jev_id || 'N/A'}
-                                                    readOnly
-                                                />
-                                            </div>
-                                        )}
+                                        <div className="modal-body">
+                                            <div className="obr-container">
+                                                {/* Basic Information */}
+                                                <div className="form-section mb-4">
+                                                    <h6 className="section-title mb-3">
+                                                        <i className="bi bi-info-circle me-2"></i>
+                                                        Basic Information
+                                                    </h6>
+                                                    <div className="row g-3">
+                                                        <div className="col-md-4">
+                                                            <label className="form-label text-muted small">Date</label>
+                                                            <div className="fw-medium">
+                                                                {viewingItem.created_at 
+                                                                    ? new Date(viewingItem.created_at).toLocaleDateString() 
+                                                                    : '—'}
+                                                            </div>
+                                                        </div>
+                                                        <div className="col-md-4">
+                                                            <label className="form-label text-muted small">Fund</label>
+                                                            <div className="fw-medium">{viewingItem.fund_name || '—'}</div>
+                                                        </div>
+                                                        <div className="col-md-4">
+                                                            <label className="form-label text-muted small">Department</label>
+                                                            <div className="fw-medium">{viewingItem.dept_name || '—'}</div>
+                                                        </div>
+                                                        {viewingItem.transactionType !== 'JEV' && (
+                                                            <>
+                                                                <div className="col-md-4">
+                                                                    <label className="form-label text-muted small">Created By</label>
+                                                                    <div className="fw-medium">{viewingItem.created_by || '—'}</div>
+                                                                </div>
+                                                                <div className="col-md-4">
+                                                                    <label className="form-label text-muted small">Payee</label>
+                                                                    <div className="fw-medium">{viewingItem.payee || '—'}</div>
+                                                                </div>
+                                                                <div className="col-md-4">
+                                                                    <label className="form-label text-muted small">Fund Cluster Code</label>
+                                                                    <div className="fw-medium">{viewingItem.fund_cluster_code || '—'}</div>
+                                                                </div>
+                                                                <div className="col-12">
+                                                                    <label className="form-label text-muted small">Address</label>
+                                                                    <div className="fw-medium">{viewingItem.address || '—'}</div>
+                                                                </div>
+                                                            </>
+                                                        )}
+                                                        {viewingItem.transactionType === 'JEV' && (
+                                                            <>
+                                                                <div className="col-md-4">
+                                                                    <label className="form-label text-muted small">JEV Date</label>
+                                                                    <div className="fw-medium">
+                                                                        {viewingItem.jev_date 
+                                                                            ? new Date(viewingItem.jev_date).toLocaleDateString() 
+                                                                            : '—'}
+                                                                    </div>
+                                                                </div>
+                                                                <div className="col-md-4">
+                                                                    <label className="form-label text-muted small">Related OBR ID</label>
+                                                                    <div className="fw-medium">{viewingItem.obr_id || '—'}</div>
+                                                                </div>
+                                                                <div className="col-md-4">
+                                                                    <label className="form-label text-muted small">Payee</label>
+                                                                    <div className="fw-medium">{viewingItem.payee || '—'}</div>
+                                                                </div>
+                                                            </>
+                                                        )}
+                                                    </div>
+                                                </div>
 
-                                        <div className="mb-3">
-                                            <label className="form-label fw-bold">
-                                                {viewingItem.transactionType === 'JEV' 
-                                                    ? 'Related OBR ID' 
-                                                    : 'OBR ID'}
-                                            </label>
-                                            <input
-                                                className="form-control"
-                                                value={viewingItem.obr_id || 'N/A'}
-                                                readOnly
-                                            />
-                                        </div>
+                                                {/* Classification */}
+                                                {viewingItem.transactionType !== 'JEV' && (
+                                                    <div className="form-section mb-4">
+                                                        <hr />
+                                                        <h6 className="section-title mb-3">
+                                                            <i className="bi bi-diagram-3 me-2"></i>
+                                                            Classification & Details
+                                                        </h6>
+                                                        <div className="row g-3">
+                                                            <div className="col-md-4">
+                                                                <label className="form-label text-muted small">MFO/PAP Code</label>
+                                                                <div className="fw-medium">{viewingItem.mfo_pap || '—'}</div>
+                                                            </div>
+                                                            <div className="col-md-4">
+                                                                <label className="form-label text-muted small">Procurement Type</label>
+                                                                <div className="fw-medium">{viewingItem.procurement_type || '—'}</div>
+                                                            </div>
+                                                            <div className="col-12">
+                                                                <label className="form-label text-muted small">Purpose</label>
+                                                                <div className="fw-medium">{viewingItem.purpose || '—'}</div>
+                                                            </div>
+                                                        </div>
+                                                        <hr />
+                                                    </div>
+                                                )}
 
-                                        {viewingItem.transactionType === 'JEV' && (
-                                            <div className="mb-3">
-                                                <label className="form-label fw-bold">
-                                                    JEV Date
-                                                </label>
-                                                <input
-                                                    className="form-control"
-                                                    value={viewingItem.jev_date 
-                                                        ? new Date(viewingItem.jev_date).toLocaleDateString() 
-                                                        : 'N/A'}
-                                                    readOnly
-                                                />
-                                            </div>
-                                        )}
+                                                {/* JEV Comments */}
+                                                {viewingItem.transactionType === 'JEV' && (
+                                                    <div className="form-section mb-4">
+                                                        <hr />
+                                                        <div className="row g-3">
+                                                            <div className="col-12">
+                                                                <label className="form-label text-muted small">Comments</label>
+                                                                <div className="fw-medium">{viewingItem.comments || '—'}</div>
+                                                            </div>
+                                                        </div>
+                                                        <hr />
+                                                    </div>
+                                                )}
 
-                                        <div className="mb-3">
-                                            <label className="form-label fw-bold">
-                                                Payee
-                                            </label>
-                                            <input
-                                                className="form-control"
-                                                value={viewingItem.payee || 'N/A'}
-                                                readOnly
-                                            />
-                                        </div>
-
-                                        <div className="mb-3">
-                                            <label className="form-label fw-bold">
-                                                Department
-                                            </label>
-                                            <input
-                                                className="form-control"
-                                                value={viewingItem.dept_name || 'N/A'}
-                                                readOnly
-                                            />
-                                        </div>
-
-                                        <div className="mb-3">
-                                            <label className="form-label fw-bold">
-                                                Fund
-                                            </label>
-                                            <input
-                                                className="form-control"
-                                                value={viewingItem.fund_name || 'N/A'}
-                                                readOnly
-                                            />
-                                        </div>
-
-                                        {viewingItem.transactionType !== 'JEV' && (
-                                            <div className="mb-3">
-                                                <label className="form-label fw-bold">
-                                                    Procurement Type
-                                                </label>
-                                                <input
-                                                    className="form-control"
-                                                    value={viewingItem.procurement_type || 'N/A'}
-                                                    readOnly
-                                                />
-                                            </div>
-                                        )}
-
-                                        <div className="mb-3">
-                                            <label className="form-label fw-bold">
-                                                {viewingItem.transactionType === 'JEV' 
-                                                    ? 'Comments' 
-                                                    : 'Purpose'}
-                                            </label>
-                                            <textarea
-                                                className="form-control"
-                                                value={viewingItem.transactionType === 'JEV' 
-                                                    ? (viewingItem.comments || 'N/A')
-                                                    : (viewingItem.purpose || 'N/A')}
-                                                rows={3}
-                                                readOnly
-                                            />
-                                        </div>
-
-                                        <div className="mb-3">
-                                            <label className="form-label fw-bold">
-                                                Amount
-                                            </label>
-                                            <input
-                                                type="text"
-                                                className="form-control"
-                                                value={`₱ ${parseFloat(viewingItem.amount || 0).toLocaleString()}`}
-                                                readOnly
-                                            />
-                                        </div>
-
-                                        {viewingItem.lineItems &&
-                                            viewingItem.lineItems.length > 0 && (
-                                                <div className="mb-3">
-                                                    <label className="form-label fw-bold">
+                                                {/* Line Items */}
+                                                <div className="form-section mb-4">
+                                                    <h6 className="section-title mb-3">
+                                                        <i className="bi bi-list-ul me-2"></i>
                                                         {viewingItem.transactionType === 'JEV' 
-                                                            ? 'JEV Lines' 
-                                                            : 'Line Items'}
-                                                    </label>
+                                                            ? 'Journal Entry Lines' 
+                                                            : 'Particulars & Amounts'}
+                                                    </h6>
                                                     <div className="table-responsive">
-                                                        <table className="table table-sm table-bordered">
+                                                        <table className="table table-bordered">
                                                             <thead className="table-light">
                                                                 <tr>
                                                                     {viewingItem.transactionType === 'JEV' ? (
@@ -519,51 +725,309 @@ function Content() {
                                                                         <>
                                                                             <th>Particulars</th>
                                                                             <th>UACS Code</th>
+                                                                            <th>Description</th>
+                                                                            {viewingItem.procurement_type === 'Goods' && <th>Quantity</th>}
                                                                             <th className="text-end">Amount</th>
                                                                         </>
                                                                     )}
                                                                 </tr>
                                                             </thead>
                                                             <tbody>
-                                                                {viewingItem.lineItems.map(
-                                                                    (item: any, index: number) => (
-                                                                        <tr key={index}>
+                                                                {viewingItem.lineItems && viewingItem.lineItems.length > 0 ? (
+                                                                    viewingItem.lineItems.map((item: any, idx: number) => (
+                                                                        <tr key={idx}>
                                                                             {viewingItem.transactionType === 'JEV' ? (
                                                                                 <>
-                                                                                    <td>{item.line_id || index + 1}</td>
+                                                                                    <td>{item.line_id || idx + 1}</td>
                                                                                     <td className="text-end">
-                                                                                        ₱ {parseFloat(item.debit || 0).toLocaleString()}
+                                                                                        ₱{Number(item.debit || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                                                                                     </td>
                                                                                     <td className="text-end">
-                                                                                        ₱ {parseFloat(item.credit || 0).toLocaleString()}
+                                                                                        ₱{Number(item.credit || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                                                                                     </td>
                                                                                 </>
                                                                             ) : (
                                                                                 <>
                                                                                     <td>{item.particulars}</td>
                                                                                     <td>{item.uacs_code}</td>
+                                                                                    <td>{item.description || '—'}</td>
+                                                                                    {viewingItem.procurement_type === 'Goods' && <td>{item.quantity || '—'}</td>}
                                                                                     <td className="text-end">
-                                                                                        ₱ {parseFloat(item.amount || 0).toLocaleString()}
+                                                                                        ₱{Number(item.amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                                                                                     </td>
                                                                                 </>
                                                                             )}
                                                                         </tr>
-                                                                    ),
+                                                                    ))
+                                                                ) : (
+                                                                    <tr>
+                                                                        <td colSpan={viewingItem.transactionType === 'JEV' ? 3 : (viewingItem.procurement_type === 'Goods' ? 5 : 4)} className="text-center text-muted">
+                                                                            No line items available
+                                                                        </td>
+                                                                    </tr>
                                                                 )}
                                                             </tbody>
+                                                            {viewingItem.lineItems && viewingItem.lineItems.length > 0 && (
+                                                                <tfoot>
+                                                                    <tr className="table-light">
+                                                                        <td 
+                                                                            colSpan={
+                                                                                viewingItem.transactionType === 'JEV' 
+                                                                                    ? 2 
+                                                                                    : (viewingItem.procurement_type === 'Goods' ? 4 : 3)
+                                                                            } 
+                                                                            className="text-end fw-bold"
+                                                                        >
+                                                                            Total Amount:
+                                                                        </td>
+                                                                        <td className="text-end fw-bold">
+                                                                            ₱{Number(viewingItem.amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                                        </td>
+                                                                    </tr>
+                                                                </tfoot>
+                                                            )}
                                                         </table>
                                                     </div>
                                                 </div>
-                                            )}
+
+                                                {/* Related JEVs Section - Only show for OBR */}
+                                                {viewingItem.transactionType === 'OBR' && viewingItem.relatedJevs && viewingItem.relatedJevs.length > 0 && (
+                                                    <div className="form-section mb-4">
+                                                        <h6 className="section-title mb-3">
+                                                            <i className="bi bi-journal-text me-2"></i>
+                                                            Related Journal Entry Vouchers ({viewingItem.relatedJevs.length})
+                                                        </h6>
+                                                        <div className="table-responsive">
+                                                            <table className="table table-hover">
+                                                                <thead className="table-light">
+                                                                    <tr>
+                                                                        <th>JEV ID</th>
+                                                                        <th>JEV Date</th>
+                                                                        <th>Created At</th>
+                                                                        <th>Created By</th>
+                                                                        <th>Status</th>
+                                                                        <th className="text-center">Action</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    {viewingItem.relatedJevs.map((jev: any) => (
+                                                                        <tr key={jev.jev_id}>
+                                                                            <td className="fw-medium">{jev.jev_id}</td>
+                                                                            <td>{jev.jev_date ? new Date(jev.jev_date).toLocaleDateString() : '—'}</td>
+                                                                            <td>{new Date(jev.created_at).toLocaleString('en-US', {
+                                                                                day: '2-digit',
+                                                                                month: 'short',
+                                                                                hour: '2-digit',
+                                                                                minute: '2-digit',
+                                                                                hour12: true
+                                                                            })}</td>
+                                                                            <td>{jev.first_name && jev.last_name ? `${jev.first_name} ${jev.last_name}` : jev.created_by || '—'}</td>
+                                                                            <td>
+                                                                                <span className={`badge ${
+                                                                                    jev.status === 0 ? 'bg-warning' :
+                                                                                    jev.status === 3 ? 'bg-success' :
+                                                                                    jev.status === 4 ? 'bg-primary' :
+                                                                                    'bg-secondary'
+                                                                                }`}>
+                                                                                    {jev.status === 0 ? 'Pending' :
+                                                                                     jev.status === 3 ? 'Approved' :
+                                                                                     jev.status === 4 ? 'Paid' :
+                                                                                     'Unknown'}
+                                                                                </span>
+                                                                            </td>
+                                                                            <td className="text-center">
+                                                                                <button
+                                                                                    className="btn btn-sm btn-outline-primary"
+                                                                                    onClick={() => handleViewJev(jev.jev_id)}
+                                                                                >
+                                                                                    <i className="bi bi-eye me-1"></i>
+                                                                                    View Details
+                                                                                </button>
+                                                                            </td>
+                                                                        </tr>
+                                                                    ))}
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                    </div>
+                                                )}
+                                            </div>
                                         </div>
 
                                         <div className="modal-footer">
-                                            <button
-                                                className="btn btn-primary"
-                                                onClick={() =>
-                                                    setViewingItem(null)
-                                                }
+                                            <button 
+                                                className="btn btn-outline-primary" 
+                                                onClick={() => setViewingItem(null)}
                                             >
+                                                <i className="bi bi-x-circle me-1"></i>
+                                                Close
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="modal-backdrop fade show"></div>
+                        </>
+                    )}
+
+                    {/* JEV Detail Modal */}
+                    {viewingJev && (
+                        <>
+                            <div className="modal fade show d-block" tabIndex={-1}>
+                                <div className="modal-dialog modal-xl">
+                                    <div className="modal-content">
+                                        <div className="modal-header bg-primary text-white">
+                                            <h5 className="modal-title">
+                                                <i className="bi bi-journal-text me-2"></i>
+                                                Journal Entry Voucher Details
+                                            </h5>
+                                            <button type="button" className="btn-close btn-close-white" onClick={() => setViewingJev(null)}></button>
+                                        </div>
+
+                                        <div className="modal-body">
+                                            <div className="card-body">
+                                                {/* Basic Information */}
+                                                <div className="form-section mb-4">
+                                                    <h6 className="section-title mb-3">
+                                                        <i className="bi bi-info-circle me-2"></i>
+                                                        Basic Information
+                                                    </h6>
+                                                    <div className="row g-3">
+                                                        <div className="col-md-4">
+                                                            <label className="form-label text-muted small">JEV ID</label>
+                                                            <div className="fw-medium">{viewingJev.jev_id}</div>
+                                                        </div>
+                                                        <div className="col-md-4">
+                                                            <label className="form-label text-muted small">Related OBR</label>
+                                                            <div className="fw-medium">{viewingJev.obr_id}</div>
+                                                        </div>
+                                                        <div className="col-md-4">
+                                                            <label className="form-label text-muted small">JEV Date</label>
+                                                            <div className="fw-medium">
+                                                                {viewingJev.jev_date 
+                                                                    ? new Date(viewingJev.jev_date).toLocaleDateString() 
+                                                                    : '—'}
+                                                            </div>
+                                                        </div>
+                                                        <div className="col-md-4">
+                                                            <label className="form-label text-muted small">Payee</label>
+                                                            <div className="fw-medium">{viewingJev.payee || '—'}</div>
+                                                        </div>
+                                                        <div className="col-md-4">
+                                                            <label className="form-label text-muted small">Department</label>
+                                                            <div className="fw-medium">{viewingJev.dept_name || '—'}</div>
+                                                        </div>
+                                                        <div className="col-md-4">
+                                                            <label className="form-label text-muted small">Fund</label>
+                                                            <div className="fw-medium">{viewingJev.fund_name || '—'}</div>
+                                                        </div>
+                                                        <div className="col-md-4">
+                                                            <label className="form-label text-muted small">Created By</label>
+                                                            <div className="fw-medium">{viewingJev.created_by || '—'}</div>
+                                                        </div>
+                                                        <div className="col-md-4">
+                                                            <label className="form-label text-muted small">Created At</label>
+                                                            <div className="fw-medium">
+                                                                {viewingJev.created_at 
+                                                                    ? new Date(viewingJev.created_at).toLocaleString() 
+                                                                    : '—'}
+                                                            </div>
+                                                        </div>
+                                                        <div className="col-md-4">
+                                                            <label className="form-label text-muted small">Status</label>
+                                                            <div>
+                                                                <span className={`badge ${
+                                                                    viewingJev.status === 0 ? 'bg-warning' :
+                                                                    viewingJev.status === 3 ? 'bg-success' :
+                                                                    viewingJev.status === 4 ? 'bg-primary' :
+                                                                    'bg-secondary'
+                                                                }`}>
+                                                                    {viewingJev.status === 0 ? 'Pending' :
+                                                                     viewingJev.status === 3 ? 'Approved' :
+                                                                     viewingJev.status === 4 ? 'Paid' :
+                                                                     'Unknown'}
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <hr />
+                                                </div>
+
+                                                {/* Journal Entry Lines */}
+                                                <div className="form-section mb-4">
+                                                    <h6 className="section-title mb-3">
+                                                        <i className="bi bi-list-ul me-2"></i>
+                                                        Journal Entry Lines
+                                                    </h6>
+                                                    <div className="table-responsive">
+                                                        <table className="table table-bordered">
+                                                            <thead className="table-light">
+                                                                <tr>
+                                                                    <th>Line</th>
+                                                                    <th>Account Code</th>
+                                                                    <th>Description</th>
+                                                                    <th className="text-end">Debit</th>
+                                                                    <th className="text-end">Credit</th>
+                                                                    <th className="text-center">Credit Status</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                {viewingJev.lineItems && viewingJev.lineItems.length > 0 ? (
+                                                                    viewingJev.lineItems.map((item: any, idx: number) => (
+                                                                        <tr key={idx}>
+                                                                            <td>{item.line_id || idx + 1}</td>
+                                                                            <td>{item.account_code || '—'}</td>
+                                                                            <td>{item.description || '—'}</td>
+                                                                            <td className="text-end">
+                                                                                ₱{Number(item.debit || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                                            </td>
+                                                                            <td className="text-end">
+                                                                                ₱{Number(item.credit || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                                            </td>
+                                                                            <td className="text-center">
+                                                                                <span className={`badge ${item.credit_status ? 'bg-success' : 'bg-danger'}`}>
+                                                                                    {item.credit_status ? 'No Liability' : 'Has Liability'}
+                                                                                </span>
+                                                                            </td>
+                                                                        </tr>
+                                                                    ))
+                                                                ) : (
+                                                                    <tr>
+                                                                        <td colSpan={6} className="text-center text-muted">
+                                                                            No line items available
+                                                                        </td>
+                                                                    </tr>
+                                                                )}
+                                                            </tbody>
+                                                            {viewingJev.lineItems && viewingJev.lineItems.length > 0 && (
+                                                                <tfoot>
+                                                                    <tr className="table-light">
+                                                                        <td colSpan={3} className="text-end fw-bold">
+                                                                            Totals:
+                                                                        </td>
+                                                                        <td className="text-end fw-bold">
+                                                                            ₱{viewingJev.lineItems.reduce((sum: number, item: any) => sum + (Number(item.debit) || 0), 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                                        </td>
+                                                                        <td className="text-end fw-bold">
+                                                                            ₱{viewingJev.lineItems.reduce((sum: number, item: any) => sum + (Number(item.credit) || 0), 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                                        </td>
+                                                                        <td></td>
+                                                                    </tr>
+                                                                </tfoot>
+                                                            )}
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div className="modal-footer">
+                                            <button 
+                                                className="btn btn-outline-primary" 
+                                                onClick={() => setViewingJev(null)}
+                                            >
+                                                <i className="bi bi-x-circle me-1"></i>
                                                 Close
                                             </button>
                                         </div>
