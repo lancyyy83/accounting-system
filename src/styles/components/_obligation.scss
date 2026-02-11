@@ -207,6 +207,22 @@
     flex: 0 0 auto;
 }
 
+.line-item-error {
+    border: 2px solid $red !important;
+    background: rgba($red, 0.04);
+
+    .card-title {
+        color: $red;
+    }
+
+    textarea,
+    input,
+    [class*='control'] {
+        border-color: $red !important;
+    }
+}
+
+
 .line-items-container::-webkit-scrollbar {
     height: 8px;
 }
@@ -232,6 +248,12 @@
         box-shadow: 0 10px 20px rgba($black, 0.08);
         border-color: rgba($green, 0.35);
     }
+}
+
+.line-item-disabled {
+    pointer-events: none;
+    opacity: 0.6;
+    background: #f8f9fa;
 }
 
 .line-item-card .card-header {
