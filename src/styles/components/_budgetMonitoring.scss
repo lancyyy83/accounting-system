@@ -1,4 +1,7 @@
 
+@use 'sass:color';
+@use 'variables' as *;
+
 .content-wrapper {
     padding: 24px;
 }
@@ -126,13 +129,14 @@
         display: flex;
         align-items: center;
         font-weight: 700;
-        color: $black;
-        font-size: 0.8rem;
-        margin-bottom: 10px;
+        color: $green;
+        font-size: 0.75rem;
+        margin-bottom: 0;
 
         i {
             color: $green;
             font-size: 18px;
+            margin-right: 6px;
         }
     }
 
