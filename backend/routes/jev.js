@@ -1,5 +1,5 @@
 import express from 'express'
-import { pool } from '../index.js'
+import { pool } from '../db.js'
 
 const router = express.Router()
 
@@ -410,6 +410,7 @@ router.get('/liabilities/active', async (req, res) => {
             LEFT JOIN budget_alotments ba ON o.id = ba.id
             LEFT JOIN funds f ON ba.fund_id = f.fund_id
             WHERE jl.credit_status = false
+            AND jh.status IN (3, 4)
             ORDER BY jh.jev_date DESC
         `
         const result = await pool.query(query)
@@ -439,6 +440,35 @@ router.put('/liabilities/settle/:lineId', async (req, res) => {
         res.json({ success: true, message: 'Liability marked as paid', data: result.rows[0] })
     } catch (error) {
         console.error('Error settling liability:', error)
+        res.status(500).json({ error: error.message })
+    }
+})
+
+// Get JEVs for Asset Registry (Procurement Type: Goods/Infrastructure)
+router.get('/assets/procurement-list', async (req, res) => {
+    try {
+        const query = `
+            SELECT 
+                jh.jev_id,
+                jh.jev_date,
+                jh.comments,
+                o.obr_id,
+                o.payee,
+                o.procurement_type,
+                o.purpose,
+                o.amount as total_amount,
+                d.dept_name
+            FROM jev_headers jh
+            JOIN obligations o ON jh.obr_id = o.obr_id
+            JOIN departments d ON o.dept_id = d.dept_id
+            WHERE o.procurement_type IN ('Goods', 'Infrastructure')
+            AND jh.status IN (3, 4)
+            ORDER BY jh.jev_date DESC
+        `
+        const result = await pool.query(query)
+        res.json(result.rows)
+    } catch (error) {
+        console.error('Error fetching procurement JEVs:', error)
         res.status(500).json({ error: error.message })
     }
 })

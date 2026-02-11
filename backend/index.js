@@ -10,18 +10,11 @@ import budgetAllocationsRouter from './routes/budgetAllocations.js'
 import obligationsRouter from './routes/obligations.js'
 import bugetMonitoringRouter from './routes/budgetMonitoring.js'
 import jevRouter from './routes/jev.js'
+import assetsRouter from './routes/assets.js'
 
 dotenv.config()
 
-const { Pool } = pkg
-
-export const pool = new Pool({
-    user: process.env.DB_USER,
-    host: process.env.DB_HOST,
-    database: process.env.DB_NAME,
-    password: process.env.DB_PASSWORD,
-    port: process.env.DB_PORT,
-})
+import { pool } from './db.js'
 
 const app = express()
 app.use(cors())
@@ -35,7 +28,8 @@ app.use('/api/budget-allocations', budgetAllocationsRouter)
 app.use('/api/obligations', obligationsRouter)
 app.use('/api/budget-monitoring', bugetMonitoringRouter)
 app.use('/api/jev', jevRouter)
+app.use('/api/assets', assetsRouter)
 
-app.listen(3001, () => {
-    console.log('Server is running on port 3001')
+app.listen(3001, '0.0.0.0', () => {
+    console.log('Server running on port 3001')
 })
