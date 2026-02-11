@@ -12,6 +12,7 @@ type AssetItem = {
     acquisition_date: number | string
     useful_life: number
     depreciation_id: number
+    salvage_value?: number | string
     // Joined fields
     jev_date?: string
     supplier?: string
@@ -28,6 +29,7 @@ type RegistrationRow = {
     acquisition_cost: string
     acquisition_date: string
     useful_life: string
+    salvage_value: string
 }
 
 type ProcurementJev = {
@@ -45,6 +47,7 @@ export default function AssetRegistry() {
     const [selectedAsset, setSelectedAsset] = useState<AssetItem | null>(null)
     const [showModal, setShowModal] = useState(false)
     const [showRegisterModal, setShowRegisterModal] = useState(false)
+    const [isRegistering, setIsRegistering] = useState(false)
     const [procurementJevs, setProcurementJevs] = useState<ProcurementJev[]>([])
     const [loadingProcurement, setLoadingProcurement] = useState(false)
     const [assets, setAssets] = useState<AssetItem[]>([])
@@ -124,6 +127,7 @@ export default function AssetRegistry() {
                         acquisition_cost: String(unitCost),
                         acquisition_date: obr ? new Date(obr.jev_date).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
                         useful_life: '5',
+                        salvage_value: String(unitCost * 0.1),
                     })
                 }
             })
@@ -151,11 +155,13 @@ export default function AssetRegistry() {
         }
 
         try {
+            setIsRegistering(true)
             const formattedAssets = registrationRows.map((row) => ({
                 ...row,
                 acquisition_cost: Number(row.acquisition_cost),
-                acquisition_date: row.acquisition_date,
+                acquisition_date: new Date(row.acquisition_date).getTime(),
                 useful_life: Number(row.useful_life),
+                salvage_value: Number(row.salvage_value),
             }))
 
             const response = await fetch('http://localhost:3001/api/assets/register-bulk', {
@@ -171,15 +177,20 @@ export default function AssetRegistry() {
             if (data.success) {
                 alert(`${data.assets.length} assets registered successfully`)
                 setShowRegisterModal(false)
-                fetchAssets()
-                setSelectedObrId('')
                 setRegistrationRows([])
+                setSelectedObrId('')
+                setObrSearchTerm('')
+                setShowObrDropdown(false)
+                fetchAssets()
+                fetchEligibleObrs()
             } else {
                 alert('Error registering assets: ' + data.error)
             }
         } catch (error) {
             console.error('Error registering assets:', error)
             alert('Error registering assets')
+        } finally {
+            setIsRegistering(false)
         }
     }
 
@@ -192,7 +203,7 @@ export default function AssetRegistry() {
     function computeDepreciation(asset: AssetItem) {
         const cost = Number(asset.acquisition_cost)
         const usefulLife = Number(asset.useful_life)
-        const salvageValue = cost * 0.1 // Default 10% salvage value
+        const salvageValue = asset.salvage_value !== undefined ? Number(asset.salvage_value) : cost * 0.1
 
         const depreciableAmount = cost - salvageValue
         const annualDepreciation = depreciableAmount / usefulLife
@@ -327,7 +338,7 @@ export default function AssetRegistry() {
                                                 <td>{asset.asset_name}</td>
 
                                                 <td>₱ {dep.cost.toLocaleString()}</td>
-                                                <td className="text-muted">₱ {dep.salvageValue.toLocaleString()}</td>
+                                                <td className="text-muted">₱ {Number(asset.salvage_value || 0).toLocaleString()}</td>
 
                                                 <td className="text-muted">{asset.useful_life} yrs</td>
 
@@ -541,10 +552,11 @@ export default function AssetRegistry() {
                                                         <th style={{ width: '180px' }}>Particulars</th>
                                                         <th style={{ width: '180px' }}>Description</th>
                                                         <th style={{ width: '150px' }}>Serial No.</th>
-                                                        <th style={{ width: '150px' }}>Location</th>
-                                                        <th style={{ width: '150px' }}>Custodian</th>
-                                                        <th style={{ width: '120px' }}>Cost</th>
-                                                        <th style={{ width: '130px' }}>Acq. Date</th>
+                                                        <th style={{ width: '130px' }}>Location</th>
+                                                        <th style={{ width: '130px' }}>Custodian</th>
+                                                        <th style={{ width: '110px' }}>Cost</th>
+                                                        <th style={{ width: '110px' }}>Salvage</th>
+                                                        <th style={{ width: '120px' }}>Acq. Date</th>
                                                         <th style={{ width: '80px' }}>Life</th>
                                                     </tr>
                                                 </thead>
@@ -570,6 +582,9 @@ export default function AssetRegistry() {
                                                                 <input type="number" className="form-control form-control-sm text-end bg-light" readOnly value={row.acquisition_cost} />
                                                             </td>
                                                             <td>
+                                                                <input type="number" className="form-control form-control-sm text-end" required value={row.salvage_value} onChange={(e) => updateRow(index, 'salvage_value', e.target.value)} />
+                                                            </td>
+                                                            <td>
                                                                 <input type="date" className="form-control form-control-sm bg-light" readOnly value={row.acquisition_date} />
                                                             </td>
                                                             <td>
@@ -584,8 +599,15 @@ export default function AssetRegistry() {
                                 )}
 
                                 <div className="mt-4 d-flex gap-2">
-                                    <button type="submit" className="btn btn-primary flex-grow-1" disabled={!selectedObrId || registrationRows.length === 0 || loadingParticulars}>
-                                        Register {registrationRows.length} Asset{registrationRows.length !== 1 ? 's' : ''}
+                                    <button type="submit" className="btn btn-primary flex-grow-1" disabled={!selectedObrId || registrationRows.length === 0 || loadingParticulars || isRegistering}>
+                                        {isRegistering ? (
+                                            <>
+                                                <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                                Registering...
+                                            </>
+                                        ) : (
+                                            `Register ${registrationRows.length} Asset${registrationRows.length !== 1 ? 's' : ''}`
+                                        )}
                                     </button>
                                     <button
                                         type="button"
@@ -635,6 +657,7 @@ export default function AssetRegistry() {
                             <Detail label="Custodian" value={selectedAsset.custodian} />
                             <Detail label="Acquisition Date" value={parseDate(selectedAsset.acquisition_date).toLocaleDateString()} />
                             <Detail label="Acquisition Cost" value={`₱ ${Number(selectedAsset.acquisition_cost).toLocaleString()}`} />
+                            <Detail label="Salvage Value" value={`₱ ${Number(selectedAsset.salvage_value || 0).toLocaleString()}`} />
                             <Detail label="Useful Life" value={`${selectedAsset.useful_life} years`} />
                         </div>
 
