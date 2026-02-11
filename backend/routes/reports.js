@@ -1,5 +1,5 @@
 import express from 'express'
-import { pool } from '../index.js'
+import { pool } from '../db.js'
 
 const router = express.Router()
 
@@ -15,7 +15,7 @@ router.get('/income-statement', async (req, res) => {
 
         if (!startDate || !endDate) {
             return res.status(400).json({
-                error: 'Start date and end date are required'
+                error: 'Start date and end date are required',
             })
         }
 
@@ -44,8 +44,8 @@ router.get('/income-statement', async (req, res) => {
             data: result.rows,
             summary: {
                 totalExpenses,
-                count: result.rows.length
-            }
+                count: result.rows.length,
+            },
         })
     } catch (error) {
         console.error('Error fetching income statement:', error)
@@ -60,7 +60,7 @@ router.get('/balance-sheet', async (req, res) => {
 
         if (!startDate || !endDate) {
             return res.status(400).json({
-                error: 'Start date and end date are required'
+                error: 'Start date and end date are required',
             })
         }
 
@@ -81,16 +81,14 @@ router.get('/balance-sheet', async (req, res) => {
         const assetsResult = await pool.query(assetsQuery, [startDate, endDate])
 
         // Calculate depreciation (simplified)
-        const assets = assetsResult.rows.map(asset => {
+        const assets = assetsResult.rows.map((asset) => {
             const acquisitionCost = parseFloat(asset.acquisition_cost || 0)
             const usefulLife = 5 // Default 5 years
             const salvageValue = acquisitionCost * 0.1 // 10% salvage value
             const depreciableAmount = acquisitionCost - salvageValue
             const annualDepreciation = depreciableAmount / usefulLife
 
-            const years = Math.floor(
-                (new Date() - new Date(asset.acquisition_date)) / (365 * 24 * 60 * 60 * 1000)
-            )
+            const years = Math.floor((new Date() - new Date(asset.acquisition_date)) / (365 * 24 * 60 * 60 * 1000))
             const accumulatedDepreciation = Math.min(annualDepreciation * years, depreciableAmount)
             const bookValue = acquisitionCost - accumulatedDepreciation
 
@@ -101,7 +99,7 @@ router.get('/balance-sheet', async (req, res) => {
                 salvage_value: salvageValue,
                 annual_depreciation: annualDepreciation,
                 accumulated_depreciation: accumulatedDepreciation,
-                book_value: bookValue
+                book_value: bookValue,
             }
         })
 
@@ -111,8 +109,8 @@ router.get('/balance-sheet', async (req, res) => {
             data: assets,
             summary: {
                 totalAssets,
-                count: assets.length
-            }
+                count: assets.length,
+            },
         })
     } catch (error) {
         console.error('Error fetching balance sheet:', error)
@@ -127,7 +125,7 @@ router.get('/cash-flow', async (req, res) => {
 
         if (!startDate || !endDate) {
             return res.status(400).json({
-                error: 'Start date and end date are required'
+                error: 'Start date and end date are required',
             })
         }
 
@@ -158,13 +156,13 @@ router.get('/cash-flow', async (req, res) => {
             data: {
                 cashInflow,
                 cashOutflow,
-                netCashFlow
+                netCashFlow,
             },
             summary: {
                 cashInflow,
                 cashOutflow,
-                netCashFlow
-            }
+                netCashFlow,
+            },
         })
     } catch (error) {
         console.error('Error fetching cash flow:', error)
@@ -179,7 +177,7 @@ router.post('/generate', async (req, res) => {
 
         if (!reportType || !startDate || !endDate) {
             return res.status(400).json({
-                error: 'Report type, start date, and end date are required'
+                error: 'Report type, start date, and end date are required',
             })
         }
 
@@ -217,8 +215,8 @@ router.post('/generate', async (req, res) => {
                 format,
                 paperSize,
                 reportName: reportName || `${reportType}-statement-${Date.now()}`,
-                generatedAt: new Date().toISOString()
-            }
+                generatedAt: new Date().toISOString(),
+            },
         })
     } catch (error) {
         console.error('Error generating report:', error)
