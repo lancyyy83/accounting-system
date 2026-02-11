@@ -43,9 +43,13 @@ router.get('/', async (req, res) => {
             SELECT 
                 a.*, 
                 jh.jev_date,
+                jh.status as jev_status,
+                o.obr_id,
                 o.payee as supplier,
                 o.procurement_type,
                 o.purpose,
+                o.amount as obr_amount,
+                o.status as obr_status,
                 ad.salvage_value,
                 ad.year as depreciation_year
             FROM assets a
