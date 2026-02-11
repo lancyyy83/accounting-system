@@ -1,20 +1,28 @@
-.content-wrapper {
-    padding: 24px;
+@use 'sass:color';
+@use 'variables' as *;
+
+.page-surface {
     background-color: $light-gray;
     min-height: calc(100vh - 80px);
 }
 
+.content-wrapper {
+    padding: 24px;
+}
+
 .approval-queue {
     position: relative;
+    max-width: calc(100vw - 280px);
+    margin: 24px;
+    padding: 24px;
+
     background-color: $white;
-    border-radius: 12px;
-    padding: 20px;
-    box-shadow: 0 2px 8px rgba($black, 0.05);
-    overflow: hidden;
+    border-radius: 20px;
+
+    box-shadow: 0 6px 18px rgba($black, 0.06);
 
     h5 {
         margin-bottom: 4px;
-        font-weight: 600;
     }
 
     .mb-4 {
@@ -30,7 +38,6 @@
         background-color: $Seashell;
         border-radius: 999px;
         padding: 4px;
-        width: fit-content;
 
         .tab-btn {
             padding: 8px 20px;
@@ -59,8 +66,6 @@
     .table {
         margin-bottom: 0;
         background-color: transparent;
-        border-collapse: separate;
-        border-spacing: 0;
 
         th,
         td {
@@ -75,11 +80,6 @@
         tbody {
             tr {
                 background-color: $white;
-                transition: background 0.2s ease;
-
-                &:hover {
-                    background-color: rgba($light-gray, 0.6);
-                }
 
                 &:not(:last-child) {
                     border-bottom: 1px solid $silver-lining;
@@ -111,6 +111,16 @@
         &:checked {
             background-color: $green;
             border-color: $green;
+
+            &::before {
+                content: "✓";
+                display: block;
+                color: $white;
+                font-size: 14px;
+                font-weight: 700;
+                text-align: center;
+                line-height: 1.2;
+            }
         }
     }
 
@@ -143,13 +153,15 @@
         }
     }
 
+    // Button styles
     .btn-success {
         background-color: $money-green;
         border-color: $money-green;
         color: $white;
 
         &:hover {
-            filter: brightness(0.95);
+            background-color: color.adjust($money-green, $lightness: -8%);
+            border-color: color.adjust($money-green, $lightness: -8%);
         }
 
         &:focus {
@@ -163,7 +175,9 @@
         color: $gray;
 
         &:hover {
-            background-color: darken($light-gray, 3%);
+            background-color: color.adjust($light-gray, $lightness: -5%);
+            border-color: color.adjust($silver-lining, $lightness: -5%);
+            color: $black;
         }
 
         &:focus {
@@ -186,6 +200,7 @@
         }
     }
 
+    // Summary Modal
     .summary-modal {
         max-width: 600px;
     }
@@ -193,8 +208,6 @@
     .summary-table-container {
         max-height: 300px;
         overflow-y: auto;
-        border: 1px solid $silver-lining;
-        border-radius: 10px;
     }
 
     .summary-totals {
@@ -217,6 +230,7 @@
         font-size: 0.75rem;
     }
 
+    // Remove button in summary table
     .remove-btn {
         background-color: rgba($red, 0.12);
         color: $red;
@@ -246,6 +260,7 @@
         }
     }
 
+    // Success Modal
     .success-modal {
         max-width: 340px;
     }
@@ -254,9 +269,7 @@
         width: 80px;
         height: 80px;
         margin: 0 auto;
-        background: linear-gradient(135deg,
-                $medium-spring 0%,
-                $apple-green 100%);
+        background: linear-gradient(135deg, $medium-spring 0%, $apple-green 100%);
         border-radius: 50%;
         display: flex;
         align-items: center;
@@ -267,14 +280,4 @@
             color: $white;
         }
     }
-}
-
-.type-badge {
-    background: $light-gray;
-    color: $black;
-    font-weight: 600;
-    font-size: 0.9rem;
-    padding: 6px 12px;
-    border-radius: 999px;
-    display: inline-block;
 }
