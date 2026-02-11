@@ -1,0 +1,249 @@
+import jsPDF from 'jspdf'
+import autoTable from 'jspdf-autotable'
+import * as XLSX from 'xlsx'
+
+type BudgetItem = {
+    obr_id: string
+    date: string
+    code: string
+    description: string
+    amount: number
+    purpose?: string
+    particulars?: string
+}
+
+type AssetItem = {
+    asset_id: string
+    name: string
+    acquisition_date: string
+    acquisition_cost: number
+    useful_life: number
+    salvage_value: number
+    annual_depreciation: number
+    accumulated_depreciation: number
+    book_value: number
+}
+
+interface GenerateReportParams {
+    reportType: 'income' | 'balance' | 'cash'
+    startDate: string
+    endDate: string
+    format: 'pdf' | 'excel' | 'csv'
+    paperSize: string
+    reportName: string
+    data: any
+}
+
+export const generateReportFile = (params: GenerateReportParams) => {
+    const { reportType, startDate, endDate, format, paperSize, reportName, data } = params
+    const filename = reportName || `${reportType}-statement-${new Date().getTime()}`
+
+    if (format === 'pdf') {
+        const doc = new jsPDF({
+            orientation: 'portrait',
+            unit: 'mm',
+            format: paperSize.toLowerCase() === 'legal' ? 'legal' : 'a4'
+        })
+
+        const pageWidth = doc.internal.pageSize.width
+        const pageHeight = doc.internal.pageSize.height
+        const marginLeft = 20
+        const marginRight = 20
+
+        doc.setFont('helvetica', 'normal')
+        doc.setFontSize(10)
+        doc.text('Republic of the Philippines', pageWidth / 2, 15, { align: 'center' })
+
+        doc.setFont('helvetica', 'bold')
+        doc.setFontSize(11)
+        doc.text('ACCOUNTING AND FINANCIAL OFFICE', pageWidth / 2, 20, { align: 'center' })
+
+        doc.setFont('helvetica', 'normal')
+        doc.setFontSize(9)
+        doc.text('Budget Monitoring & Expense Tracking System', pageWidth / 2, 24, { align: 'center' })
+
+        doc.setDrawColor(100, 100, 100)
+        doc.setLineWidth(0.5)
+        doc.line(marginLeft, 28, pageWidth - marginRight, 28)
+
+        doc.setFontSize(14)
+        doc.setFont('helvetica', 'bold')
+        doc.setTextColor(40, 40, 40)
+        const title = reportType === 'income' ? 'STATEMENT OF INCOME AND EXPENSES' :
+            reportType === 'balance' ? 'STATEMENT OF FINANCIAL POSITION (BALANCE SHEET)' :
+                'STATEMENT OF CASH FLOWS'
+        doc.text(title, pageWidth / 2, 38, { align: 'center' })
+
+        doc.setFontSize(10)
+        doc.setFont('helvetica', 'normal')
+        doc.setTextColor(100, 100, 100)
+        doc.text(`For the period: ${new Date(startDate).toLocaleDateString()} to ${new Date(endDate).toLocaleDateString()}`, pageWidth / 2, 44, { align: 'center' })
+
+        doc.setFontSize(8)
+        doc.text(`Report ID: ${filename.slice(0, 15).toUpperCase()}`, marginLeft, 52)
+        doc.text(`Run Date: ${new Date().toLocaleString()}`, pageWidth - marginRight, 52, { align: 'right' })
+
+        let yPos = 56
+
+        if (reportType === 'income') {
+            const tableRows = data.map((item: BudgetItem) => [
+                item.description || item.purpose || item.particulars || '-',
+                item.code || '-',
+                item.amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+            ])
+
+            const total = data.reduce((sum: number, item: BudgetItem) => sum + Number(item.amount || 0), 0)
+
+            autoTable(doc, {
+                startY: yPos,
+                head: [['PARTICULARS / DESCRIPTION', 'UACS CODE', 'AMOUNT (PHP)']],
+                body: tableRows,
+                foot: [['TOTAL EXPENDITURES', '', total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })]],
+                theme: 'striped',
+                headStyles: {
+                    fillColor: [111, 171, 35],
+                    textColor: [255, 255, 255],
+                    fontStyle: 'bold',
+                    halign: 'center'
+                },
+                columnStyles: {
+                    0: { cellWidth: 'auto' },
+                    1: { cellWidth: 40, halign: 'center' },
+                    2: { cellWidth: 45, halign: 'right' }
+                },
+                footStyles: {
+                    fillColor: [238, 242, 236],
+                    textColor: [111, 171, 35],
+                    fontStyle: 'bold',
+                    halign: 'right'
+                },
+                margin: { left: marginLeft, right: marginRight }
+            })
+        } else if (reportType === 'balance') {
+            const tableRows = data.map((item: AssetItem) => [
+                item.name,
+                item.acquisition_cost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+                item.accumulated_depreciation.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+                item.book_value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+            ])
+
+            const total = data.reduce((sum: number, item: AssetItem) => sum + Number(item.book_value || 0), 0)
+
+            autoTable(doc, {
+                startY: yPos,
+                head: [['ASSET NAME / DESCRIPTION', 'ACQ. COST', 'ACCUM. DEP.', 'BOOK VALUE']],
+                body: tableRows,
+                foot: [['TOTAL ASSETS', '', '', total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })]],
+                theme: 'striped',
+                headStyles: {
+                    fillColor: [111, 171, 35],
+                    textColor: [255, 255, 255],
+                    fontStyle: 'bold',
+                    halign: 'center'
+                },
+                columnStyles: {
+                    0: { cellWidth: 'auto' },
+                    1: { cellWidth: 35, halign: 'right' },
+                    2: { cellWidth: 35, halign: 'right' },
+                    3: { cellWidth: 35, halign: 'right' }
+                },
+                footStyles: {
+                    fillColor: [238, 242, 236],
+                    textColor: [111, 171, 35],
+                    fontStyle: 'bold'
+                },
+                margin: { left: marginLeft, right: marginRight }
+            })
+        } else if (reportType === 'cash') {
+            const tableRows = [
+                ['CASH INFLOWS (Budget Allocations)', data.cashInflow.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })],
+                ['CASH OUTFLOWS (Obligations/Expenses)', `(${data.cashOutflow.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })})`],
+                ['NET INCREASE/(DECREASE) IN CASH', data.netCashFlow.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })]
+            ]
+
+            autoTable(doc, {
+                startY: yPos,
+                head: [['DESCRIPTION OF CASH FLOWS', 'AMOUNT (PHP)']],
+                body: tableRows,
+                theme: 'grid',
+                headStyles: { fillColor: [111, 171, 35], textColor: [255, 255, 255], fontStyle: 'bold' },
+                columnStyles: {
+                    0: { cellWidth: 'auto' },
+                    1: { cellWidth: 60, halign: 'right' }
+                },
+                bodyStyles: { fontStyle: 'bold' },
+                margin: { left: marginLeft, right: marginRight }
+            })
+        }
+
+        const finalY = (doc as any).lastAutoTable.finalY + 25
+
+        if (finalY > pageHeight - 40) {
+            doc.addPage()
+            yPos = 30
+        } else {
+            yPos = finalY
+        }
+
+        doc.setFontSize(9)
+        doc.setFont('helvetica', 'normal')
+        doc.setTextColor(0, 0, 0)
+
+        doc.text('Prepared By:', marginLeft, yPos)
+        doc.line(marginLeft, yPos + 15, marginLeft + 60, yPos + 15)
+        doc.setFont('helvetica', 'bold')
+        doc.text('SYSTEM GENERATED', marginLeft, yPos + 20)
+        doc.setFont('helvetica', 'normal')
+        doc.text('System Administrator', marginLeft, yPos + 24)
+
+        const rightColX = pageWidth - marginRight - 60
+        doc.text('Certified Correct:', rightColX, yPos)
+        doc.line(rightColX, yPos + 15, pageWidth - marginRight, yPos + 15)
+        doc.setFont('helvetica', 'bold')
+        doc.text('CHIEF ACCOUNTANT', rightColX, yPos + 20)
+        doc.setFont('helvetica', 'normal')
+        doc.text('Financial Department', rightColX, yPos + 24)
+
+        doc.setFontSize(7)
+        doc.setTextColor(150, 150, 150)
+        doc.text('This is a computer-generated document. No signature is required for electronic verification.', pageWidth / 2, pageHeight - 10, { align: 'center' })
+
+        doc.save(`${filename}.pdf`)
+    } else {
+        let worksheet;
+        if (reportType === 'income') {
+            const excelData = data.map((item: BudgetItem) => ({
+                'Description': item.description || item.purpose || item.particulars,
+                'UACS Code': item.code,
+                'Amount (PHP)': item.amount,
+                'Date': item.date
+            }))
+            worksheet = XLSX.utils.json_to_sheet(excelData)
+        } else if (reportType === 'balance') {
+            const excelData = data.map((item: AssetItem) => ({
+                'Asset Name': item.name,
+                'Acquisition Cost': item.acquisition_cost,
+                'Accumulated Depreciation': item.accumulated_depreciation,
+                'Book Value': item.book_value,
+                'Acquisition Date': item.acquisition_date
+            }))
+            worksheet = XLSX.utils.json_to_sheet(excelData)
+        } else {
+            const excelData = [
+                { 'Category': 'Cash Inflow', 'Amount': data.cashInflow },
+                { 'Category': 'Cash Outflow', 'Amount': data.cashOutflow },
+                { 'Category': 'Net Cash Flow', 'Amount': data.netCashFlow }
+            ]
+            worksheet = XLSX.utils.json_to_sheet(excelData)
+        }
+
+        const workbook = XLSX.utils.book_new()
+        XLSX.utils.book_append_sheet(workbook, worksheet, 'Financial Report')
+
+        if (format === 'csv') {
+            XLSX.writeFile(workbook, `${filename}.csv`, { bookType: 'csv' })
+        } else {
+            XLSX.writeFile(workbook, `${filename}.xlsx`, { bookType: 'xlsx' })
+        }
+    }
+}
