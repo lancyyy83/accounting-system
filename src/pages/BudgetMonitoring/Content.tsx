@@ -254,8 +254,10 @@ function Content() {
                                                     Allocated Budget - {departments.find(d => d.dept_id === selectedDeptId)?.dept_name || 'Department'}
                                                 </small>
                                                 <div className="fw-semibold">
-                                                    ₱ {budgetUsage.usedAmount.toLocaleString()} / ₱{' '}
-                                                    {budgetUsage.allocatedBudget.toLocaleString()}
+                                                    <span className={selectedStatus === '0' && simulatedApprovedAmount > 0 ? 'text-warning' : ''}>
+                                                        ₱ {(budgetUsage.approvedAmount + (selectedStatus === '0' ? simulatedApprovedAmount : 0)).toLocaleString()}
+                                                    </span>{' '}
+                                                    / ₱ {budgetUsage.allocatedBudget.toLocaleString()}
                                                 </div>
                                                 
                                                 {/* Multi-layered Progress Bar */}
@@ -313,7 +315,7 @@ function Content() {
                                                             <div className="border-top pt-1 mt-1">
                                                                 <div className="d-flex justify-content-between gap-3">
                                                                     <span>Remaining:</span>
-                                                                    <span className="fw-semibold">₱{(budgetUsage.allocatedBudget - budgetUsage.approvedAmount - simulatedApprovedAmount - budgetUsage.paidViaDebit - budgetUsage.paidViaCredit).toLocaleString()}</span>
+                                                                    <span className="fw-semibold">₱{(budgetUsage.allocatedBudget - budgetUsage.approvedAmount - simulatedApprovedAmount).toLocaleString()}</span>
                                                                 </div>
                                                             </div>
                                                             {/* Tooltip arrow */}
@@ -470,6 +472,15 @@ function Content() {
                                 <option value="4">Paid</option>
                             </select>
                         </div>
+
+                        {selectedStatus === '0' && checkedItems.size > 0 && (
+                            <div className="ms-auto">
+                                <div className="d-flex align-items-center gap-2">
+                                    <span className="badge bg-warning text-dark">Simulated Total</span>
+                                    <span className="fw-semibold">₱ {simulatedApprovedAmount.toLocaleString()}</span>
+                                </div>
+                            </div>
+                        )}
                     </div>
 
                     <div className="rounded-4">
