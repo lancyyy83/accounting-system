@@ -10,6 +10,7 @@ import budgetAllocationsRouter from './routes/budgetAllocations.js'
 import assetregistry from './routes/assetregistry.js'
 import obligationsRouter from './routes/obligations.js'
 import jevRouter from './routes/jev.js'
+import reportsRouter from './routes/reports.js'
 
 dotenv.config()
 
@@ -34,6 +35,7 @@ app.use('/api/funds', fundsRouter)
 app.use('/api/budget-allocations', budgetAllocationsRouter)
 app.use('/api/obligations', obligationsRouter)
 app.use('/api/jev', jevRouter)
+app.use('/api/reports', reportsRouter)
 
 app.listen(3001, () => {
     console.log('Server is running on port 3001')

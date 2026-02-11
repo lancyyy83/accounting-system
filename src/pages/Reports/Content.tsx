@@ -1,237 +1,166 @@
 import { useState } from 'react'
+import { generateReportFile } from './ReportGenerator'
 
 type BudgetItem = {
-    id: number
-    ref: string
+    obr_id: string
     date: string
     code: string
     description: string
     amount: number
+    purpose?: string
+    particulars?: string
 }
 
 type AssetItem = {
-    id: number
-    assetId: string
+    asset_id: string
     name: string
-    acquisitionDate: string
-    acquisitionCost: number
-    usefulLife: number
-    salvageValue: number
+    acquisition_date: string
+    acquisition_cost: number
+    useful_life: number
+    salvage_value: number
+    annual_depreciation: number
+    accumulated_depreciation: number
+    book_value: number
 }
 
-const today = new Date().toISOString().split('T')[0]
+type CashFlowData = {
+    cashInflow: number
+    cashOutflow: number
+    netCashFlow: number
+}
 
-const expenses: BudgetItem[] = [
-    {
-        id: 1,
-        ref: 'ALLT-000001',
-        date: '2025-08-07',
-        code: '5-02-03',
-        description: 'Office Supplies',
-        amount: 1000,
-    },
-    {
-        id: 2,
-        ref: 'ALLT-000002',
-        date: '2025-08-07',
-        code: '5-02-04',
-        description: 'Maintenance Supplies',
-        amount: 500,
-    },
-    {
-        id: 3,
-        ref: 'ALLT-000003',
-        date: '2025-08-07',
-        code: '5-02-05',
-        description: 'General Items',
-        amount: 700,
-    },
-    {
-        id: 4,
-        ref: 'ALLT-000004',
-        date: '2025-08-07',
-        code: '5-02-06',
-        description: 'Office Supplies',
-        amount: 1100,
-    },
-    {
-        id: 5,
-        ref: 'ALLT-000005',
-        date: '2025-08-07',
-        code: '5-02-07',
-        description: 'Stationery Items',
-        amount: 1200,
-    },
-    {
-        id: 6,
-        ref: 'ALLT-000006',
-        date: today,
-        code: '5-02-08',
-        description: 'Cleaning Materials',
-        amount: 900,
-    },
-    {
-        id: 7,
-        ref: 'ALLT-000007',
-        date: today,
-        code: '5-02-09',
-        description: 'IT Accessories',
-        amount: 1500,
-    },
-    {
-        id: 8,
-        ref: 'ALLT-000008',
-        date: today,
-        code: '5-02-10',
-        description: 'Office Furniture Repair',
-        amount: 1800,
-    },
-    {
-        id: 9,
-        ref: 'ALLT-000009',
-        date: today,
-        code: '5-02-11',
-        description: 'Paper Supplies',
-        amount: 650,
-    },
-    {
-        id: 10,
-        ref: 'ALLT-000010',
-        date: today,
-        code: '5-02-12',
-        description: 'Ink Cartridges',
-        amount: 2200,
-    },
-]
-
-const assets: AssetItem[] = [
-    {
-        id: 1,
-        assetId: 'ASSET-001',
-        name: 'Desktop Computer',
-        acquisitionDate: '2026-02-02',
-        acquisitionCost: 45000,
-        usefulLife: 4,
-        salvageValue: 5000,
-    },
-    {
-        id: 2,
-        assetId: 'ASSET-002',
-        name: 'Aircon',
-        acquisitionDate: '2026-02-03',
-        acquisitionCost: 60000,
-        usefulLife: 8,
-        salvageValue: 8000,
-    },
-    {
-        id: 3,
-        assetId: 'ASSET-003',
-        name: 'Printer',
-        acquisitionDate: '2026-02-04',
-        acquisitionCost: 32000,
-        usefulLife: 5,
-        salvageValue: 3000,
-    },
-    {
-        id: 4,
-        assetId: 'ASSET-004',
-        name: 'Laptop',
-        acquisitionDate: today,
-        acquisitionCost: 55000,
-        usefulLife: 4,
-        salvageValue: 6000,
-    },
-    {
-        id: 5,
-        assetId: 'ASSET-005',
-        name: 'Projector',
-        acquisitionDate: today,
-        acquisitionCost: 40000,
-        usefulLife: 6,
-        salvageValue: 4000,
-    },
-    {
-        id: 6,
-        assetId: 'ASSET-006',
-        name: 'Filing Cabinet',
-        acquisitionDate: today,
-        acquisitionCost: 15000,
-        usefulLife: 10,
-        salvageValue: 2000,
-    },
-    {
-        id: 7,
-        assetId: 'ASSET-007',
-        name: 'Office Chairs',
-        acquisitionDate: today,
-        acquisitionCost: 20000,
-        usefulLife: 7,
-        salvageValue: 2500,
-    },
-]
+const API_BASE_URL = 'http://localhost:3001/api'
 
 function Content() {
     const [reportType, setReportType] = useState<'income' | 'balance' | 'cash'>(
         'income',
     )
     const [generated, setGenerated] = useState(false)
+    const [loading, setLoading] = useState(false)
+    const [error, setError] = useState<string | null>(null)
 
     const [startDate, setStartDate] = useState('')
     const [endDate, setEndDate] = useState('')
 
-    const [format, setFormat] = useState<'pdf' | 'word'>('pdf')
+    const [format, setFormat] = useState<'pdf' | 'excel'>('pdf')
     const [paperSize, setPaperSize] = useState('A4')
     const [reportName, setReportName] = useState('')
 
-    const filteredExpenses = expenses.filter((e) => {
-        if (!startDate || !endDate) return true
-        const d = new Date(e.date)
-        return d >= new Date(startDate) && d <= new Date(endDate)
+    // Data states
+    const [incomeData, setIncomeData] = useState<BudgetItem[]>([])
+    const [balanceData, setBalanceData] = useState<AssetItem[]>([])
+    const [cashFlowData, setCashFlowData] = useState<CashFlowData>({
+        cashInflow: 0,
+        cashOutflow: 0,
+        netCashFlow: 0,
     })
 
-    const filteredAssets = assets.filter((a) => {
-        if (!startDate || !endDate) return true
-        const d = new Date(a.acquisitionDate)
-        return d >= new Date(startDate) && d <= new Date(endDate)
-    })
+    const totalExpenses = incomeData.reduce((sum, e) => sum + Number(e.amount || 0), 0)
+    const totalAssets = balanceData.reduce((sum, a) => sum + Number(a.book_value || 0), 0)
 
-    const totalExpenses = filteredExpenses.reduce((sum, e) => sum + e.amount, 0)
+    async function handleGeneratePreview() {
+        if (!startDate || !endDate) {
+            setError('Please select both start and end dates')
+            return
+        }
 
-    function computeDep(asset: AssetItem) {
-        const depAmount = asset.acquisitionCost - asset.salvageValue
-        const annual = depAmount / asset.usefulLife
-        const years =
-            new Date().getFullYear() -
-            new Date(asset.acquisitionDate).getFullYear()
-        const accumulated = Math.min(annual * years, depAmount)
-        const bookValue = asset.acquisitionCost - accumulated
-        return { annual, accumulated, bookValue }
+        setLoading(true)
+        setError(null)
+
+        try {
+            let endpoint = ''
+            switch (reportType) {
+                case 'income':
+                    endpoint = `${API_BASE_URL}/reports/income-statement?startDate=${startDate}&endDate=${endDate}`
+                    break
+                case 'balance':
+                    endpoint = `${API_BASE_URL}/reports/balance-sheet?startDate=${startDate}&endDate=${endDate}`
+                    break
+                case 'cash':
+                    endpoint = `${API_BASE_URL}/reports/cash-flow?startDate=${startDate}&endDate=${endDate}`
+                    break
+            }
+
+            const response = await fetch(endpoint)
+            if (!response.ok) {
+                throw new Error('Failed to fetch report data')
+            }
+
+            const result = await response.json()
+
+            // Update the appropriate data based on report type
+            switch (reportType) {
+                case 'income':
+                    setIncomeData(result.data || [])
+                    break
+                case 'balance':
+                    setBalanceData(result.data || [])
+                    break
+                case 'cash':
+                    setCashFlowData(result.data || {
+                        cashInflow: 0,
+                        cashOutflow: 0,
+                        netCashFlow: 0,
+                    })
+                    break
+            }
+
+            setGenerated(true)
+        } catch (err) {
+            console.error('Error generating report:', err)
+            setError(err instanceof Error ? err.message : 'Failed to generate report')
+        } finally {
+            setLoading(false)
+        }
     }
 
-    const totalAssets = filteredAssets.reduce((sum, a) => {
-        const dep = computeDep(a)
-        return sum + dep.bookValue
-    }, 0)
+    async function handleDownload() {
+        if (!generated) return
 
-    const cashOutflow = totalExpenses
-    const cashInflow = totalAssets * 0.2
+        setLoading(true)
+        try {
+            const dataToExport = reportType === 'income' ? incomeData :
+                reportType === 'balance' ? balanceData :
+                    cashFlowData
 
-    function handleGeneratePreview() {
-        setGenerated(true)
-    }
+            generateReportFile({
+                reportType,
+                startDate,
+                endDate,
+                format,
+                paperSize,
+                reportName: reportName || `${reportType}-statement`,
+                data: dataToExport
+            })
 
-    function handleDownload() {
-        const fileType = format === 'pdf' ? 'pdf' : 'docx'
-        const name = reportName || 'financial-report'
-        alert(
-            `Downloading ${name}.${fileType} (${paperSize}) — placeholder only`,
-        )
+            // Also notify the server about the generation (optional)
+            await fetch(`${API_BASE_URL}/reports/generate`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    reportType,
+                    startDate,
+                    endDate,
+                    format,
+                    paperSize,
+                    reportName: reportName || `${reportType}-statement`,
+                }),
+            })
+
+        } catch (err) {
+            console.error('Error downloading report:', err)
+            setError('Failed to download report file')
+        } finally {
+            setLoading(false)
+        }
     }
 
     return (
-        <div className="page-surface">
+        <div className="page-surface" style={{ maxWidth: '1400px', margin: '0 auto' }}>
             <div className="content-wrapper">
-                <div className="reports-module shadow-main p-4">
+                <div className="reports-module shadow-main p-4" style={{ backgroundColor: '#fff', borderRadius: '12px' }}>
                     <div className="mb-3">
                         <h5 className="mb-0 fw-bold">Reports</h5>
                         <small className="text-muted">
@@ -240,7 +169,7 @@ function Content() {
                         </small>
                     </div>
 
-                    <div className="reports-main-grid">
+                    <div className="reports-main-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))', gap: '24px' }}>
                         <div className="report-card left-card">
                             <div className="card-section">
                                 <h6 className="section-title">
@@ -293,15 +222,21 @@ function Content() {
                                 </div>
                             </div>
 
-                            <div className="generate-preview-row">
+                            <div className="generate-preview-row mt-4">
                                 <button
-                                    className="btn btn-primary btn-sm"
+                                    className="btn btn-primary w-100"
                                     onClick={handleGeneratePreview}
-                                    disabled={!startDate || !endDate}
+                                    disabled={!startDate || !endDate || loading}
                                 >
-                                    Generate Report
+                                    {loading ? 'Generating...' : 'Generate Preview'}
                                 </button>
                             </div>
+
+                            {error && (
+                                <div className="alert alert-danger mt-3" role="alert">
+                                    {error}
+                                </div>
+                            )}
 
                             {generated && (
                                 <>
@@ -312,7 +247,14 @@ function Content() {
                                             Report Summary
                                         </span>
 
-                                        <div className="report-preview shadow">
+                                        <div className="report-preview" style={{
+                                            padding: '20px',
+                                            backgroundColor: '#fdfdfd',
+                                            border: '1px solid #eef2ec',
+                                            borderRadius: '8px',
+                                            overflowX: 'auto',
+                                            maxWidth: '100%'
+                                        }}>
                                             {reportType === 'income' && (
                                                 <>
                                                     <h6 className="fw-bold mb-2">
@@ -330,8 +272,8 @@ function Content() {
                                                             </tr>
                                                         </thead>
                                                         <tbody>
-                                                            {filteredExpenses.length ===
-                                                            0 ? (
+                                                            {incomeData.length ===
+                                                                0 ? (
                                                                 <tr>
                                                                     <td
                                                                         colSpan={
@@ -348,27 +290,38 @@ function Content() {
                                                                     </td>
                                                                 </tr>
                                                             ) : (
-                                                                filteredExpenses.map(
+                                                                incomeData.map(
                                                                     (e) => (
                                                                         <tr
                                                                             key={
-                                                                                e.id
+                                                                                e.obr_id
                                                                             }
                                                                         >
                                                                             <td>
                                                                                 {
-                                                                                    e.description
+                                                                                    e.description || e.purpose || e.particulars
                                                                                 }
                                                                             </td>
-                                                                            <td className="text-end">
+                                                                            <td className="text-end fw-semibold">
                                                                                 ₱{' '}
-                                                                                {e.amount.toLocaleString()}
+                                                                                {Number(e.amount || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                                             </td>
                                                                         </tr>
                                                                     ),
                                                                 )
                                                             )}
                                                         </tbody>
+                                                        {incomeData.length > 0 && (
+                                                            <tfoot>
+                                                                <tr className="fw-bold bg-light">
+                                                                    <td>Total Expenses</td>
+                                                                    <td className="text-end text-primary">
+                                                                        ₱{' '}
+                                                                        {totalExpenses.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                                                    </td>
+                                                                </tr>
+                                                            </tfoot>
+                                                        )}
                                                     </table>
                                                 </>
                                             )}
@@ -388,8 +341,8 @@ function Content() {
                                                             </tr>
                                                         </thead>
                                                         <tbody>
-                                                            {filteredAssets.length ===
-                                                            0 ? (
+                                                            {balanceData.length ===
+                                                                0 ? (
                                                                 <tr>
                                                                     <td
                                                                         colSpan={
@@ -406,33 +359,38 @@ function Content() {
                                                                     </td>
                                                                 </tr>
                                                             ) : (
-                                                                filteredAssets.map(
-                                                                    (a) => {
-                                                                        const dep =
-                                                                            computeDep(
-                                                                                a,
-                                                                            )
-                                                                        return (
-                                                                            <tr
-                                                                                key={
-                                                                                    a.id
+                                                                balanceData.map(
+                                                                    (a) => (
+                                                                        <tr
+                                                                            key={
+                                                                                a.asset_id
+                                                                            }
+                                                                        >
+                                                                            <td>
+                                                                                {
+                                                                                    a.name
                                                                                 }
-                                                                            >
-                                                                                <td>
-                                                                                    {
-                                                                                        a.name
-                                                                                    }
-                                                                                </td>
-                                                                                <td className="text-end">
-                                                                                    ₱{' '}
-                                                                                    {dep.bookValue.toLocaleString()}
-                                                                                </td>
-                                                                            </tr>
-                                                                        )
-                                                                    },
+                                                                            </td>
+                                                                            <td className="text-end fw-semibold">
+                                                                                ₱{' '}
+                                                                                {Number(a.book_value || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                                                            </td>
+                                                                        </tr>
+                                                                    ),
                                                                 )
                                                             )}
                                                         </tbody>
+                                                        {balanceData.length > 0 && (
+                                                            <tfoot>
+                                                                <tr className="fw-bold bg-light">
+                                                                    <td>Total Assets (Book Value)</td>
+                                                                    <td className="text-end text-primary">
+                                                                        ₱{' '}
+                                                                        {totalAssets.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                                                    </td>
+                                                                </tr>
+                                                            </tfoot>
+                                                        )}
                                                     </table>
                                                 </>
                                             )}
@@ -443,10 +401,8 @@ function Content() {
                                                         Cash Flow Statement
                                                     </h6>
 
-                                                    {filteredExpenses.length ===
-                                                        0 &&
-                                                    filteredAssets.length ===
-                                                        0 ? (
+                                                    {incomeData.length === 0 &&
+                                                        balanceData.length === 0 ? (
                                                         <div className="text-center text-muted py-3">
                                                             No data found for
                                                             selected date range
@@ -459,7 +415,7 @@ function Content() {
                                                                 </span>
                                                                 <span>
                                                                     ₱{' '}
-                                                                    {cashInflow.toLocaleString()}
+                                                                    {Number(cashFlowData.cashInflow || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                                 </span>
                                                             </div>
                                                             <div className="cash-row">
@@ -468,7 +424,16 @@ function Content() {
                                                                 </span>
                                                                 <span>
                                                                     ₱{' '}
-                                                                    {cashOutflow.toLocaleString()}
+                                                                    {Number(cashFlowData.cashOutflow || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                                                </span>
+                                                            </div>
+                                                            <div className="cash-row fw-bold text-primary">
+                                                                <span>
+                                                                    Net Cash Flow
+                                                                </span>
+                                                                <span>
+                                                                    ₱{' '}
+                                                                    {Number(cashFlowData.netCashFlow || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                                                 </span>
                                                             </div>
                                                         </>
@@ -485,19 +450,20 @@ function Content() {
                             <h6 className="section-title">Export Settings</h6>
 
                             <span className="block-title">Format</span>
-                            <div className="format-buttons">
+                            <div className="format-options">
                                 <button
-                                    className={`btn ${format === 'pdf' ? 'btn-primary' : 'btn-outline-primary'}`}
+                                    className={`btn btn-outline-primary ${format === 'pdf' ? 'active' : ''
+                                        }`}
                                     onClick={() => setFormat('pdf')}
                                 >
                                     PDF
                                 </button>
-
                                 <button
-                                    className={`btn ${format === 'word' ? 'btn-primary' : 'btn-outline-primary'}`}
-                                    onClick={() => setFormat('word')}
+                                    className={`btn btn-outline-primary ${format === 'excel' ? 'active' : ''
+                                        }`}
+                                    onClick={() => setFormat('excel')}
                                 >
-                                    Word
+                                    Excel
                                 </button>
                             </div>
 
@@ -544,9 +510,9 @@ function Content() {
                                 <button
                                     className="btn btn-primary"
                                     onClick={handleDownload}
-                                    disabled={!generated}
+                                    disabled={!generated || loading}
                                 >
-                                    Download File
+                                    {loading ? 'Downloading...' : 'Download File'}
                                 </button>
                             </div>
                         </div>
