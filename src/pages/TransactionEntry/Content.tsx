@@ -55,6 +55,14 @@ function Content() {
     const [obrLineItems, setObrLineItems] = useState<ObrLineItem[]>([])
     const [totalAmount, setTotalAmount] = useState(0)
 
+    const formatMoney = (value: number | string) => {
+        const num = Number(value) || 0
+        return num.toLocaleString('en-PH', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+        })
+    }
+
     const [formData, setFormData] = useState({
         jevDate: new Date().toISOString().split('T')[0],
         debitAmount: '0.00',
@@ -211,36 +219,50 @@ function Content() {
                                 <div className="obr-details-section mb-4 p-3 border rounded">
                                     <div className="d-flex justify-content-between align-items-center mb-3">
                                         <h6 className="mb-0">Obligation Request Details</h6>
-                                        <span className="badge bg-primary">{selectedObligation.obr_id}</span>
+                                        <div className="obr-number-badge">
+                                            <i className="bi bi-hash"></i>
+                                            {selectedObligation.obr_id}
+                                        </div>
                                     </div>
 
-                                    <div className="row g-3 mb-3">
+                                    <div className="row g-3 mb-2">
                                         <div className="col-md-4">
                                             <label className="text-muted small">Department</label>
-                                            <div>{selectedObligation.dept_name}</div>
+                                            <div className="fw-semibold">{selectedObligation.dept_name}</div>
                                         </div>
+
                                         <div className="col-md-4">
                                             <label className="text-muted small">Fund</label>
-                                            <div>{selectedObligation.fund_name}</div>
+                                            <div className="fw-semibold">{selectedObligation.fund_name}</div>
                                         </div>
+
                                         <div className="col-md-4">
                                             <label className="text-muted small">Address</label>
-                                            <div>{selectedObligation.address || 'N/A'}</div>
+                                            <div className="fw-semibold">{selectedObligation.address || 'N/A'}</div>
                                         </div>
                                     </div>
 
                                     <div className="row g-3 mb-3">
-                                        <div className="col-md-6">
+                                        <div className="col-md-4">
                                             <label className="text-muted small">MFO/PAP Code</label>
-                                            <div>{selectedObligation.mfo_pap}</div>
+                                            <div className="fw-semibold">{selectedObligation.mfo_pap}</div>
                                         </div>
-                                        <div className="col-md-3">
+
+                                        <div className="col-md-4">
                                             <label className="text-muted small">Total Obligation</label>
-                                            <div className="fw-bold">₱{Number(selectedObligation.amount).toLocaleString()}</div>
+                                            <div className="amount-value">
+                                                ₱{formatMoney(selectedObligation.amount)}
+                                            </div>
                                         </div>
-                                        <div className="col-md-3">
-                                            <label className="text-muted small text-danger fw-bold">Remaining Balance</label>
-                                            <div className="text-danger fw-bold fs-5">₱{Number(selectedObligation.remaining_balance ?? selectedObligation.amount).toLocaleString()}</div>
+
+                                        <div className="col-md-4 text-end">
+                                            <div className="text-muted small text-danger fw-bold mb-1">
+                                                Remaining Balance
+                                            </div>
+
+                                            <div className="fw-bold text-danger fs-4">
+                                                ₱{formatMoney(selectedObligation.remaining_balance ?? selectedObligation.amount)}
+                                            </div>
                                         </div>
                                     </div>
 
@@ -258,7 +280,7 @@ function Content() {
                                                     <tr key={i}>
                                                         <td>{item.particulars}</td>
                                                         <td>{item.uacs_code}</td>
-                                                        <td className="text-end">₱{item.amount.toLocaleString()}</td>
+                                                        <td className="text-end">₱{formatMoney(item.amount)}</td>
                                                     </tr>
                                                 ))}
                                             </tbody>
@@ -270,118 +292,165 @@ function Content() {
                             <form className="unified-form mt-4">
                                 {selectedObligation && (
                                     <>
-                                        <div className="form-group-modern mb-3">
-                                            <label className="form-label-modern">JEV Date</label>
-                                            <input type="date" name="jevDate" className="form-control" value={formData.jevDate} onChange={(e) => setFormData({ ...formData, jevDate: e.target.value })} />
-                                        </div>
+                                        <div className="jev-layout">
 
-                                        <div className="alert alert-light border mb-3">
-                                            <div className="d-flex justify-content-between align-items-center mb-2">
-                                                <span className="text-muted small">Total Amount from OBR:</span>
-                                                <strong className="text-success">₱{totalAmount.toLocaleString('en-US', { minimumFractionDigits: 2 })}</strong>
-                                            </div>
-                                            <div className="d-flex justify-content-between align-items-center">
-                                                <span className="text-muted small">Remaining to Allocate:</span>
-                                                <strong className={`${totalAmount - (parseFloat(formData.debitAmount) || 0) - (parseFloat(formData.creditAmount) || 0) < 0 ? 'text-danger' : 'text-primary'}`}>
-                                                    ₱{(totalAmount - (parseFloat(formData.debitAmount) || 0) - (parseFloat(formData.creditAmount) || 0)).toLocaleString('en-US', { minimumFractionDigits: 2 })}
-                                                    <span className="ms-2 badge bg-secondary">{(((totalAmount - (parseFloat(formData.debitAmount) || 0) - (parseFloat(formData.creditAmount) || 0)) / totalAmount) * 100).toFixed(1)}%</span>
-                                                </strong>
-                                            </div>
-                                            <div className="d-flex justify-content-between align-items-center mt-2 pt-2 border-top">
-                                                <span className="text-muted small">Debit / Credit Computation:</span>
+                                            {/* LEFT SIDE */}
+                                            <div className="jev-left">
 
-                                                <div className="text-end">
-                                                    <div className="small">
-                                                        Debit:
-                                                        <strong className="ms-1 text-success">
-                                                            ₱{(parseFloat(formData.debitAmount) || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
-                                                        </strong>
+                                                {/* JEV DATE */}
+                                                <div className="form-group-modern compact mb-2">
+                                                    <label className="form-label-modern">JEV Date</label>
+                                                    <input
+                                                        type="date"
+                                                        name="jevDate"
+                                                        className="form-control"
+                                                        value={formData.jevDate}
+                                                        onChange={(e) => setFormData({ ...formData, jevDate: e.target.value })}
+                                                    />
+                                                </div>
+
+                                                {/* DEBIT & CREDIT INPUTS */}
+                                                <div className="row g-2">
+
+                                                    <div className="col-12">
+                                                        <div className="form-group-modern">
+                                                            <label className="form-label-modern">Debit Amount</label>
+                                                            <input
+                                                                type="number"
+                                                                name="debitAmount"
+                                                                className="form-control"
+                                                                placeholder="0.00"
+                                                                value={formData.debitAmount}
+                                                                onChange={(e) => {
+                                                                    const value = parseFloat(e.target.value) || 0
+                                                                    const remaining = totalAmount - (parseFloat(formData.creditAmount) || 0)
+                                                                    if (value <= remaining) {
+                                                                        setFormData({ ...formData, debitAmount: e.target.value })
+                                                                    }
+                                                                }}
+                                                                step="0.01"
+                                                                min="0"
+                                                                max={totalAmount - (parseFloat(formData.creditAmount) || 0)}
+                                                            />
+                                                            <small className="text-muted">
+                                                                Available: ₱{(totalAmount - (parseFloat(formData.creditAmount) || 0))
+                                                                    .toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                            </small>
+                                                        </div>
                                                     </div>
 
-                                                    <div className="small">
-                                                        Credit:
-                                                        <strong className="ms-1 text-primary">
-                                                            ₱{(parseFloat(formData.creditAmount) || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
-                                                        </strong>
+                                                    <div className="col-12">
+                                                        <div className="form-group-modern">
+                                                            <label className="form-label-modern">Credit Amount</label>
+                                                            <input
+                                                                type="number"
+                                                                name="creditAmount"
+                                                                className="form-control"
+                                                                placeholder="0.00"
+                                                                value={formData.creditAmount}
+                                                                onChange={(e) => {
+                                                                    const value = parseFloat(e.target.value) || 0
+                                                                    const remaining = totalAmount - (parseFloat(formData.debitAmount) || 0)
+                                                                    if (value <= remaining) {
+                                                                        setFormData({ ...formData, creditAmount: e.target.value })
+                                                                    }
+                                                                }}
+                                                                step="0.01"
+                                                                min="0"
+                                                                max={totalAmount - (parseFloat(formData.debitAmount) || 0)}
+                                                            />
+                                                            <small className="text-muted">
+                                                                Available: ₱{(totalAmount - (parseFloat(formData.debitAmount) || 0))
+                                                                    .toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                            </small>
+                                                        </div>
                                                     </div>
 
-                                                    <div className="small">
-                                                        Difference:
+                                                </div>
+
+                                            </div>
+
+
+                                            {/* RIGHT SIDE */}
+                                            <div className="jev-right">
+
+                                                {/* OBR SUMMARY */}
+                                                <div className="alert alert-light border mb-3">
+
+                                                    <div className="d-flex justify-content-between align-items-center mb-2">
+                                                        <span className="text-muted small">Total Amount from OBR:</span>
+                                                        <strong className="text-success">₱{formatMoney(totalAmount)}</strong>
+                                                    </div>
+
+                                                    <div className="d-flex justify-content-between align-items-center">
+                                                        <span className="text-muted small">Remaining to Allocate:</span>
                                                         <strong
-                                                            className={`ms-1 ${(parseFloat(formData.debitAmount) || 0) === (parseFloat(formData.creditAmount) || 0)
-                                                                ? 'text-success'
-                                                                : 'text-danger'
+                                                            className={`${totalAmount - (parseFloat(formData.debitAmount) || 0) - (parseFloat(formData.creditAmount) || 0) < 0
+                                                                ? 'text-danger'
+                                                                : 'text-primary'
                                                                 }`}
                                                         >
-                                                            ₱{Math.abs((parseFloat(formData.debitAmount) || 0) - (parseFloat(formData.creditAmount) || 0)).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                            ₱{(totalAmount - (parseFloat(formData.debitAmount) || 0) - (parseFloat(formData.creditAmount) || 0))
+                                                                .toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                            <span className="ms-2 badge bg-secondary">
+                                                                {(((totalAmount - (parseFloat(formData.debitAmount) || 0) - (parseFloat(formData.creditAmount) || 0)) / totalAmount) * 100).toFixed(1)}%
+                                                            </span>
                                                         </strong>
-
-                                                        <span className={`ms-2 badge ${(parseFloat(formData.debitAmount) || 0) === (parseFloat(formData.creditAmount) || 0)
-                                                            ? 'bg-success'
-                                                            : 'bg-danger'
-                                                            }`}>
-                                                            {(parseFloat(formData.debitAmount) || 0) === (parseFloat(formData.creditAmount) || 0)
-                                                                ? 'Balanced'
-                                                                : 'Not Balanced'}
-                                                        </span>
                                                     </div>
                                                 </div>
-                                            </div>
-                                        </div>
 
-                                        <div className="row g-3 mb-3">
-                                            <div className="col-md-6">
-                                                <div className="form-group-modern">
-                                                    <label className="form-label-modern">Debit Amount</label>
-                                                    <input
-                                                        type="number"
-                                                        name="debitAmount"
-                                                        className="form-control"
-                                                        placeholder="0.00"
-                                                        value={formData.debitAmount}
-                                                        onChange={(e) => {
-                                                            const value = parseFloat(e.target.value) || 0
-                                                            const remaining = totalAmount - (parseFloat(formData.creditAmount) || 0)
-                                                            if (value <= remaining) {
-                                                                setFormData({ ...formData, debitAmount: e.target.value })
-                                                            }
-                                                        }}
-                                                        step="0.01"
-                                                        min="0"
-                                                        max={totalAmount - (parseFloat(formData.creditAmount) || 0)}
-                                                    />
-                                                    <small className="text-muted">
-                                                        Available: ₱{(totalAmount - (parseFloat(formData.creditAmount) || 0)).toLocaleString('en-US', { minimumFractionDigits: 2 })}
-                                                        {formData.debitAmount && parseFloat(formData.debitAmount) > 0 && <span className="ms-2 text-primary">({((parseFloat(formData.debitAmount) / totalAmount) * 100).toFixed(1)}% of total)</span>}
-                                                    </small>
+
+                                                {/* DEBIT / CREDIT COMPUTATION */}
+                                                <div className="alert alert-light border mb-0">
+                                                    <div className="small text-muted mb-2">Debit / Credit Computation:</div>
+
+                                                    <div className="d-flex justify-content-between">
+                                                        <span>Debit:</span>
+                                                        <strong className="text-success">
+                                                            ₱{(parseFloat(formData.debitAmount) || 0)
+                                                                .toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                        </strong>
+                                                    </div>
+
+                                                    <div className="d-flex justify-content-between">
+                                                        <span>Credit:</span>
+                                                        <strong className="text-primary">
+                                                            ₱{(parseFloat(formData.creditAmount) || 0)
+                                                                .toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                        </strong>
+                                                    </div>
+
+                                                    <div className="d-flex justify-content-between mt-2 pt-2 border-top">
+                                                        <span>Difference:</span>
+                                                        <div>
+                                                            <strong
+                                                                className={`${(parseFloat(formData.debitAmount) || 0) === (parseFloat(formData.creditAmount) || 0)
+                                                                    ? 'text-success'
+                                                                    : 'text-danger'
+                                                                    }`}
+                                                            >
+                                                                ₱{Math.abs(
+                                                                    (parseFloat(formData.debitAmount) || 0) -
+                                                                    (parseFloat(formData.creditAmount) || 0)
+                                                                ).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                            </strong>
+
+                                                            <span
+                                                                className={`ms-2 badge ${(parseFloat(formData.debitAmount) || 0) === (parseFloat(formData.creditAmount) || 0)
+                                                                    ? 'bg-success'
+                                                                    : 'bg-danger'
+                                                                    }`}
+                                                            >
+                                                                {(parseFloat(formData.debitAmount) || 0) === (parseFloat(formData.creditAmount) || 0)
+                                                                    ? 'Balanced'
+                                                                    : 'Not Balanced'}
+                                                            </span>
+                                                        </div>
+                                                    </div>
                                                 </div>
+
                                             </div>
-                                            <div className="col-md-6">
-                                                <div className="form-group-modern">
-                                                    <label className="form-label-modern">Credit Amount</label>
-                                                    <input
-                                                        type="number"
-                                                        name="creditAmount"
-                                                        className="form-control"
-                                                        placeholder="0.00"
-                                                        value={formData.creditAmount}
-                                                        onChange={(e) => {
-                                                            const value = parseFloat(e.target.value) || 0
-                                                            const remaining = totalAmount - (parseFloat(formData.debitAmount) || 0)
-                                                            if (value <= remaining) {
-                                                                setFormData({ ...formData, creditAmount: e.target.value })
-                                                            }
-                                                        }}
-                                                        step="0.01"
-                                                        min="0"
-                                                        max={totalAmount - (parseFloat(formData.debitAmount) || 0)}
-                                                    />
-                                                    <small className="text-muted">
-                                                        Available: ₱{(totalAmount - (parseFloat(formData.debitAmount) || 0)).toLocaleString('en-US', { minimumFractionDigits: 2 })}
-                                                        {formData.creditAmount && parseFloat(formData.creditAmount) > 0 && <span className="ms-2 text-primary">({((parseFloat(formData.creditAmount) / totalAmount) * 100).toFixed(1)}% of total)</span>}
-                                                    </small>
-                                                </div>
-                                            </div>
+
                                         </div>
 
                                         {parseFloat(formData.debitAmount) + parseFloat(formData.creditAmount) > totalAmount && (

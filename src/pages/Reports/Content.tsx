@@ -331,7 +331,7 @@ function Content() {
                                                         </thead>
                                                         <tbody>
                                                             {filteredExpenses.length ===
-                                                            0 ? (
+                                                                0 ? (
                                                                 <tr>
                                                                     <td
                                                                         colSpan={
@@ -389,7 +389,7 @@ function Content() {
                                                         </thead>
                                                         <tbody>
                                                             {filteredAssets.length ===
-                                                            0 ? (
+                                                                0 ? (
                                                                 <tr>
                                                                     <td
                                                                         colSpan={
@@ -445,7 +445,7 @@ function Content() {
 
                                                     {filteredExpenses.length ===
                                                         0 &&
-                                                    filteredAssets.length ===
+                                                        filteredAssets.length ===
                                                         0 ? (
                                                         <div className="text-center text-muted py-3">
                                                             No data found for

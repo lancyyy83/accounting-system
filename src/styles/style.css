@@ -1425,10 +1425,10 @@
   text-align: right;
 }
 .modal-body-modern .detail-item .detail-value.amount-debit {
-  color: #d32f2f;
+  color: #ff4d4f;
 }
 .modal-body-modern .detail-item .detail-value.amount-credit {
-  color: #1976d2;
+  color: #198754;
 }
 .modal-body-modern .description-box {
   background: linear-gradient(135deg, rgba(111, 171, 35, 0.05), rgba(111, 171, 35, 0.02));
@@ -1658,6 +1658,67 @@
   font-size: 0.95rem;
 }
 
+.jev-layout {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.jev-left {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.jev-right {
+  display: flex;
+  flex-direction: column;
+}
+
+.allocation-card {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 14px 16px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.amount-card {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 16px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.compact .form-control {
+  padding: 8px 12px;
+}
+
+.amount-card .form-group-modern {
+  background: rgba(25, 135, 84, 0.03);
+  padding: 12px;
+  border-radius: 10px;
+}
+
+.obr-number-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, rgba(111, 171, 35, 0.06), rgba(111, 171, 35, 0.02));
+  color: #6fab23;
+  border: 1px solid #6fab23;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  box-shadow: none;
+  letter-spacing: 0.3px;
+}
+.obr-number-badge i {
+  font-size: 1rem;
+  opacity: 0.8;
+}
+
 .obr-container {
   background: #ffffff;
   border-radius: 10px;
@@ -1845,6 +1906,19 @@
   flex: 0 0 auto;
 }
 
+.line-item-error {
+  border: 2px solid #ff4d4f !important;
+  background: rgba(255, 77, 79, 0.04);
+}
+.line-item-error .card-title {
+  color: #ff4d4f;
+}
+.line-item-error textarea,
+.line-item-error input,
+.line-item-error [class*=control] {
+  border-color: #ff4d4f !important;
+}
+
 .line-items-container::-webkit-scrollbar {
   height: 8px;
 }
@@ -1868,6 +1942,12 @@
   transform: translateY(-4px);
   box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
   border-color: rgba(111, 171, 35, 0.35);
+}
+
+.line-item-disabled {
+  pointer-events: none;
+  opacity: 0.6;
+  background: #f8f9fa;
 }
 
 .line-item-card .card-header {

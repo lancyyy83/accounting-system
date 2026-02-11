@@ -49,6 +49,7 @@ function Content() {
     const [modalContent, setModalContent] = useState({ title: '', message: '' })
     const [showFailedModal, setShowFailedModal] = useState(false)
     const [failedModalContent, setFailedModalContent] = useState({ title: '', message: '' })
+    const [lineItemErrors, setLineItemErrors] = useState<{ [key: number]: boolean }>({})
 
     const formatCurrency = (value: number | string) => {
         return Number(value || 0).toLocaleString('en-PH', {
@@ -169,6 +170,14 @@ function Content() {
             const selectedUacs = uacsOptions.find((option) => option.value === value)
             if (selectedUacs) {
                 setLineItems((prev) => prev.map((item) => (item.id === id ? { ...item, uacsCode: value, particulars: selectedUacs.objectCode } : item)))
+
+                if (lineItemErrors[id]) {
+                    setLineItemErrors((prev) => {
+                        const updated = { ...prev }
+                        delete updated[id]
+                        return updated
+                    })
+                }
                 return
             }
         }
@@ -244,7 +253,9 @@ function Content() {
             return
         }
 
-        const invalidLine = lineItems.some((item) => {
+        const newLineErrors: { [key: number]: boolean } = {}
+
+        lineItems.forEach((item) => {
             const baseInvalid =
                 !item.uacsCode ||
                 !item.description ||
@@ -255,13 +266,17 @@ function Content() {
                 formData.procurementType === 'Goods' &&
                 (!item.quantity || item.quantity <= 0)
 
-            return baseInvalid || goodsInvalid
+            if (baseInvalid || goodsInvalid) {
+                newLineErrors[item.id] = true
+            }
         })
 
-        if (invalidLine) {
+        setLineItemErrors(newLineErrors)
+
+        if (Object.keys(newLineErrors).length > 0) {
             setFailedModalContent({
-                title: 'Incomplete Line Items',
-                message: 'Please complete all line item fields before submitting.',
+                title: 'Incomplete Budget Entry',
+                message: 'Please complete all budget entries before submitting.',
             })
             setShowFailedModal(true)
             return
@@ -327,6 +342,8 @@ function Content() {
             setShowFailedModal(true)
         }
     }
+
+    const isProcurementNotSelected = !formData.procurementType
 
     return (
         <div className="page-surface p-4">
@@ -523,7 +540,7 @@ function Content() {
                                 <i className="bi bi-list-ul me-2"></i>
                                 Particulars & Amounts
                             </h6>
-                            <button type="button" className="btn btn-primary btn-sm" onClick={addLineItem}>
+                            <button type="button" className="btn btn-primary btn-sm" onClick={addLineItem} disabled={!formData.procurementType} title={!formData.procurementType ? 'Select procurement type first' : ''} >
                                 <i className="bi bi-plus-circle me-2"></i>
                                 Add Budget
                             </button>
@@ -532,8 +549,7 @@ function Content() {
                         <div className="line-items-container">
                             <div className="line-items-cards">
                                 {lineItems.map((item, index) => (
-                                    <div key={item.id} className="line-item-card">
-
+                                    <div key={item.id} className={`line-item-card  ${lineItemErrors[item.id] ? 'line-item-error' : ''}  ${!formData.procurementType ? 'line-item-disabled' : ''}`} >
                                         <div className="card-header">
                                             <div className="card-title">
                                                 <i className="bi bi-receipt"></i>
@@ -566,10 +582,7 @@ function Content() {
                                                     options={uacsOptions}
                                                     value={item.uacsCode}
                                                     onChange={(value) =>
-                                                        handleLineItemChange(item.id, 'uacsCode', value)
-                                                    }
-                                                    placeholder="Search UACS code..."
-                                                />
+                                                        handleLineItemChange(item.id, 'uacsCode', value)} placeholder="Search UACS code..." isDisabled={!formData.procurementType} />
                                             </div>
 
                                             {/* Quantity */}
@@ -581,6 +594,7 @@ function Content() {
                                                             <input
                                                                 type="number"
                                                                 className="form-control form-control-sm"
+                                                                disabled={!formData.procurementType}
                                                                 placeholder="0"
                                                                 value={item.quantity || ''}
                                                                 onChange={(e) =>
@@ -603,6 +617,7 @@ function Content() {
                                                         <input
                                                             type="number"
                                                             className="form-control form-control-sm"
+                                                            disabled={!formData.procurementType}
                                                             placeholder="0.00"
                                                             value={item.amount || ''}
                                                             onChange={(e) =>
@@ -623,6 +638,7 @@ function Content() {
                                                 <label className="form-label-modern">Description</label>
                                                 <textarea
                                                     className="form-control"
+                                                    disabled={!formData.procurementType}
                                                     placeholder="Enter detailed description..."
                                                     value={item.description || ''}
                                                     onChange={(e) =>
