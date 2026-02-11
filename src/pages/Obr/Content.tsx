@@ -83,6 +83,13 @@ function Content() {
     }, [])
 
     useEffect(() => {
+        // Fetch departments filtered by selected fund
+        if (formData.fund_id) {
+            fetchDepartmentsByFund()
+        }
+    }, [formData.fund_id])
+
+    useEffect(() => {
         if (formData.fund_id && formData.dept_id) {
             findBudgetAllocation()
         }
@@ -114,6 +121,20 @@ function Content() {
             setDepartments(data)
         } catch (error) {
             console.error('Error fetching departments:', error)
+        }
+    }
+
+    const fetchDepartmentsByFund = async () => {
+        try {
+            const params = new URLSearchParams()
+            params.append('fundId', formData.fund_id)
+            
+            const url = `http://localhost:3001/api/budget-monitoring/departments-by-fund?${params}`
+            const response = await fetch(url)
+            const data = await response.json()
+            setDepartments(data)
+        } catch (error) {
+            console.error('Error fetching departments by fund:', error)
         }
     }
 
