@@ -12,11 +12,16 @@ type AssetItem = {
     acquisition_date: number | string
     useful_life: number
     depreciation_id: number
+    salvage_value?: number | string
     // Joined fields
     jev_date?: string
+    jev_status?: number
+    obr_id?: string
     supplier?: string
     procurement_type?: string
     purpose?: string
+    obr_amount?: number | string
+    obr_status?: number
 }
 
 type RegistrationRow = {
@@ -28,6 +33,7 @@ type RegistrationRow = {
     acquisition_cost: string
     acquisition_date: string
     useful_life: string
+    salvage_value: string
 }
 
 type ProcurementJev = {
@@ -41,10 +47,10 @@ type ProcurementJev = {
 }
 
 export default function AssetRegistry() {
-    const [activeTab, setActiveTab] = useState<'master' | 'ledger' | 'procurement'>('master')
     const [selectedAsset, setSelectedAsset] = useState<AssetItem | null>(null)
     const [showModal, setShowModal] = useState(false)
     const [showRegisterModal, setShowRegisterModal] = useState(false)
+    const [isRegistering, setIsRegistering] = useState(false)
     const [procurementJevs, setProcurementJevs] = useState<ProcurementJev[]>([])
     const [loadingProcurement, setLoadingProcurement] = useState(false)
     const [assets, setAssets] = useState<AssetItem[]>([])
@@ -124,6 +130,7 @@ export default function AssetRegistry() {
                         acquisition_cost: String(unitCost),
                         acquisition_date: obr ? new Date(obr.jev_date).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
                         useful_life: '5',
+                        salvage_value: String(unitCost * 0.1),
                     })
                 }
             })
@@ -151,11 +158,13 @@ export default function AssetRegistry() {
         }
 
         try {
+            setIsRegistering(true)
             const formattedAssets = registrationRows.map((row) => ({
                 ...row,
                 acquisition_cost: Number(row.acquisition_cost),
-                acquisition_date: row.acquisition_date,
+                acquisition_date: new Date(row.acquisition_date).getTime(),
                 useful_life: Number(row.useful_life),
+                salvage_value: Number(row.salvage_value),
             }))
 
             const response = await fetch('http://localhost:3001/api/assets/register-bulk', {
@@ -171,15 +180,20 @@ export default function AssetRegistry() {
             if (data.success) {
                 alert(`${data.assets.length} assets registered successfully`)
                 setShowRegisterModal(false)
-                fetchAssets()
-                setSelectedObrId('')
                 setRegistrationRows([])
+                setSelectedObrId('')
+                setObrSearchTerm('')
+                setShowObrDropdown(false)
+                fetchAssets()
+                fetchEligibleObrs()
             } else {
                 alert('Error registering assets: ' + data.error)
             }
         } catch (error) {
             console.error('Error registering assets:', error)
             alert('Error registering assets')
+        } finally {
+            setIsRegistering(false)
         }
     }
 
@@ -192,7 +206,7 @@ export default function AssetRegistry() {
     function computeDepreciation(asset: AssetItem) {
         const cost = Number(asset.acquisition_cost)
         const usefulLife = Number(asset.useful_life)
-        const salvageValue = cost * 0.1 // Default 10% salvage value
+        const salvageValue = asset.salvage_value !== undefined ? Number(asset.salvage_value) : cost * 0.1
 
         const depreciableAmount = cost - salvageValue
         const annualDepreciation = depreciableAmount / usefulLife
@@ -225,196 +239,51 @@ export default function AssetRegistry() {
                         <h5 className="mb-0 fw-bold">Asset Registry</h5>
                         <small className="text-muted">Manage Company-owned Assets and Details</small>
                     </div>
-                    {activeTab === 'master' && (
-                        <button className="btn btn-primary" onClick={() => setShowRegisterModal(true)}>
-                            Register New Asset
-                        </button>
-                    )}
-                </div>
-
-                <div className="asset-tabs mb-4">
-                    <button className={`tab-btn ${activeTab === 'master' ? 'active' : ''}`} onClick={() => setActiveTab('master')}>
-                        Asset Master List
-                    </button>
-
-                    <button className={`tab-btn ${activeTab === 'ledger' ? 'active' : ''}`} onClick={() => setActiveTab('ledger')}>
-                        Depreciation Ledger
-                    </button>
-
-                    <button className={`tab-btn ${activeTab === 'procurement' ? 'active' : ''}`} onClick={() => setActiveTab('procurement')}>
-                        Procurement List
+                    <button className="btn btn-primary" onClick={() => setShowRegisterModal(true)}>
+                        Register New Asset
                     </button>
                 </div>
 
-                {activeTab === 'master' && (
-                    <div className="table-responsive">
-                        <table className="table align-middle">
-                            <thead className="table-header-green">
+                <div className="table-responsive">
+                    <table className="table align-middle">
+                        <thead className="table-header-green">
+                            <tr>
+                                <th>Asset ID</th>
+                                <th>Particulars</th>
+                                <th>Description</th>
+                                <th>Serial No.</th>
+                                <th>Location</th>
+                                <th>Custodian</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {loadingAssets ? (
                                 <tr>
-                                    <th>Asset ID</th>
-                                    <th>Particulars</th>
-                                    <th>Description</th>
-                                    <th>Serial No.</th>
-                                    <th>Location</th>
-                                    <th>Custodian</th>
+                                    <td colSpan={6} className="text-center py-4 text-muted">
+                                        Loading assets...
+                                    </td>
                                 </tr>
-                            </thead>
-                            <tbody>
-                                {loadingAssets ? (
-                                    <tr>
-                                        <td colSpan={6} className="text-center py-4 text-muted">
-                                            Loading assets...
-                                        </td>
-                                    </tr>
-                                ) : assets.length === 0 ? (
-                                    <tr>
-                                        <td colSpan={6} className="text-center py-4 text-muted">
-                                            No assets found in the registry.
-                                        </td>
-                                    </tr>
-                                ) : (
-                                    assets.map((asset) => (
-                                        <tr key={asset.asset_id} className={selectedAsset?.asset_id === asset.asset_id ? 'selected-row' : ''} onClick={() => setSelectedAsset(asset)}>
-                                            <td className="fw-medium">{asset.asset_id}</td>
-                                            <td>{asset.asset_name}</td>
-                                            <td>{asset.description}</td>
-                                            <td className="text-muted">{asset.serialno}</td>
-                                            <td className="text-muted">{asset.location}</td>
-                                            <td>{asset.custodian}</td>
-                                        </tr>
-                                    ))
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
-                )}
-
-                {activeTab === 'ledger' && (
-                    <div className="table-responsive">
-                        <table className="table align-middle">
-                            <thead className="table-header-green">
+                            ) : assets.length === 0 ? (
                                 <tr>
-                                    <th>Asset ID</th>
-                                    <th>Particulars</th>
-                                    <th>Cost</th>
-                                    <th>Salvage (Est.)</th>
-                                    <th>Life</th>
-                                    <th>Annual Depreciation</th>
-                                    <th>Accumulated</th>
-                                    <th>Book Value</th>
+                                    <td colSpan={6} className="text-center py-4 text-muted">
+                                        No assets found in the registry.
+                                    </td>
                                 </tr>
-                            </thead>
-                            <tbody>
-                                {loadingAssets ? (
-                                    <tr>
-                                        <td colSpan={8} className="text-center py-4 text-muted">
-                                            Loading depreciation data...
-                                        </td>
+                            ) : (
+                                assets.map((asset) => (
+                                    <tr key={asset.asset_id} className={selectedAsset?.asset_id === asset.asset_id ? 'selected-row' : ''} onClick={() => setSelectedAsset(asset)}>
+                                        <td className="fw-medium">{asset.asset_id}</td>
+                                        <td>{asset.asset_name}</td>
+                                        <td>{asset.description}</td>
+                                        <td className="text-muted">{asset.serialno}</td>
+                                        <td className="text-muted">{asset.location}</td>
+                                        <td>{asset.custodian}</td>
                                     </tr>
-                                ) : assets.length === 0 ? (
-                                    <tr>
-                                        <td colSpan={8} className="text-center py-4 text-muted">
-                                            No assets found for depreciation.
-                                        </td>
-                                    </tr>
-                                ) : (
-                                    assets.map((asset) => {
-                                        const dep = computeDepreciation(asset)
-
-                                        return (
-                                            <tr key={asset.asset_id}>
-                                                <td className="fw-medium">{asset.asset_id}</td>
-                                                <td>{asset.asset_name}</td>
-
-                                                <td>₱ {dep.cost.toLocaleString()}</td>
-                                                <td className="text-muted">₱ {dep.salvageValue.toLocaleString()}</td>
-
-                                                <td className="text-muted">{asset.useful_life} yrs</td>
-
-                                                <td>
-                                                    ₱{' '}
-                                                    {dep.annualDepreciation.toLocaleString(undefined, {
-                                                        maximumFractionDigits: 0,
-                                                    })}
-                                                </td>
-
-                                                <td>
-                                                    ₱{' '}
-                                                    {dep.accumulatedDepreciation.toLocaleString(undefined, {
-                                                        maximumFractionDigits: 0,
-                                                    })}
-                                                </td>
-
-                                                <td className="fw-semibold">
-                                                    ₱{' '}
-                                                    {dep.bookValue.toLocaleString(undefined, {
-                                                        maximumFractionDigits: 0,
-                                                    })}
-                                                </td>
-                                            </tr>
-                                        )
-                                    })
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
-                )}
-
-                {activeTab === 'procurement' && (
-                    <div className="table-responsive">
-                        <table className="table align-middle">
-                            <thead className="table-header-green">
-                                <tr>
-                                    <th>JEV ID / Date</th>
-                                    <th>Reference OBR</th>
-                                    <th>Payee</th>
-                                    <th>Procurement Type</th>
-                                    <th>Purpose</th>
-                                    <th className="text-end">Amount</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {loadingProcurement ? (
-                                    <tr>
-                                        <td colSpan={6} className="text-center py-4 text-muted">
-                                            Loading procurement data...
-                                        </td>
-                                    </tr>
-                                ) : procurementJevs.length === 0 ? (
-                                    <tr>
-                                        <td colSpan={6} className="text-center py-4 text-muted">
-                                            No procurement items found.
-                                        </td>
-                                    </tr>
-                                ) : (
-                                    procurementJevs.map((jev) => (
-                                        <tr key={jev.jev_id}>
-                                            <td>
-                                                <div className="fw-medium text-dark">{jev.jev_id}</div>
-                                                <div className="text-muted small" style={{ fontSize: '11px' }}>
-                                                    {new Date(jev.jev_date).toLocaleDateString()}
-                                                </div>
-                                            </td>
-                                            <td>
-                                                <span className="type-badge">{jev.obr_id}</span>
-                                            </td>
-                                            <td>{jev.payee}</td>
-                                            <td>
-                                                <span className={`badge ${jev.procurement_type === 'Goods' ? 'badge-success' : 'badge-secondary'}`}>{jev.procurement_type}</span>
-                                            </td>
-                                            <td>
-                                                <div className="text-truncate" style={{ maxWidth: '250px' }} title={jev.purpose}>
-                                                    {jev.purpose}
-                                                </div>
-                                            </td>
-                                            <td className="text-end fw-bold">₱ {Number(jev.total_amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                                        </tr>
-                                    ))
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
-                )}
+                                ))
+                            )}
+                        </tbody>
+                    </table>
+                </div>
 
                 <div className="d-flex justify-content-end gap-2 mt-3">
                     <button
@@ -429,11 +298,9 @@ export default function AssetRegistry() {
                         <i className="bi bi-arrow-clockwise"></i>
                     </button>
 
-                    {activeTab === 'master' && (
-                        <button className="btn btn-outline-primary" disabled={!selectedAsset} onClick={() => setShowModal(true)}>
-                            View Property Card
-                        </button>
-                    )}
+                    <button className="btn btn-outline-primary" disabled={!selectedAsset} onClick={() => setShowModal(true)}>
+                        View Property Card
+                    </button>
                 </div>
             </div>
 
@@ -541,10 +408,11 @@ export default function AssetRegistry() {
                                                         <th style={{ width: '180px' }}>Particulars</th>
                                                         <th style={{ width: '180px' }}>Description</th>
                                                         <th style={{ width: '150px' }}>Serial No.</th>
-                                                        <th style={{ width: '150px' }}>Location</th>
-                                                        <th style={{ width: '150px' }}>Custodian</th>
-                                                        <th style={{ width: '120px' }}>Cost</th>
-                                                        <th style={{ width: '130px' }}>Acq. Date</th>
+                                                        <th style={{ width: '130px' }}>Location</th>
+                                                        <th style={{ width: '130px' }}>Custodian</th>
+                                                        <th style={{ width: '110px' }}>Cost</th>
+                                                        <th style={{ width: '110px' }}>Salvage</th>
+                                                        <th style={{ width: '120px' }}>Acq. Date</th>
                                                         <th style={{ width: '80px' }}>Life</th>
                                                     </tr>
                                                 </thead>
@@ -570,6 +438,9 @@ export default function AssetRegistry() {
                                                                 <input type="number" className="form-control form-control-sm text-end bg-light" readOnly value={row.acquisition_cost} />
                                                             </td>
                                                             <td>
+                                                                <input type="number" className="form-control form-control-sm text-end" required value={row.salvage_value} onChange={(e) => updateRow(index, 'salvage_value', e.target.value)} />
+                                                            </td>
+                                                            <td>
                                                                 <input type="date" className="form-control form-control-sm bg-light" readOnly value={row.acquisition_date} />
                                                             </td>
                                                             <td>
@@ -584,8 +455,15 @@ export default function AssetRegistry() {
                                 )}
 
                                 <div className="mt-4 d-flex gap-2">
-                                    <button type="submit" className="btn btn-primary flex-grow-1" disabled={!selectedObrId || registrationRows.length === 0 || loadingParticulars}>
-                                        Register {registrationRows.length} Asset{registrationRows.length !== 1 ? 's' : ''}
+                                    <button type="submit" className="btn btn-primary flex-grow-1" disabled={!selectedObrId || registrationRows.length === 0 || loadingParticulars || isRegistering}>
+                                        {isRegistering ? (
+                                            <>
+                                                <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                                Registering...
+                                            </>
+                                        ) : (
+                                            `Register ${registrationRows.length} Asset${registrationRows.length !== 1 ? 's' : ''}`
+                                        )}
                                     </button>
                                     <button
                                         type="button"
@@ -626,16 +504,46 @@ export default function AssetRegistry() {
                         </div>
 
                         <div className="asset-modal-body">
+                            <h6 className="section-title small fw-bold text-primary mb-3 border-bottom pb-1">Asset Information</h6>
+                            <Detail label="Asset ID" value={selectedAsset.asset_id} />
                             <Detail label="Particulars" value={selectedAsset.asset_name} />
                             <Detail label="Description" value={selectedAsset.description || 'N/A'} />
                             <Detail label="Serial Number" value={selectedAsset.serialno} />
-                            <Detail label="JEV Reference" value={selectedAsset.jev_id} />
-                            <Detail label="Supplier" value={selectedAsset.supplier || 'N/A'} />
                             <Detail label="Location" value={selectedAsset.location} />
                             <Detail label="Custodian" value={selectedAsset.custodian} />
                             <Detail label="Acquisition Date" value={parseDate(selectedAsset.acquisition_date).toLocaleDateString()} />
+
+                            <h6 className="section-title small fw-bold text-primary mt-4 mb-3 border-bottom pb-1">Financial Basics</h6>
                             <Detail label="Acquisition Cost" value={`₱ ${Number(selectedAsset.acquisition_cost).toLocaleString()}`} />
+                            <Detail label="Salvage Value" value={`₱ ${Number(selectedAsset.salvage_value || 0).toLocaleString()}`} />
                             <Detail label="Useful Life" value={`${selectedAsset.useful_life} years`} />
+
+                            <h6 className="section-title small fw-bold text-primary mt-4 mb-3 border-bottom pb-1">Current Depreciation Status</h6>
+                            {(() => {
+                                const dep = computeDepreciation(selectedAsset)
+                                return (
+                                    <>
+                                        <Detail label="Annual Depreciation" value={`₱ ${dep.annualDepreciation.toLocaleString(undefined, { maximumFractionDigits: 2 })}`} />
+                                        <Detail label="Accumulated Depreciation" value={`₱ ${dep.accumulatedDepreciation.toLocaleString(undefined, { maximumFractionDigits: 2 })}`} />
+                                        <Detail label="Years of Use" value={`${dep.yearsUsed} year${dep.yearsUsed !== 1 ? 's' : ''}`} />
+                                        <div className="detail-row mt-2 pt-2 border-top">
+                                            <span className="fw-bold text-dark">Current Book Value</span>
+                                            <span className="fw-bold text-success" style={{ fontSize: '1.1rem' }}>
+                                                ₱ {dep.bookValue.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+                                            </span>
+                                        </div>
+                                    </>
+                                )
+                            })()}
+
+                            <h6 className="section-title small fw-bold text-primary mt-4 mb-3 border-bottom pb-1">Procurement Context (OBR/JEV)</h6>
+                            <Detail label="JEV Reference" value={selectedAsset.jev_id} />
+                            <Detail label="JEV Date" value={selectedAsset.jev_date ? new Date(selectedAsset.jev_date).toLocaleDateString() : 'N/A'} />
+                            <Detail label="OBR ID" value={selectedAsset.obr_id || 'N/A'} />
+                            <Detail label="Supplier/Payee" value={selectedAsset.supplier || 'N/A'} />
+                            <Detail label="Procurement Type" value={selectedAsset.procurement_type || 'N/A'} />
+                            <Detail label="Purpose" value={selectedAsset.purpose || 'N/A'} />
+                            <Detail label="Total OBR Amount" value={selectedAsset.obr_amount ? `₱ ${Number(selectedAsset.obr_amount).toLocaleString()}` : 'N/A'} />
                         </div>
 
                         <div className="asset-modal-footer">
