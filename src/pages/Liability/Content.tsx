@@ -43,6 +43,10 @@ function Content() {
     const [uacsOptions, setUacsOptions] = useState<UacsOption[]>([])
     const [fundClusterOptions, setFundClusterOptions] = useState<FundClusterOption[]>([])
     const [programProjectOptions, setProgramProjectOptions] = useState<ProgramProjectOption[]>([])
+    const [funds, setFunds] = useState<any[]>([])
+    const [departments, setDepartments] = useState<any[]>([])
+    const [selectedFundId, setSelectedFundId] = useState('')
+    const [selectedDeptId, setSelectedDeptId] = useState('')
 
     const loadExcelData = async () => {
         const uacsData = await parseUacsExcel(uacsFile)
@@ -98,6 +102,29 @@ function Content() {
         }
     }
 
+    const fetchFunds = async () => {
+        try {
+            const response = await fetch('http://localhost:3001/api/funds')
+            const data = await response.json()
+            setFunds(data)
+        } catch (error) {
+            console.error('Error fetching funds:', error)
+        }
+    }
+
+    const fetchDepartments = async () => {
+        try {
+            const params = new URLSearchParams()
+            if (selectedFundId) params.append('fundId', selectedFundId)
+
+            const response = await fetch(`http://localhost:3001/api/budget-monitoring/departments-by-fund?${params}`)
+            const data = await response.json()
+            setDepartments(data)
+        } catch (error) {
+            console.error('Error fetching departments:', error)
+        }
+    }
+
     const handlePayLiability = async (lineId: number) => {
         if (!window.confirm('Are you sure you want to mark this liability as paid?')) return
 
@@ -120,10 +147,29 @@ function Content() {
     useEffect(() => {
         fetchLiabilities()
         loadExcelData()
+        fetchFunds()
+        fetchDepartments()
     }, [])
 
+    useEffect(() => {
+        fetchDepartments()
+        setSelectedDeptId('')
+    }, [selectedFundId])
+
+    const filteredLiabilities = liabilities.filter(lib => {
+        const fundMatch = selectedFundId
+            ? lib.fund_name === funds.find(f => String(f.fund_id) === selectedFundId)?.fund_name
+            : true
+
+        const deptMatch = selectedDeptId
+            ? lib.dept_name === departments.find(d => d.dept_id === selectedDeptId)?.dept_name
+            : true
+
+        return fundMatch && deptMatch
+    })
+
     return (
-        <div className="p-4">
+        <div className="budget-monitoring p-4">
             <div className="d-flex justify-content-between align-items-center mb-4">
                 <div>
                     <h4 className="fw-bold mb-0 text-dark">Active Liabilities</h4>
@@ -132,6 +178,46 @@ function Content() {
                 <div className="d-flex align-items-center gap-3">
                     <div className="badge-tab px-3 py-2 rounded-pill shadow-sm">Total Unpaid: ₱{liabilities.reduce((sum, l) => sum + Number(l.credit), 0).toLocaleString()}</div>
                 </div>
+            </div>
+
+            <div className="d-flex align-items-end gap-3 mb-3 flex-wrap px-4">
+
+                <div className="filter-group">
+                    <label className="filter-label">
+                        <i className="bi bi-wallet2 me-1"></i> Fund
+                    </label>
+                    <select
+                        className="filter-select"
+                        value={selectedFundId}
+                        onChange={(e) => setSelectedFundId(e.target.value)}
+                    >
+                        <option value="">All Funds</option>
+                        {funds.map((fund) => (
+                            <option key={fund.fund_id} value={fund.fund_id}>
+                                {fund.fund_name}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+
+                <div className="filter-group">
+                    <label className="filter-label">
+                        <i className="bi bi-building me-1"></i> Department
+                    </label>
+                    <select
+                        className="filter-select"
+                        value={selectedDeptId}
+                        onChange={(e) => setSelectedDeptId(e.target.value)}
+                    >
+                        <option value="">All Departments</option>
+                        {departments.map((dept) => (
+                            <option key={dept.dept_id} value={dept.dept_id}>
+                                {dept.dept_name}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+
             </div>
 
             <div className="approval-queue shadow-main">
@@ -155,14 +241,14 @@ function Content() {
                                         <span className="text-muted">Loading liabilities...</span>
                                     </td>
                                 </tr>
-                            ) : liabilities.length === 0 ? (
+                            ) : filteredLiabilities.length === 0 ? (
                                 <tr>
                                     <td colSpan={6} className="text-center py-5 text-muted">
                                         No active liabilities found.
                                     </td>
                                 </tr>
                             ) : (
-                                liabilities.map((lib) => (
+                                filteredLiabilities.map((lib) => (
                                     <tr key={lib.line_id}>
                                         <td className="px-4">
                                             <div className="fw-semibold text-dark">{lib.jev_id}</div>

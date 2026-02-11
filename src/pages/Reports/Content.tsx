@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import SuccessModal from '../../components/SuccessModal'
 
 type BudgetItem = {
     id: number
@@ -171,10 +172,9 @@ const assets: AssetItem[] = [
 ]
 
 function Content() {
-    const [reportType, setReportType] = useState<'income' | 'balance' | 'cash'>(
-        'income',
-    )
+    const [reportType, setReportType] = useState<'income' | 'balance' | 'cash'>('income',)
     const [generated, setGenerated] = useState(false)
+    const [showDownloadModal, setShowDownloadModal] = useState(false)
 
     const [startDate, setStartDate] = useState('')
     const [endDate, setEndDate] = useState('')
@@ -221,11 +221,7 @@ function Content() {
     }
 
     function handleDownload() {
-        const fileType = format === 'pdf' ? 'pdf' : 'docx'
-        const name = reportName || 'financial-report'
-        alert(
-            `Downloading ${name}.${fileType} (${paperSize}) — placeholder only`,
-        )
+        setShowDownloadModal(true)
     }
 
     return (
@@ -525,7 +521,7 @@ function Content() {
                             <input
                                 type="text"
                                 className="form-control"
-                                value="C:\Users\test\Downloads"
+                                value={'C:\\Users\\test\\Downloads'}
                                 readOnly
                             />
 
@@ -551,9 +547,16 @@ function Content() {
                             </div>
                         </div>
                     </div>
+                    <SuccessModal
+                        isOpen={showDownloadModal}
+                        onClose={() => setShowDownloadModal(false)}
+                        title="Download Started"
+                        message={`Preparing ${reportName || 'Financial Report'} in ${format.toUpperCase()} format (${paperSize}).`}
+                    />
                 </div>
             </div>
         </div>
+
     )
 }
 

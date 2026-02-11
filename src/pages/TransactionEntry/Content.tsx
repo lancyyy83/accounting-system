@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react'
 import SuccessModal from '../../components/SuccessModal'
+import FailedModal from '../../components/FailedModal'
 
 function Content() {
     interface DraftEntry {
@@ -44,9 +45,10 @@ function Content() {
 
     const fileInputRef = useRef<HTMLInputElement>(null)
 
-    const [showModal, setShowModal] = useState(false)
     const [showObligationsModal, setShowObligationsModal] = useState(false)
     const [showSuccessModal, setShowSuccessModal] = useState(false)
+    const [showFailedModal, setShowFailedModal] = useState(false)
+    const [failedModalContent, setFailedModalContent] = useState({ title: '', message: '', })
     const [successMessage, setSuccessMessage] = useState('')
     const [obligations, setObligations] = useState<Obligation[]>([])
     const [searchTerm, setSearchTerm] = useState('')
@@ -124,13 +126,21 @@ function Content() {
 
     const handleSave = async () => {
         if (!selectedObligation) {
-            alert('Please select an obligation first')
+            setFailedModalContent({
+                title: 'No Obligation Selected',
+                message: 'Please select an obligation first before saving the JEV.',
+            })
+            setShowFailedModal(true)
             return
         }
 
         const userStr = localStorage.getItem('user')
         if (!userStr) {
-            alert('Please login to save JEV')
+            setFailedModalContent({
+                title: 'Authentication Required',
+                message: 'Please login to save the journal entry.',
+            })
+            setShowFailedModal(true)
             return
         }
         const user = JSON.parse(userStr)
@@ -139,12 +149,20 @@ function Content() {
         const credit = parseFloat(formData.creditAmount) || 0
 
         if (debit + credit > totalAmount) {
-            alert(`Total amount (₱${(debit + credit).toLocaleString()}) exceeds the remaining balance (₱${totalAmount.toLocaleString()})`)
+            setFailedModalContent({
+                title: 'Amount Exceeded',
+                message: `Total amount (₱${(debit + credit).toLocaleString()}) exceeds remaining balance (₱${totalAmount.toLocaleString()}).`,
+            })
+            setShowFailedModal(true)
             return
         }
 
         if (debit === 0 && credit === 0) {
-            alert('Please enter debit or credit amount')
+            setFailedModalContent({
+                title: 'Invalid Entry',
+                message: 'Please enter debit or credit amount.',
+            })
+            setShowFailedModal(true)
             return
         }
 
@@ -182,11 +200,13 @@ function Content() {
                 })
                 fetchApprovedObligations()
             } else {
-                alert(result.message || 'Failed to create JEV')
+                setFailedModalContent({ title: 'Save Failed', message: result.message || 'Failed to create Journal Entry Voucher.', })
+                setShowFailedModal(true)
             }
         } catch (error) {
             console.error('Error saving JEV:', error)
-            alert('An error occurred while saving JEV')
+            setFailedModalContent({ title: 'System Error', message: 'An error occurred while saving the Journal Entry Voucher.', })
+            setShowFailedModal(true)
         }
     }
 
@@ -294,10 +314,8 @@ function Content() {
                                     <>
                                         <div className="jev-layout">
 
-                                            {/* LEFT SIDE */}
                                             <div className="jev-left">
 
-                                                {/* JEV DATE */}
                                                 <div className="form-group-modern compact mb-2">
                                                     <label className="form-label-modern">JEV Date</label>
                                                     <input
@@ -309,7 +327,6 @@ function Content() {
                                                     />
                                                 </div>
 
-                                                {/* DEBIT & CREDIT INPUTS */}
                                                 <div className="row g-2">
 
                                                     <div className="col-12">
@@ -370,11 +387,8 @@ function Content() {
 
                                             </div>
 
-
-                                            {/* RIGHT SIDE */}
                                             <div className="jev-right">
 
-                                                {/* OBR SUMMARY */}
                                                 <div className="alert alert-light border mb-3">
 
                                                     <div className="d-flex justify-content-between align-items-center mb-2">
@@ -399,8 +413,6 @@ function Content() {
                                                     </div>
                                                 </div>
 
-
-                                                {/* DEBIT / CREDIT COMPUTATION */}
                                                 <div className="alert alert-light border mb-0">
                                                     <div className="small text-muted mb-2">Debit / Credit Computation:</div>
 
@@ -558,6 +570,7 @@ function Content() {
             )}
 
             <SuccessModal isOpen={showSuccessModal} onClose={() => setShowSuccessModal(false)} title="Success" message={successMessage} />
+            <FailedModal isOpen={showFailedModal} onClose={() => setShowFailedModal(false)} title={failedModalContent.title} message={failedModalContent.message} />
         </>
     )
 }

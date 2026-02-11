@@ -75,14 +75,35 @@
         tbody {
             tr {
                 background-color: $white;
-                transition: background 0.2s ease;
-
-                &:hover {
-                    background-color: rgba($light-gray, 0.6);
-                }
+                cursor: pointer;
+                transition: all 0.18s ease;
 
                 &:not(:last-child) {
                     border-bottom: 1px solid $silver-lining;
+                }
+
+                &:hover {
+                    background-color: $silver-lining;
+                    box-shadow: inset 4px 0 0 $apple-green;
+
+                    td {
+                        color: $black;
+                    }
+                }
+
+                &.selected-row {
+                    background-color: $silver-lining;
+                    box-shadow: inset 6px 0 0 $money-green;
+
+                    td {
+                        color: $money-green;
+                        font-weight: 600;
+                    }
+
+                    small {
+                        color: $money-green;
+                        opacity: 0.9;
+                    }
                 }
             }
         }

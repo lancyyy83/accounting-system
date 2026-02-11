@@ -517,13 +517,30 @@
 }
 .approval-queue .table tbody tr {
   background-color: #ffffff;
-  transition: background 0.2s ease;
-}
-.approval-queue .table tbody tr:hover {
-  background-color: rgba(242, 242, 242, 0.6);
+  cursor: pointer;
+  transition: all 0.18s ease;
 }
 .approval-queue .table tbody tr:not(:last-child) {
   border-bottom: 1px solid #eef2ec;
+}
+.approval-queue .table tbody tr:hover {
+  background-color: #eef2ec;
+  box-shadow: inset 4px 0 0 #86bf00;
+}
+.approval-queue .table tbody tr:hover td {
+  color: #000000;
+}
+.approval-queue .table tbody tr.selected-row {
+  background-color: #eef2ec;
+  box-shadow: inset 6px 0 0 #198754;
+}
+.approval-queue .table tbody tr.selected-row td {
+  color: #198754;
+  font-weight: 600;
+}
+.approval-queue .table tbody tr.selected-row small {
+  color: #198754;
+  opacity: 0.9;
 }
 .approval-queue .table-header-green th {
   background: linear-gradient(180deg, #9ad000, #86bf00);
