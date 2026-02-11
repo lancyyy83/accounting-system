@@ -6,6 +6,7 @@ type BudgetItem = {
     createdAt: string
     procurementType: string
     amount: number
+    remainingBalance: number
     status: string
     statusValue: number
     deptName?: string
@@ -473,14 +474,6 @@ function Content() {
                             </select>
                         </div>
 
-                        {selectedStatus === '0' && checkedItems.size > 0 && (
-                            <div className="ms-auto">
-                                <div className="d-flex align-items-center gap-2">
-                                    <span className="badge bg-warning text-dark">Simulated Total</span>
-                                    <span className="fw-semibold">₱ {simulatedApprovedAmount.toLocaleString()}</span>
-                                </div>
-                            </div>
-                        )}
                     </div>
 
                     <div className="rounded-4">
@@ -503,6 +496,7 @@ function Content() {
                                         <th>Created At</th>
                                         <th>Procurement Type</th>
                                         <th className="text-end">Amount</th>
+                                        <th className="text-end">Remaining Balance</th>
                                         <th className="text-center">Action</th>
                                     </tr>
                                 </thead>
@@ -511,7 +505,7 @@ function Content() {
                                     {loading ? (
                                         <tr>
                                             <td
-                                                colSpan={selectedStatus === '0' ? 7 : 6}
+                                                colSpan={selectedStatus === '0' ? 8 : 7}
                                                 className="text-center text-muted py-4"
                                             >
                                                 Loading...
@@ -545,6 +539,9 @@ function Content() {
                                                 <td className="text-end fw-semibold">
                                                     ₱ {item.amount.toLocaleString()}
                                                 </td>
+                                                <td className="text-end fw-semibold">
+                                                    ₱ {item.remainingBalance.toLocaleString()}
+                                                </td>
                                                 <td className="text-center">
                                                     <button
                                                         className="btn btn-sm edit-btn px-3"
@@ -561,7 +558,7 @@ function Content() {
                                     ) : (
                                         <tr>
                                             <td
-                                                colSpan={selectedStatus === '0' ? 7 : 6}
+                                                colSpan={selectedStatus === '0' ? 8 : 7}
                                                 className="text-center text-muted py-4"
                                             >
                                                 {selectedFundId || selectedDeptId
@@ -634,6 +631,14 @@ function Content() {
                                                         {viewingItem.transactionType !== 'JEV' && (
                                                             <>
                                                                 <div className="col-md-4">
+                                                                    <label className="form-label text-muted small">Remaining Balance</label>
+                                                                    <div className="fw-medium">
+                                                                        {viewingItem.remaining_balance !== null && viewingItem.remaining_balance !== undefined
+                                                                            ? `₱${Number(viewingItem.remaining_balance).toLocaleString('en-US', { minimumFractionDigits: 2 })}`
+                                                                            : '—'}
+                                                                    </div>
+                                                                </div>
+                                                                <div className="col-md-4">
                                                                     <label className="form-label text-muted small">Created By</label>
                                                                     <div className="fw-medium">{viewingItem.created_by || '—'}</div>
                                                                 </div>
@@ -668,6 +673,14 @@ function Content() {
                                                                 <div className="col-md-4">
                                                                     <label className="form-label text-muted small">Payee</label>
                                                                     <div className="fw-medium">{viewingItem.payee || '—'}</div>
+                                                                </div>
+                                                                <div className="col-md-4">
+                                                                    <label className="form-label text-muted small">Remaining Balance</label>
+                                                                    <div className="fw-medium">
+                                                                        {viewingItem.remaining_balance !== null && viewingItem.remaining_balance !== undefined
+                                                                            ? `₱${Number(viewingItem.remaining_balance).toLocaleString('en-US', { minimumFractionDigits: 2 })}`
+                                                                            : '—'}
+                                                                    </div>
                                                                 </div>
                                                             </>
                                                         )}
@@ -924,6 +937,14 @@ function Content() {
                                                         <div className="col-md-4">
                                                             <label className="form-label text-muted small">Payee</label>
                                                             <div className="fw-medium">{viewingJev.payee || '—'}</div>
+                                                        </div>
+                                                        <div className="col-md-4">
+                                                            <label className="form-label text-muted small">Remaining Balance</label>
+                                                            <div className="fw-medium">
+                                                                {viewingJev.remaining_balance !== null && viewingJev.remaining_balance !== undefined
+                                                                    ? `₱${Number(viewingJev.remaining_balance).toLocaleString('en-US', { minimumFractionDigits: 2 })}`
+                                                                    : '—'}
+                                                            </div>
                                                         </div>
                                                         <div className="col-md-4">
                                                             <label className="form-label text-muted small">Department</label>
