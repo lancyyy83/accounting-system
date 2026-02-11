@@ -2,6 +2,23 @@
     padding: 24px;
 }
 
+.table-header-green {
+    th {
+        background: linear-gradient(180deg, $medium-spring, $apple-green);
+        color: $white;
+        font-weight: 600;
+        border-bottom: none;
+
+        &:first-child {
+            border-top-left-radius: 12px;
+        }
+
+        &:last-child {
+            border-top-right-radius: 12px;
+        }
+    }
+}
+
 .asset-registry {
     position: relative;
     background-color: $white;
@@ -16,19 +33,12 @@
         color: $gray;
     }
 
-    .mb-4 {
-        margin-bottom: 1rem !important;
-    }
-
-    .mb-3 {
-        margin-bottom: 0.75rem !important;
-    }
-
     .asset-tabs {
         display: inline-flex;
         background: $silver-lining;
         padding: 4px;
         border-radius: 12px;
+        margin-bottom: 24px;
 
         .tab-btn {
             padding: 9px 20px;
@@ -41,28 +51,14 @@
             transition: all 0.18s ease;
             position: relative;
             margin: 0;
-            border-radius: 0;
+            border-radius: 10px;
 
             &:focus {
                 outline: none;
             }
 
-            &:first-child {
-                border-top-left-radius: 10px;
-                border-bottom-left-radius: 10px;
-            }
-
-            &:last-child {
-                border-top-right-radius: 10px;
-                border-bottom-right-radius: 10px;
-            }
-
             &.active {
-                background: linear-gradient(
-                    180deg,
-                    $medium-spring,
-                    $apple-green
-                );
+                background: linear-gradient(180deg, $medium-spring, $apple-green);
                 color: $white;
                 box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
                 z-index: 2;
@@ -134,23 +130,6 @@
             box-shadow: none;
         }
     }
-
-    .table-header-green {
-        th {
-            background: linear-gradient(180deg, $medium-spring, $apple-green);
-            color: $white;
-            font-weight: 600;
-            border-bottom: none;
-
-            &:first-child {
-                border-top-left-radius: 12px;
-            }
-
-            &:last-child {
-                border-top-right-radius: 12px;
-            }
-        }
-    }
 }
 
 .btn-primary-green {
@@ -199,20 +178,50 @@
     z-index: 1040;
 }
 
+// Search dropdown styling
+.dropdown-menu {
+    border: 1px solid $silver-lining;
+    border-radius: 12px;
+    padding: 6px;
+    z-index: 1060;
+
+    .dropdown-item {
+        border-radius: 8px;
+        margin-bottom: 2px;
+        transition: all 0.2s ease;
+
+        &:hover {
+            background-color: rgba($apple-green, 0.1);
+        }
+
+        .fw-bold {
+            color: $dark;
+        }
+
+        .text-success {
+            color: $money-green !important;
+        }
+    }
+}
+
 .asset-modal {
     position: fixed;
     top: 50%;
     left: 50%;
-    width: 380px;
+    width: 50%;
+    height: 80vh;
     transform: translate(-50%, -50%);
     background: $white;
     border-radius: 18px;
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
     z-index: 1050;
     overflow: hidden;
+    display: flex;
+    flex-direction: column;
 }
 
 .asset-modal-header {
+    flex-shrink: 0;
     padding: 16px 18px;
     border-bottom: 1px solid $silver-lining;
     display: flex;
@@ -238,10 +247,13 @@
 }
 
 .asset-modal-body {
-    padding: 18px;
+    padding: 24px;
+    overflow-y: auto;
+    flex-grow: 1;
 }
 
 .asset-modal-footer {
+    flex-shrink: 0;
     padding: 16px;
     border-top: 1px solid $silver-lining;
     display: flex;
@@ -252,8 +264,8 @@
 .detail-row {
     display: flex;
     justify-content: space-between;
-    font-size: 13px;
-    margin-bottom: 10px;
+    font-size: 14px;
+    margin-bottom: 12px;
 
     span:first-child {
         color: $gray;

@@ -7,14 +7,14 @@ const router = express.Router()
 router.get('/departments-by-fund', async (req, res) => {
     try {
         const { fundId } = req.query
-        
+
         if (!fundId || fundId === '') {
             // If no fund is selected, return all departments
             const query = 'SELECT dept_id, dept_name FROM departments ORDER BY dept_name'
             const result = await pool.query(query)
             return res.json(result.rows)
         }
-        
+
         // Get departments that have obligations with allocations in the specified fund
         const query = `
             SELECT DISTINCT d.dept_id, d.dept_name
@@ -24,7 +24,7 @@ router.get('/departments-by-fund', async (req, res) => {
             WHERE ba.fund_id = $1
             ORDER BY d.dept_name
         `
-        
+
         const result = await pool.query(query, [parseInt(fundId)])
         res.json(result.rows)
     } catch (err) {
@@ -38,11 +38,11 @@ router.get('/expenses', async (req, res) => {
     try {
         const { fundId, deptId, search, transactionType } = req.query
         console.log('Fetching expenses with filters:', { fundId, deptId, search, transactionType })
-        
+
         let query = ''
         const params = []
         let paramIndex = 1
-        
+
         // Check transaction type filter
         if (transactionType === 'jev') {
             // Query for Journal Entry Vouchers
@@ -84,21 +84,21 @@ router.get('/expenses', async (req, res) => {
                 WHERE 1=1
             `
         }
-        
+
         // Apply fund filter
         if (fundId && fundId !== '') {
             query += ` AND ba.fund_id = $${paramIndex}`
             params.push(parseInt(fundId))
             paramIndex++
         }
-        
+
         // Apply department filter
         if (deptId && deptId !== '') {
             query += ` AND ${transactionType === 'jev' ? 'o' : 'o'}.dept_id = $${paramIndex}`
             params.push(deptId)
             paramIndex++
         }
-        
+
         // Apply search filter
         if (search && search !== '') {
             if (transactionType === 'jev') {
@@ -109,17 +109,17 @@ router.get('/expenses', async (req, res) => {
             params.push(`%${search}%`)
             paramIndex++
         }
-        
+
         query += ` ORDER BY ${transactionType === 'jev' ? 'jh' : 'o'}.created_at DESC`
-        
+
         console.log('Executing query:', query)
         console.log('With params:', params)
-        
+
         const result = await pool.query(query, params)
         console.log(`Found ${result.rows.length} obligations`)
-        
+
         // Format results
-        const formattedResults = result.rows.map(row => ({
+        const formattedResults = result.rows.map((row) => ({
             id: row.id,
             payee: row.payee || 'N/A',
             createdAt: new Date(row.created_at).toLocaleString('en-US', {
@@ -127,14 +127,14 @@ router.get('/expenses', async (req, res) => {
                 month: 'short',
                 hour: '2-digit',
                 minute: '2-digit',
-                hour12: true
+                hour12: true,
             }),
             procurementType: row.procurement_type || 'N/A',
             amount: parseFloat(row.amount) || 0,
             deptName: row.dept_name,
-            fundName: row.fund_name
+            fundName: row.fund_name,
         }))
-        
+
         res.json(formattedResults)
     } catch (err) {
         console.error('Error fetching budget monitoring expenses:', err)
@@ -146,10 +146,10 @@ router.get('/expenses', async (req, res) => {
 router.get('/expenses/:id', async (req, res) => {
     try {
         const { id } = req.params
-        
+
         // Check if this is a JEV or OBR by the ID prefix
         const isJEV = id.startsWith('JEV-')
-        
+
         if (isJEV) {
             // Query JEV with related obligation data
             const query = `
@@ -175,13 +175,13 @@ router.get('/expenses/:id', async (req, res) => {
                 LEFT JOIN users u ON jh.created_by_id = u.user_id
                 WHERE jh.jev_id = $1
             `
-            
+
             const result = await pool.query(query, [id])
-            
+
             if (result.rows.length === 0) {
                 return res.status(404).json({ error: 'JEV not found' })
             }
-            
+
             // Get JEV lines
             const linesQuery = `
                 SELECT * FROM jev_lines
@@ -189,13 +189,13 @@ router.get('/expenses/:id', async (req, res) => {
                 ORDER BY line_id
             `
             const linesResult = await pool.query(linesQuery, [id])
-            
+
             const response = {
                 ...result.rows[0],
                 lineItems: linesResult.rows,
-                transactionType: 'JEV'
+                transactionType: 'JEV',
             }
-            
+
             res.json(response)
         } else {
             // Query Obligation Request
@@ -215,13 +215,13 @@ router.get('/expenses/:id', async (req, res) => {
                 LEFT JOIN users u ON o.created_by_id = u.user_id
                 WHERE o.obr_id = $1
             `
-            
+
             const result = await pool.query(query, [id])
-            
+
             if (result.rows.length === 0) {
                 return res.status(404).json({ error: 'Obligation not found' })
             }
-            
+
             // Get line items
             const particularsQuery = `
                 SELECT * FROM obligation_particulars
@@ -229,13 +229,13 @@ router.get('/expenses/:id', async (req, res) => {
                 ORDER BY line_number
             `
             const particularsResult = await pool.query(particularsQuery, [id])
-            
+
             const response = {
                 ...result.rows[0],
                 lineItems: particularsResult.rows,
-                transactionType: 'OBR'
+                transactionType: 'OBR',
             }
-            
+
             res.json(response)
         }
     } catch (err) {
@@ -248,11 +248,11 @@ router.get('/expenses/:id', async (req, res) => {
 router.get('/budget-usage', async (req, res) => {
     try {
         const { fundId, deptId } = req.query
-        
+
         if (!fundId || fundId === '') {
             return res.status(400).json({ error: 'Fund ID is required' })
         }
-        
+
         // Get fund total budget
         const fundQuery = `
             SELECT fund_id, fund_name, total_budget_amount
@@ -260,17 +260,17 @@ router.get('/budget-usage', async (req, res) => {
             WHERE fund_id = $1
         `
         const fundResult = await pool.query(fundQuery, [parseInt(fundId)])
-        
+
         if (fundResult.rows.length === 0) {
             return res.status(404).json({ error: 'Fund not found' })
         }
-        
+
         const fund = fundResult.rows[0]
         const totalBudget = parseFloat(fund.total_budget_amount) || 0
-        
+
         let allocatedBudget = 0
         let usedAmount = 0
-        
+
         if (deptId && deptId !== '') {
             // Get allocated budget for the department
             const allocatedQuery = `
@@ -281,7 +281,7 @@ router.get('/budget-usage', async (req, res) => {
             `
             const allocatedResult = await pool.query(allocatedQuery, [parseInt(fundId), deptId])
             allocatedBudget = parseFloat(allocatedResult.rows[0].total_allocated) || 0
-            
+
             // Calculate used amount for this department
             const usedQuery = `
                 SELECT COALESCE(SUM(o.amount), 0) as total_used
@@ -303,11 +303,11 @@ router.get('/budget-usage', async (req, res) => {
             usedAmount = parseFloat(usedResult.rows[0].total_used) || 0
             allocatedBudget = totalBudget
         }
-        
+
         // Calculate remaining and percentage based on allocated budget
         const remaining = allocatedBudget - usedAmount
         const percentageUsed = allocatedBudget > 0 ? (usedAmount / allocatedBudget) * 100 : 0
-        
+
         res.json({
             fundId: fund.fund_id,
             fundName: fund.fund_name,
@@ -315,7 +315,7 @@ router.get('/budget-usage', async (req, res) => {
             allocatedBudget,
             usedAmount,
             remaining,
-            percentageUsed: Math.round(percentageUsed * 100) / 100
+            percentageUsed: Math.round(percentageUsed * 100) / 100,
         })
     } catch (err) {
         console.error('Error calculating budget usage:', err)

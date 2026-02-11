@@ -54,6 +54,8 @@ export default function AssetRegistry() {
     const [selectedObrId, setSelectedObrId] = useState('')
     const [loadingParticulars, setLoadingParticulars] = useState(false)
     const [registrationRows, setRegistrationRows] = useState<RegistrationRow[]>([])
+    const [obrSearchTerm, setObrSearchTerm] = useState('')
+    const [showObrDropdown, setShowObrDropdown] = useState(false)
 
     useEffect(() => {
         fetchEligibleObrs()
@@ -107,7 +109,7 @@ export default function AssetRegistry() {
             const obr = procurementJevs.find((o) => o.obr_id === obrId)
 
             const rows: RegistrationRow[] = []
-            
+
             particulars.forEach((p: any) => {
                 const qty = Math.max(1, Number(p.quantity) || 1)
                 const unitCost = Number(p.amount || 0) / qty
@@ -152,7 +154,7 @@ export default function AssetRegistry() {
             const formattedAssets = registrationRows.map((row) => ({
                 ...row,
                 acquisition_cost: Number(row.acquisition_cost),
-                acquisition_date: new Date(row.acquisition_date).getTime(),
+                acquisition_date: row.acquisition_date,
                 useful_life: Number(row.useful_life),
             }))
 
@@ -181,6 +183,12 @@ export default function AssetRegistry() {
         }
     }
 
+    function parseDate(dateVal: string | number) {
+        if (!dateVal) return new Date()
+        const num = Number(dateVal)
+        return isNaN(num) ? new Date(dateVal) : new Date(num)
+    }
+
     function computeDepreciation(asset: AssetItem) {
         const cost = Number(asset.acquisition_cost)
         const usefulLife = Number(asset.useful_life)
@@ -189,7 +197,7 @@ export default function AssetRegistry() {
         const depreciableAmount = cost - salvageValue
         const annualDepreciation = depreciableAmount / usefulLife
 
-        const acquisitionYear = new Date(Number(asset.acquisition_date)).getFullYear()
+        const acquisitionYear = parseDate(asset.acquisition_date).getFullYear()
         const currentYear = new Date().getFullYear()
         const yearsUsed = Math.max(0, currentYear - acquisitionYear)
 
@@ -207,12 +215,21 @@ export default function AssetRegistry() {
         }
     }
 
+    const filteredObrs = procurementJevs.filter((obr) => obr.obr_id.toLowerCase().includes(obrSearchTerm.toLowerCase()) || obr.payee.toLowerCase().includes(obrSearchTerm.toLowerCase()))
+
     return (
         <div className="page-surface p-4">
             <div className="asset-registry p-4 shadow-main">
-                <div className="mb-3">
-                    <h5 className="mb-0 fw-bold">Asset Registry</h5>
-                    <small className="text-muted">Manage Company-owned Assets and Details</small>
+                <div className="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h5 className="mb-0 fw-bold">Asset Registry</h5>
+                        <small className="text-muted">Manage Company-owned Assets and Details</small>
+                    </div>
+                    {activeTab === 'master' && (
+                        <button className="btn btn-primary" onClick={() => setShowRegisterModal(true)}>
+                            Register New Asset
+                        </button>
+                    )}
                 </div>
 
                 <div className="asset-tabs mb-4">
@@ -413,14 +430,9 @@ export default function AssetRegistry() {
                     </button>
 
                     {activeTab === 'master' && (
-                        <>
-                            <button className="btn btn-outline-success" onClick={() => setShowRegisterModal(true)}>
-                                Register New Asset
-                            </button>
-                            <button className="btn btn-primary" disabled={!selectedAsset} onClick={() => setShowModal(true)}>
-                                View Property Card
-                            </button>
-                        </>
+                        <button className="btn btn-outline-primary" disabled={!selectedAsset} onClick={() => setShowModal(true)}>
+                            View Property Card
+                        </button>
                     )}
                 </div>
             </div>
@@ -428,7 +440,7 @@ export default function AssetRegistry() {
             {/* Asset Registration Modal */}
             {showRegisterModal && (
                 <>
-                    <div className="asset-modal" style={{ maxWidth: '1000px', width: '95%' }}>
+                    <div className="asset-modal">
                         <div className="asset-modal-header">
                             <h6 className="mb-0">Register New Assets</h6>
                             <button
@@ -436,6 +448,8 @@ export default function AssetRegistry() {
                                     setShowRegisterModal(false)
                                     setRegistrationRows([])
                                     setSelectedObrId('')
+                                    setObrSearchTerm('')
+                                    setShowObrDropdown(false)
                                 }}
                             >
                                 x
@@ -443,16 +457,68 @@ export default function AssetRegistry() {
                         </div>
                         <div className="asset-modal-body p-4">
                             <form onSubmit={handleRegister}>
-                                <div className="mb-4">
+                                <div className="mb-4 position-relative">
                                     <label className="form-label small fw-bold">Select Approved OBR (with JEV)</label>
-                                    <select className="form-select" required value={selectedObrId} onChange={(e) => handleObrSelection(e.target.value)}>
-                                        <option value="">-- Select OBR --</option>
-                                        {procurementJevs.map((obr) => (
-                                            <option key={obr.obr_id} value={obr.obr_id}>
-                                                {obr.obr_id} - {obr.payee} (₱{Number(obr.total_amount).toLocaleString()})
-                                            </option>
-                                        ))}
-                                    </select>
+                                    <div className="input-group">
+                                        <span className="input-group-text bg-white border-end-0">
+                                            <i className="bi bi-search"></i>
+                                        </span>
+                                        <input
+                                            type="text"
+                                            className="form-control border-start-0"
+                                            placeholder="Search OBR ID or Payee..."
+                                            value={selectedObrId ? `${selectedObrId} - ${procurementJevs.find((o) => o.obr_id === selectedObrId)?.payee}` : obrSearchTerm}
+                                            onFocus={() => {
+                                                setShowObrDropdown(true)
+                                            }}
+                                            onChange={(e) => {
+                                                if (selectedObrId) {
+                                                    setSelectedObrId('')
+                                                    setRegistrationRows([])
+                                                }
+                                                setObrSearchTerm(e.target.value)
+                                                setShowObrDropdown(true)
+                                            }}
+                                        />
+                                        {selectedObrId && (
+                                            <button
+                                                className="btn btn-outline-secondary"
+                                                type="button"
+                                                onClick={() => {
+                                                    setSelectedObrId('')
+                                                    setObrSearchTerm('')
+                                                    setRegistrationRows([])
+                                                }}
+                                            >
+                                                <i className="bi bi-x-lg"></i>
+                                            </button>
+                                        )}
+                                    </div>
+
+                                    {showObrDropdown && !selectedObrId && (
+                                        <div className="dropdown-menu show w-100 shadow-sm overflow-auto">
+                                            {filteredObrs.length > 0 ? (
+                                                filteredObrs.map((obr) => (
+                                                    <button
+                                                        key={obr.obr_id}
+                                                        type="button"
+                                                        className="dropdown-item py-2 border-bottom"
+                                                        onClick={() => {
+                                                            handleObrSelection(obr.obr_id)
+                                                            setShowObrDropdown(false)
+                                                            setObrSearchTerm('')
+                                                        }}
+                                                    >
+                                                        <div className="fw-bold">{obr.obr_id}</div>
+                                                        <div className="small text-muted">{obr.payee}</div>
+                                                        <div className="small text-success">₱{Number(obr.total_amount).toLocaleString()}</div>
+                                                    </button>
+                                                ))
+                                            ) : (
+                                                <div className="dropdown-item disabled text-center py-3">No matching OBRs found</div>
+                                            )}
+                                        </div>
+                                    )}
                                 </div>
 
                                 {loadingParticulars && (
@@ -468,9 +534,9 @@ export default function AssetRegistry() {
                                             <h6 className="mb-0 fw-bold small text-primary">Asset Items to Register</h6>
                                         </div>
 
-                                        <div className="table-responsive" style={{ maxHeight: '400px' }}>
-                                            <table className="table table-sm align-middle small">
-                                                <thead className="bg-light sticky-top">
+                                        <div className="table-responsive shadow-sm rounded" style={{ maxHeight: '400px' }}>
+                                            <table className="table table-sm align-middle">
+                                                <thead className="table-header-green sticky-top">
                                                     <tr>
                                                         <th style={{ width: '180px' }}>Particulars</th>
                                                         <th style={{ width: '180px' }}>Description</th>
@@ -528,6 +594,8 @@ export default function AssetRegistry() {
                                             setShowRegisterModal(false)
                                             setRegistrationRows([])
                                             setSelectedObrId('')
+                                            setObrSearchTerm('')
+                                            setShowObrDropdown(false)
                                         }}
                                     >
                                         Cancel
@@ -542,6 +610,8 @@ export default function AssetRegistry() {
                             setShowRegisterModal(false)
                             setRegistrationRows([])
                             setSelectedObrId('')
+                            setObrSearchTerm('')
+                            setShowObrDropdown(false)
                         }}
                     />
                 </>
@@ -563,7 +633,7 @@ export default function AssetRegistry() {
                             <Detail label="Supplier" value={selectedAsset.supplier || 'N/A'} />
                             <Detail label="Location" value={selectedAsset.location} />
                             <Detail label="Custodian" value={selectedAsset.custodian} />
-                            <Detail label="Acquisition Date" value={new Date(Number(selectedAsset.acquisition_date)).toLocaleDateString()} />
+                            <Detail label="Acquisition Date" value={parseDate(selectedAsset.acquisition_date).toLocaleDateString()} />
                             <Detail label="Acquisition Cost" value={`₱ ${Number(selectedAsset.acquisition_cost).toLocaleString()}`} />
                             <Detail label="Useful Life" value={`${selectedAsset.useful_life} years`} />
                         </div>

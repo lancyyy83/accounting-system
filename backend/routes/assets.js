@@ -4,7 +4,7 @@ import { pool } from '../db.js'
 const router = express.Router()
 
 // Ensure assets table has description column
-pool.query('ALTER TABLE assets ADD COLUMN IF NOT EXISTS description TEXT').catch(err => console.error('Error adding description column:', err))
+pool.query('ALTER TABLE assets ADD COLUMN IF NOT EXISTS description TEXT').catch((err) => console.error('Error adding description column:', err))
 
 // Get registered assets for Master List
 router.get('/', async (req, res) => {
@@ -89,9 +89,9 @@ router.post('/register-bulk', async (req, res) => {
 
         await client.query('BEGIN')
 
-        const currentYear = new Date().getFullYear()
         const registeredAssets = []
         const timestamp = Date.now()
+        const currentDate = new Date().toISOString().split('T')[0]
 
         for (let i = 0; i < assets.length; i++) {
             const assetData = assets[i]
@@ -102,10 +102,10 @@ router.post('/register-bulk', async (req, res) => {
                 `INSERT INTO asset_depreciation (depreciation_id, depreciation_amount, year) 
                  VALUES ((SELECT COALESCE(MAX(depreciation_id), 0) + 1 FROM asset_depreciation), $1, $2) 
                  RETURNING depreciation_id`,
-                [0, currentYear],
+                [0, currentDate],
             )
             const depreciation_id = depInsert.rows[0].depreciation_id
-            
+
             // 2. Insert into assets
             const asset_id = `AST-${timestamp}-${i}-${Math.floor(Math.random() * 1000)}`
 
