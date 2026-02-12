@@ -38,10 +38,15 @@ interface BudgetAllocation {
     allocated_amount: number
 }
 
+interface BudgetUsage {
+    remaining: number
+}
+
 function Content() {
     const [departments, setDepartments] = useState<Department[]>([])
     const [funds, setFunds] = useState<Fund[]>([])
     const [selectedAllocation, setSelectedAllocation] = useState<BudgetAllocation | null>(null)
+    const [budgetUsage, setBudgetUsage] = useState<BudgetUsage | null>(null)
     const [uacsOptions, setUacsOptions] = useState<UacsOption[]>([])
     const [fundClusterOptions, setFundClusterOptions] = useState<FundClusterOption[]>([])
     const [programProjectOptions, setProgramProjectOptions] = useState<ProgramProjectOption[]>([])
@@ -49,6 +54,7 @@ function Content() {
     const [modalContent, setModalContent] = useState({ title: '', message: '' })
     const [showFailedModal, setShowFailedModal] = useState(false)
     const [failedModalContent, setFailedModalContent] = useState({ title: '', message: '' })
+    const [budgetWarning, setBudgetWarning] = useState('')
     const [lineItemErrors, setLineItemErrors] = useState<{ [key: number]: boolean }>({})
 
     const formatCurrency = (value: number | string) => {
@@ -93,6 +99,7 @@ function Content() {
     useEffect(() => {
         if (formData.fund_id && formData.dept_id) {
             findBudgetAllocation()
+            fetchBudgetUsage()
         }
     }, [formData.fund_id, formData.dept_id])
 
@@ -146,6 +153,21 @@ function Content() {
             setFunds(data)
         } catch (error) {
             console.error('Error fetching funds:', error)
+        }
+    }
+
+    const fetchBudgetUsage = async () => {
+        try {
+            const params = new URLSearchParams()
+            params.append('fundId', formData.fund_id)
+            params.append('deptId', formData.dept_id)
+
+            const response = await fetch(`http://localhost:3001/api/budget-monitoring/budget-usage?${params}`)
+            const data = await response.json()
+            setBudgetUsage(data)
+        } catch (error) {
+            console.error('Error fetching budget usage:', error)
+            setBudgetUsage(null)
         }
     }
 
@@ -217,8 +239,15 @@ function Content() {
     }
 
     const totalAmount = lineItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
-    const isBudgetExceeded = selectedAllocation ? totalAmount > selectedAllocation.allocated_amount : false
-    const remainingBudget = selectedAllocation ? selectedAllocation.allocated_amount - totalAmount : 0
+    const baseRemainingBudget = budgetUsage ? budgetUsage.remaining : selectedAllocation?.allocated_amount || 0
+    const isBudgetExceeded = selectedAllocation ? totalAmount > baseRemainingBudget : false
+    const remainingBudget = selectedAllocation ? baseRemainingBudget - totalAmount : 0
+
+    useEffect(() => {
+        if (!isBudgetExceeded && budgetWarning) {
+            setBudgetWarning('')
+        }
+    }, [isBudgetExceeded, budgetWarning])
 
     const resetForm = () => {
         setFormData(initialFormData)
@@ -250,6 +279,11 @@ function Content() {
     }
 
     const handleSubmit = async () => {
+
+        if (isBudgetExceeded) {
+            setBudgetWarning('Total amount exceeds the remaining budget. Please adjust the entries before submitting.')
+            return
+        }
 
         const newErrors: any = {}
 
@@ -450,6 +484,10 @@ function Content() {
                                         <div className="mt-2">
                                             <span className="text-muted">Allocated Budget:</span>
                                             <h5 className="mb-0 allocated-amount"> ₱{formatCurrency(selectedAllocation.allocated_amount)} </h5>
+                                            <div className="mt-1">
+                                                <span className="text-muted">Remaining Budget:</span>
+                                                <span className="fw-semibold ms-2">₱{formatCurrency(remainingBudget)}</span>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -682,6 +720,26 @@ function Content() {
                                 ))}
                             </div>
                         </div>
+                        <div className="mt-3 d-flex justify-content-end gap-4">
+                            <div className="text-end">
+                                <div className="text-muted">Total Amount</div>
+                                <div className={`fw-semibold ${isBudgetExceeded ? 'text-danger' : ''}`}>₱{formatCurrency(totalAmount)}</div>
+                            </div>
+                            <div className="text-end">
+                                <div className="text-muted">Remaining Budget</div>
+                                <div className={`fw-semibold ${isBudgetExceeded ? 'text-danger' : ''}`}>₱{formatCurrency(remainingBudget)}</div>
+                            </div>
+                        </div>
+                        {isBudgetExceeded && (
+                            <div className="mt-2 text-end text-danger fw-semibold">
+                                Total amount exceeds the remaining budget.
+                            </div>
+                        )}
+                        {budgetWarning && (
+                            <div className="mt-2 text-end text-danger fw-semibold">
+                                {budgetWarning}
+                            </div>
+                        )}
                     </div>
 
                     {/* Form Actions */}
@@ -694,7 +752,13 @@ function Content() {
                             <i className="bi bi-file-earmark-plus"></i>
                             Save as Draft
                         </button>
-                        <button type="button" className="btn btn-primary" onClick={handleSubmit} disabled={isBudgetExceeded} title={isBudgetExceeded ? 'Total amount exceeds allocated budget' : ''}>
+                        <button
+                            type="button"
+                            className="btn btn-primary"
+                            onClick={handleSubmit}
+                            disabled={isBudgetExceeded}
+                            title={isBudgetExceeded ? 'Total amount exceeds remaining budget' : ''}
+                        >
                             <i className="bi bi-check-circle"></i>
                             Submit
                         </button>
