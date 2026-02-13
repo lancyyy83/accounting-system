@@ -5,6 +5,7 @@ import FailedModal from '../../components/FailedModal'
 import { parseUacsExcel, parseFundClusterExcel, parseProgramProjectExcel } from '../../utils/excelParser'
 import type { UacsOption, FundClusterOption, ProgramProjectOption } from '../../utils/excelParser'
 import { generateObrPdf } from '../../utils/obrPdfGenerator'
+import { getCurrentUserActionPermissions } from '../../config/routeAccess'
 import uacsFile from '../../assets/List of Sub-Object Code - 20260208.xlsx'
 import fundClusterFile from '../../assets/List of Fund Cluster - 20260208.xlsx'
 import programProjectFile from '../../assets/List of Program_Project - 20260208.xlsx'
@@ -43,6 +44,8 @@ interface BudgetUsage {
 }
 
 function Content() {
+    const permissions = getCurrentUserActionPermissions()
+    const canCreateObr = permissions?.obligationRequest?.canCreate ?? false
     const [departments, setDepartments] = useState<Department[]>([])
     const [funds, setFunds] = useState<Fund[]>([])
     const [selectedAllocation, setSelectedAllocation] = useState<BudgetAllocation | null>(null)
@@ -279,6 +282,14 @@ function Content() {
     }
 
     const handleSubmit = async () => {
+        if (!canCreateObr) {
+            setFailedModalContent({
+                title: 'Access Restricted',
+                message: 'You do not have permission to submit obligation requests.',
+            })
+            setShowFailedModal(true)
+            return
+        }
 
         if (isBudgetExceeded) {
             setBudgetWarning('Total amount exceeds the remaining budget. Please adjust the entries before submitting.')
@@ -756,8 +767,8 @@ function Content() {
                             type="button"
                             className="btn btn-primary"
                             onClick={handleSubmit}
-                            disabled={isBudgetExceeded}
-                            title={isBudgetExceeded ? 'Total amount exceeds remaining budget' : ''}
+                            disabled={isBudgetExceeded || !canCreateObr}
+                            title={isBudgetExceeded ? 'Total amount exceeds remaining budget' : !canCreateObr ? 'Access restricted' : ''}
                         >
                             <i className="bi bi-check-circle"></i>
                             Submit

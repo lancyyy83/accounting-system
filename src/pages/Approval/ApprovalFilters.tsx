@@ -15,9 +15,11 @@ interface ApprovalFiltersProps {
     endDate: string
     setEndDate: (val: string) => void
     filterRef: React.RefObject<HTMLDivElement | null>
+    canViewPending: boolean
+    canViewFinal: boolean
 }
 
-const ApprovalFilters: React.FC<ApprovalFiltersProps> = ({ search, setSearch, typeFilter, setTypeFilter, activeTab, setActiveTab, setSelectedRows, showFilter, setShowFilter, startDate, setStartDate, endDate, setEndDate, filterRef }) => {
+const ApprovalFilters: React.FC<ApprovalFiltersProps> = ({ search, setSearch, typeFilter, setTypeFilter, activeTab, setActiveTab, setSelectedRows, showFilter, setShowFilter, startDate, setStartDate, endDate, setEndDate, filterRef, canViewPending, canViewFinal }) => {
     return (
         <div className="d-flex justify-content-between align-items-center mb-3">
             <div className="position-relative" style={{ width: '280px' }}>
@@ -42,18 +44,22 @@ const ApprovalFilters: React.FC<ApprovalFiltersProps> = ({ search, setSearch, ty
                     <button
                         className={`tab-btn ${activeTab === 'pending' ? 'active' : ''}`}
                         onClick={() => {
+                            if (!canViewPending) return
                             setActiveTab('pending')
                             setSelectedRows([])
                         }}
+                        disabled={!canViewPending}
                     >
                         Pending
                     </button>
                     <button
                         className={`tab-btn ${activeTab === 'final' ? 'active' : ''}`}
                         onClick={() => {
+                            if (!canViewFinal) return
                             setActiveTab('final')
                             setSelectedRows([])
                         }}
+                        disabled={!canViewFinal}
                     >
                         Final Approval
                     </button>

@@ -67,6 +67,16 @@ function Login() {
             localStorage.setItem('user', JSON.stringify(data.user))
             localStorage.setItem('isAuthenticated', 'true')
 
+            try {
+                const accessResponse = await fetch('http://localhost:3001/api/users/access-policy')
+                if (accessResponse.ok) {
+                    const accessPolicy = await accessResponse.json()
+                    localStorage.setItem('accessPolicy', JSON.stringify(accessPolicy))
+                }
+            } catch (accessError) {
+                console.error('Failed to fetch access policy:', accessError)
+            }
+
             // Navigate to dashboard on successful login
             navigate('/dashboard')
         } catch (error) {

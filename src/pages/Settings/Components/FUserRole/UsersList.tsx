@@ -46,9 +46,10 @@ function UsersList({ onEdit, onRefresh }: UsersListProps) {
 
     const getAccessLevelText = (level: number) => {
         const levels: Record<number, string> = {
-            0: 'Approver',
-            1: 'Verifier',
-            2: 'Encoder',
+            0: 'Admin',
+            1: 'Approver',
+            2: 'Verifier',
+            3: 'Encoder',
         }
         return levels[level] || 'Unknown'
     }

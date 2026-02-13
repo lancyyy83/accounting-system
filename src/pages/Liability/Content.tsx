@@ -4,6 +4,7 @@ import type { UacsOption, FundClusterOption, ProgramProjectOption } from '../../
 import uacsFile from '../../assets/List of Sub-Object Code - 20260208.xlsx'
 import fundClusterFile from '../../assets/List of Fund Cluster - 20260208.xlsx'
 import programProjectFile from '../../assets/List of Program_Project - 20260208.xlsx'
+import { getCurrentUserActionPermissions } from '../../config/routeAccess'
 
 interface Liability {
     line_id: number
@@ -35,6 +36,8 @@ interface ObrLineItem {
 }
 
 function Content() {
+    const permissions = getCurrentUserActionPermissions()
+    const canMarkLiabilityPaid = permissions?.liabilities?.canMarkPaid ?? false
     const [liabilities, setLiabilities] = useState<Liability[]>([])
     const [loading, setLoading] = useState(true)
     const [selectedLiability, setSelectedLiability] = useState<Liability | null>(null)
@@ -126,6 +129,10 @@ function Content() {
     }
 
     const handlePayLiability = async (lineId: number) => {
+        if (!canMarkLiabilityPaid) {
+            alert('You do not have permission to mark liabilities as paid.')
+            return
+        }
         if (!window.confirm('Are you sure you want to mark this liability as paid?')) return
 
         try {
@@ -404,6 +411,7 @@ function Content() {
                                         handlePayLiability(selectedLiability.line_id)
                                         setSelectedLiability(null)
                                     }}
+                                    disabled={!canMarkLiabilityPaid}
                                 >
                                     Mark as Paid
                                 </button>

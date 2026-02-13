@@ -13,9 +13,19 @@ import SummaryModal from './SummaryModal'
 import ObligationDetailsModal from './ObligationDetailsModal'
 import JevDetailsModal from './JevDetailsModal'
 import SuccessModal from '../../components/SuccessModal'
+import { getCurrentUserActionPermissions } from '../../config/routeAccess'
 
 function Content() {
-    const [activeTab, setActiveTab] = useState<'pending' | 'final'>('pending')
+    const permissions = getCurrentUserActionPermissions()
+    const approvalPermissions = permissions?.approvalQueue
+    const canMoveToFinal = approvalPermissions?.canMoveToFinal ?? false
+    const canApproveFinal = approvalPermissions?.canApproveFinal ?? false
+    const canReject = approvalPermissions?.canReject ?? false
+    const canReturnForVerification = approvalPermissions?.canReturnForVerification ?? false
+    const canViewPending = canMoveToFinal
+    const canViewFinal = canApproveFinal || canReturnForVerification || canReject
+
+    const [activeTab, setActiveTab] = useState<'pending' | 'final'>(() => (canViewPending ? 'pending' : 'final'))
     const [typeFilter, setTypeFilter] = useState<'All' | 'OBR' | 'JEV'>('All')
     const [selectedRows, setSelectedRows] = useState<(number | string)[]>([])
     const [editingItem, setEditingItem] = useState<DataItem | null>(null)
@@ -39,6 +49,15 @@ function Content() {
         fetchObligations()
         loadExcelData()
     }, [])
+
+    useEffect(() => {
+        if (activeTab === 'pending' && !canViewPending && canViewFinal) {
+            setActiveTab('final')
+        }
+        if (activeTab === 'final' && !canViewFinal && canViewPending) {
+            setActiveTab('pending')
+        }
+    }, [activeTab, canViewPending, canViewFinal])
 
     const loadExcelData = async () => {
         const uacsData = await parseUacsExcel(uacsFile)
@@ -177,6 +196,8 @@ function Content() {
     }
 
     const handleSaveChanges = async () => {
+        const canProcess = activeTab === 'pending' ? canMoveToFinal : canApproveFinal
+        if (!canProcess) return
         try {
             const isMovingToFinal = activeTab === 'pending'
 
@@ -378,19 +399,19 @@ function Content() {
                     </div>
                 </div>
 
-                <ApprovalFilters search={search} setSearch={setSearch} typeFilter={typeFilter} setTypeFilter={setTypeFilter} activeTab={activeTab} setActiveTab={setActiveTab} setSelectedRows={setSelectedRows} showFilter={showFilter} setShowFilter={setShowFilter} startDate={startDate} setStartDate={setStartDate} endDate={endDate} setEndDate={setEndDate} filterRef={filterRef} />
+                <ApprovalFilters search={search} setSearch={setSearch} typeFilter={typeFilter} setTypeFilter={setTypeFilter} activeTab={activeTab} setActiveTab={setActiveTab} setSelectedRows={setSelectedRows} showFilter={showFilter} setShowFilter={setShowFilter} startDate={startDate} setStartDate={setStartDate} endDate={endDate} setEndDate={setEndDate} filterRef={filterRef} canViewPending={canViewPending} canViewFinal={canViewFinal} />
 
-                <ApprovalTable currentData={currentData} handleViewObligation={handleViewObligation} selectedRows={selectedRows} handleRowSelect={handleRowSelect} handleSelectAll={handleSelectAll} showSummaryButton={true} handleViewSelected={handleViewSelected} />
+                <ApprovalTable currentData={currentData} handleViewObligation={handleViewObligation} selectedRows={selectedRows} handleRowSelect={handleRowSelect} handleSelectAll={handleSelectAll} showSummaryButton={true} handleViewSelected={handleViewSelected} canSelect={activeTab === 'pending' ? canMoveToFinal : canApproveFinal} canProcessSelection={activeTab === 'pending' ? canMoveToFinal : canApproveFinal} />
 
                 {editingItem && <EditEntryModal editingItem={editingItem} setEditingItem={setEditingItem} handleAmountChange={handleAmountChange} handleAmountBlur={handleAmountBlur} activeTab={activeTab} setPendingData={setPendingData} setFinalApprovalData={setFinalApprovalData} />}
 
-                {showSummary && <SummaryModal setShowSummary={setShowSummary} activeTab={activeTab} selectedItems={getSelectedItems()} handleRemoveFromSelection={handleRemoveFromSelection} calculateTotal={calculateTotal} handleSaveChanges={handleSaveChanges} />}
+                {showSummary && <SummaryModal setShowSummary={setShowSummary} activeTab={activeTab} selectedItems={getSelectedItems()} handleRemoveFromSelection={handleRemoveFromSelection} calculateTotal={calculateTotal} handleSaveChanges={handleSaveChanges} canSubmit={activeTab === 'pending' ? canMoveToFinal : canApproveFinal} />}
 
                 {showSuccess && <SuccessModal isOpen={showSuccess} title="Success!" message={activeTab === 'pending' ? 'Items moved for final approval successfully' : 'Items approved successfully'} onClose={() => setShowSuccess(false)} />}
 
-                {selectedObligation && <ObligationDetailsModal selectedObligation={selectedObligation} setSelectedObligation={setSelectedObligation} activeTab={activeTab} handleReturnForVerification={handleReturnForVerification} handleMoveToFinal={handleMoveToFinal} handleApproveObligation={handleApproveObligation} getFundClusterDescription={getFundClusterDescription} getProgramProjectDescription={getProgramProjectDescription} getUacsDescription={getUacsDescription} />}
+                {selectedObligation && <ObligationDetailsModal selectedObligation={selectedObligation} setSelectedObligation={setSelectedObligation} activeTab={activeTab} handleReturnForVerification={handleReturnForVerification} handleMoveToFinal={handleMoveToFinal} handleApproveObligation={handleApproveObligation} getFundClusterDescription={getFundClusterDescription} getProgramProjectDescription={getProgramProjectDescription} getUacsDescription={getUacsDescription} canMoveToFinal={canMoveToFinal} canApproveFinal={canApproveFinal} canReturnForVerification={canReturnForVerification} />}
 
-                {selectedJev && <JevDetailsModal selectedJev={selectedJev} setSelectedJev={setSelectedJev} activeTab={activeTab} handleReturnForVerification={handleReturnForVerification} handleMoveToFinal={handleMoveToFinal} handleApproveJev={handleApproveJev} handleRejectJev={handleRejectJev} />}
+                {selectedJev && <JevDetailsModal selectedJev={selectedJev} setSelectedJev={setSelectedJev} activeTab={activeTab} handleReturnForVerification={handleReturnForVerification} handleMoveToFinal={handleMoveToFinal} handleApproveJev={handleApproveJev} handleRejectJev={handleRejectJev} canMoveToFinal={canMoveToFinal} canApproveFinal={canApproveFinal} canReject={canReject} canReturnForVerification={canReturnForVerification} />}
             </div>
         </div>
     )

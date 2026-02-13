@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { getCurrentUserActionPermissions } from '../../config/routeAccess'
 
 type AssetItem = {
     asset_id: string
@@ -47,6 +48,8 @@ type ProcurementJev = {
 }
 
 export default function AssetRegistry() {
+    const permissions = getCurrentUserActionPermissions()
+    const canRegisterAssets = permissions?.assetRegistry?.canRegister ?? false
     const [selectedAsset, setSelectedAsset] = useState<AssetItem | null>(null)
     const [showModal, setShowModal] = useState(false)
     const [showRegisterModal, setShowRegisterModal] = useState(false)
@@ -146,6 +149,10 @@ export default function AssetRegistry() {
 
     const handleRegister = async (e: React.FormEvent) => {
         e.preventDefault()
+        if (!canRegisterAssets) {
+            alert('You do not have permission to register assets.')
+            return
+        }
         if (!selectedObrId) {
             alert('Please select an OBR first')
             return
@@ -239,7 +246,14 @@ export default function AssetRegistry() {
                         <h5 className="mb-0 fw-bold">Asset Registry</h5>
                         <small className="text-muted">Manage Company-owned Assets and Details</small>
                     </div>
-                    <button className="btn btn-primary" onClick={() => setShowRegisterModal(true)}>
+                    <button
+                        className="btn btn-primary"
+                        onClick={() => {
+                            if (!canRegisterAssets) return
+                            setShowRegisterModal(true)
+                        }}
+                        disabled={!canRegisterAssets}
+                    >
                         Register New Asset
                     </button>
                 </div>
