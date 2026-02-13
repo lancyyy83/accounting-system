@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../../../config/api'
 import { useState, useEffect } from 'react'
 import SuccessModal from '../../../../components/SuccessModal'
 
@@ -30,7 +31,7 @@ function EditFundForm({ fund, onSuccess, onCancel }: EditFundFormProps) {
 
     const fetchExistingAllocations = async () => {
         try {
-            const response = await fetch(`http://localhost:3001/api/budget-allocations/fund/${fund.fund_id}`)
+            const response = await fetch(`${API_BASE_URL}/budget-allocations/fund/${fund.fund_id}`)
             if (!response.ok) throw new Error('Failed to fetch allocations')
             const data = await response.json()
             setExistingAllocations(data)
@@ -112,7 +113,7 @@ function EditFundForm({ fund, onSuccess, onCancel }: EditFundFormProps) {
         setIsSubmitting(true)
 
         try {
-            const response = await fetch(`http://localhost:3001/api/funds/${fund.fund_id}`, {
+            const response = await fetch(`${API_BASE_URL}/funds/${fund.fund_id}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',

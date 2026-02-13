@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { API_BASE_URL } from '../../config/api'
 import SearchableSelect from '../../components/SearchableSelect'
 import SuccessModal from '../../components/SuccessModal'
 import FailedModal from '../../components/FailedModal'
@@ -98,7 +99,7 @@ function Content() {
 
     const fetchNextObrNumber = async () => {
         try {
-            const response = await fetch('http://localhost:3001/api/obligations/next-obr-number')
+            const response = await fetch(`${API_BASE_URL}/obligations/next-obr-number`)
             const data = await response.json()
             setFormData((prev) => ({ ...prev, obrNumber: data.obrNumber }))
         } catch (error) {
@@ -117,7 +118,7 @@ function Content() {
 
     const fetchDepartments = async () => {
         try {
-            const response = await fetch('http://localhost:3001/api/departments')
+            const response = await fetch(`${API_BASE_URL}/departments`)
             const data = await response.json()
             setDepartments(data)
         } catch (error) {
@@ -129,8 +130,8 @@ function Content() {
         try {
             const params = new URLSearchParams()
             params.append('fundId', formData.fund_id)
-            
-            const url = `http://localhost:3001/api/budget-monitoring/departments-by-fund?${params}`
+
+            const url = `${API_BASE_URL}/budget-monitoring/departments-by-fund?${params}`
             const response = await fetch(url)
             const data = await response.json()
             setDepartments(data)
@@ -141,7 +142,7 @@ function Content() {
 
     const fetchFunds = async () => {
         try {
-            const response = await fetch('http://localhost:3001/api/funds')
+            const response = await fetch(`${API_BASE_URL}/funds`)
             const data = await response.json()
             setFunds(data)
         } catch (error) {
@@ -151,7 +152,7 @@ function Content() {
 
     const findBudgetAllocation = async () => {
         try {
-            const response = await fetch('http://localhost:3001/api/budget-allocations')
+            const response = await fetch(`${API_BASE_URL}/budget-allocations`)
             const data = await response.json()
             const allocation = data.find((alloc: BudgetAllocation) => alloc.fund_id.toString() === formData.fund_id && alloc.dept_id === formData.dept_id)
             if (allocation) {
@@ -169,9 +170,7 @@ function Content() {
 
     const [lineItems, setLineItems] = useState<ObrLineItem[]>([{ id: 1, particulars: '', uacsCode: '', description: '', amount: 0 }])
 
-    const handleInputChange = (
-        e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
-    ) => {
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
         const { name, value } = e.target
 
         setFormData((prev) => ({ ...prev, [name]: value }))
@@ -250,7 +249,6 @@ function Content() {
     }
 
     const handleSubmit = async () => {
-
         const newErrors: any = {}
 
         if (!formData.date) newErrors.date = true
@@ -277,15 +275,9 @@ function Content() {
         const newLineErrors: { [key: number]: boolean } = {}
 
         lineItems.forEach((item) => {
-            const baseInvalid =
-                !item.uacsCode ||
-                !item.description ||
-                !item.amount ||
-                item.amount <= 0
+            const baseInvalid = !item.uacsCode || !item.description || !item.amount || item.amount <= 0
 
-            const goodsInvalid =
-                formData.procurementType === 'Goods' &&
-                (!item.quantity || item.quantity <= 0)
+            const goodsInvalid = formData.procurementType === 'Goods' && (!item.quantity || item.quantity <= 0)
 
             if (baseInvalid || goodsInvalid) {
                 newLineErrors[item.id] = true
@@ -331,7 +323,7 @@ function Content() {
                 createdById: user.user_id,
             }
 
-            const response = await fetch('http://localhost:3001/api/obligations', {
+            const response = await fetch(`${API_BASE_URL}/obligations`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(obligationData),
@@ -353,7 +345,6 @@ function Content() {
                 })
                 setShowFailedModal(true)
             }
-
         } catch (error) {
             console.error('Error submitting obligation:', error)
             setFailedModalContent({
@@ -472,13 +463,7 @@ function Content() {
                                         <i className="bi bi-coin me-2"></i>
                                         Fund Cluster Code <span className="required-asterisk">*</span>
                                     </label>
-                                    <select
-                                        name="fundClusterCode"
-                                        className={`form-control ${errors.fundClusterCode ? 'is-invalid border border-danger' : ''}`}
-                                        value={formData.fundClusterCode}
-                                        onChange={handleInputChange}
-                                        required
-                                    >
+                                    <select name="fundClusterCode" className={`form-control ${errors.fundClusterCode ? 'is-invalid border border-danger' : ''}`} value={formData.fundClusterCode} onChange={handleInputChange} required>
                                         <option value="">Select Fund Cluster Code</option>
                                         {fundClusterOptions.map((opt) => (
                                             <option key={opt.value} value={opt.value}>
@@ -513,13 +498,7 @@ function Content() {
                                         <i className="bi bi-tag me-2"></i>
                                         MFO/PAP Code <span className="required-asterisk">*</span>
                                     </label>
-                                    <select
-                                        name="mfoPayCode"
-                                        className={`form-control ${errors.mfoPayCode ? 'is-invalid border border-danger' : ''}`}
-                                        value={formData.mfoPayCode}
-                                        onChange={handleInputChange}
-                                        required
-                                    >
+                                    <select name="mfoPayCode" className={`form-control ${errors.mfoPayCode ? 'is-invalid border border-danger' : ''}`} value={formData.mfoPayCode} onChange={handleInputChange} required>
                                         <option value="">Select MFO/PAP Code</option>
                                         {programProjectOptions.map((opt) => (
                                             <option key={opt.value} value={opt.value}>
@@ -561,7 +540,7 @@ function Content() {
                                 <i className="bi bi-list-ul me-2"></i>
                                 Particulars & Amounts
                             </h6>
-                            <button type="button" className="btn btn-primary btn-sm" onClick={addLineItem} disabled={!formData.procurementType} title={!formData.procurementType ? 'Select procurement type first' : ''} >
+                            <button type="button" className="btn btn-primary btn-sm" onClick={addLineItem} disabled={!formData.procurementType} title={!formData.procurementType ? 'Select procurement type first' : ''}>
                                 <i className="bi bi-plus-circle me-2"></i>
                                 Add Budget
                             </button>
@@ -570,40 +549,26 @@ function Content() {
                         <div className="line-items-container">
                             <div className="line-items-cards">
                                 {lineItems.map((item, index) => (
-                                    <div key={item.id} className={`line-item-card  ${lineItemErrors[item.id] ? 'line-item-error' : ''}  ${!formData.procurementType ? 'line-item-disabled' : ''}`} >
+                                    <div key={item.id} className={`line-item-card  ${lineItemErrors[item.id] ? 'line-item-error' : ''}  ${!formData.procurementType ? 'line-item-disabled' : ''}`}>
                                         <div className="card-header">
                                             <div className="card-title">
                                                 <i className="bi bi-receipt"></i>
                                                 Budget Entry #{index + 1}
-                                                {item.uacsCode && (
-                                                    <span className="uacs-badge">{item.uacsCode}</span>
-                                                )}
+                                                {item.uacsCode && <span className="uacs-badge">{item.uacsCode}</span>}
                                             </div>
-
                                         </div>
 
                                         <div className="card-body">
-
                                             {/* Particulars */}
                                             <div className="form-group-modern">
                                                 <label className="form-label-modern">Particulars</label>
-                                                <div className="particulars-display">
-                                                    {item.particulars || (
-                                                        <span className="placeholder-text">
-                                                            Select UACS code first
-                                                        </span>
-                                                    )}
-                                                </div>
+                                                <div className="particulars-display">{item.particulars || <span className="placeholder-text">Select UACS code first</span>}</div>
                                             </div>
 
                                             {/* UACS */}
                                             <div className="form-group-modern">
                                                 <label className="form-label-modern">UACS Code</label>
-                                                <SearchableSelect
-                                                    options={uacsOptions}
-                                                    value={item.uacsCode}
-                                                    onChange={(value) =>
-                                                        handleLineItemChange(item.id, 'uacsCode', value)} placeholder="Search UACS code..." isDisabled={!formData.procurementType} />
+                                                <SearchableSelect options={uacsOptions} value={item.uacsCode} onChange={(value) => handleLineItemChange(item.id, 'uacsCode', value)} placeholder="Search UACS code..." isDisabled={!formData.procurementType} />
                                             </div>
 
                                             {/* Quantity */}
@@ -612,22 +577,7 @@ function Content() {
                                                     <div className="col-6">
                                                         <div className="form-group-modern">
                                                             <label className="form-label-modern">Quantity</label>
-                                                            <input
-                                                                type="number"
-                                                                className="form-control form-control-sm"
-                                                                disabled={!formData.procurementType}
-                                                                placeholder="0"
-                                                                value={item.quantity || ''}
-                                                                onChange={(e) =>
-                                                                    handleLineItemChange(
-                                                                        item.id,
-                                                                        'quantity',
-                                                                        parseFloat(e.target.value) || 0
-                                                                    )
-                                                                }
-                                                                required
-                                                                min="0"
-                                                            />
+                                                            <input type="number" className="form-control form-control-sm" disabled={!formData.procurementType} placeholder="0" value={item.quantity || ''} onChange={(e) => handleLineItemChange(item.id, 'quantity', parseFloat(e.target.value) || 0)} required min="0" />
                                                         </div>
                                                     </div>
                                                 )}
@@ -635,21 +585,7 @@ function Content() {
                                                 <div className="col-6">
                                                     <div className="form-group-modern">
                                                         <label className="form-label-modern">Amount</label>
-                                                        <input
-                                                            type="number"
-                                                            className="form-control form-control-sm"
-                                                            disabled={!formData.procurementType}
-                                                            placeholder="0.00"
-                                                            value={item.amount || ''}
-                                                            onChange={(e) =>
-                                                                handleLineItemChange(
-                                                                    item.id,
-                                                                    'amount',
-                                                                    parseFloat(e.target.value) || 0
-                                                                )
-                                                            }
-                                                            required
-                                                        />
+                                                        <input type="number" className="form-control form-control-sm" disabled={!formData.procurementType} placeholder="0.00" value={item.amount || ''} onChange={(e) => handleLineItemChange(item.id, 'amount', parseFloat(e.target.value) || 0)} required />
                                                     </div>
                                                 </div>
                                             </div>
@@ -657,24 +593,10 @@ function Content() {
                                             {/* Description */}
                                             <div className="form-group-modern description-field">
                                                 <label className="form-label-modern">Description</label>
-                                                <textarea
-                                                    className="form-control"
-                                                    disabled={!formData.procurementType}
-                                                    placeholder="Enter detailed description..."
-                                                    value={item.description || ''}
-                                                    onChange={(e) =>
-                                                        handleLineItemChange(item.id, 'description', e.target.value)
-                                                    }
-                                                    required
-                                                />
+                                                <textarea className="form-control" disabled={!formData.procurementType} placeholder="Enter detailed description..." value={item.description || ''} onChange={(e) => handleLineItemChange(item.id, 'description', e.target.value)} required />
                                             </div>
 
-                                            <button
-                                                type="button"
-                                                className="btn-remove-line"
-                                                onClick={() => removeLineItem(item.id)}
-                                                disabled={lineItems.length === 1}
-                                            >
+                                            <button type="button" className="btn-remove-line" onClick={() => removeLineItem(item.id)} disabled={lineItems.length === 1}>
                                                 <i className="bi bi-trash"></i>
                                             </button>
                                         </div>
@@ -704,7 +626,6 @@ function Content() {
 
             <SuccessModal isOpen={showModal} onClose={() => setShowModal(false)} title={modalContent.title} message={modalContent.message} />
             <FailedModal isOpen={showFailedModal} onClose={() => setShowFailedModal(false)} title={failedModalContent.title} message={failedModalContent.message} />
-
         </div>
     )
 }

@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { API_BASE_URL } from '../config/api'
 
 function Login() {
     const [email, setEmail] = useState('')
@@ -28,7 +29,7 @@ function Login() {
         setPasswordError('')
 
         try {
-            const response = await fetch('http://localhost:3001/api/users/login', {
+            const response = await fetch(`${API_BASE_URL}/users/login`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -47,7 +48,7 @@ function Login() {
 
             // Create login log entry
             try {
-                const logResponse = await fetch('http://localhost:3001/api/userlogs', {
+                const logResponse = await fetch(`${API_BASE_URL}/userlogs`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',

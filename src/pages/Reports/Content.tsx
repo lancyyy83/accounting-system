@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import SuccessModal from '../../components/SuccessModal'
 import { generateReportFile } from './ReportGenerator'
+import { API_BASE_URL } from '../../config/api'
 
 type BudgetItem = {
     obr_id: string
@@ -29,8 +30,6 @@ type CashFlowData = {
     cashOutflow: number
     netCashFlow: number
 }
-
-const API_BASE_URL = 'http://localhost:3001/api'
 
 function Content() {
     const [reportType, setReportType] = useState<'income' | 'balance' | 'cash'>('income')

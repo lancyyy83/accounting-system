@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { API_BASE_URL } from '../../../../config/api'
 import SuccessModal from '../../../../components/SuccessModal'
 
 interface Department {
@@ -59,7 +60,7 @@ function EditAllocationForm({ allocation, onSuccess, onCancel }: EditAllocationF
 
     const fetchDepartments = async () => {
         try {
-            const response = await fetch('http://localhost:3001/api/departments')
+            const response = await fetch(`${API_BASE_URL}/departments')
             if (!response.ok) throw new Error('Failed to fetch departments')
             const data = await response.json()
             setDepartments(data.filter((dept: Department) => dept.dept_id))
@@ -70,7 +71,7 @@ function EditAllocationForm({ allocation, onSuccess, onCancel }: EditAllocationF
 
     const fetchFundData = async () => {
         try {
-            const response = await fetch(`http://localhost:3001/api/funds`)
+            const response = await fetch(`${API_BASE_URL}/funds`)
             if (!response.ok) throw new Error('Failed to fetch fund data')
             const data = await response.json()
             const fund = data.find((f: any) => f.fund_id === allocation.fund_id)
@@ -82,7 +83,7 @@ function EditAllocationForm({ allocation, onSuccess, onCancel }: EditAllocationF
 
     const fetchExistingAllocations = async () => {
         try {
-            const response = await fetch(`http://localhost:3001/api/budget-allocations/fund/${allocation.fund_id}`)
+            const response = await fetch(`${API_BASE_URL}/budget-allocations/fund/${allocation.fund_id}`)
             if (!response.ok) throw new Error('Failed to fetch allocations')
             const data = await response.json()
             // Exclude current allocation from the total
@@ -154,7 +155,7 @@ function EditAllocationForm({ allocation, onSuccess, onCancel }: EditAllocationF
         setIsSubmitting(true)
 
         try {
-            const response = await fetch(`http://localhost:3001/api/budget-allocations/${allocation.id}`, {
+            const response = await fetch(`${API_BASE_URL}/budget-allocations/${allocation.id}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',

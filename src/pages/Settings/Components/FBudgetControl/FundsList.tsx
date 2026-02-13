@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../../../config/api'
 import { useState, useEffect } from 'react'
 
 interface Fund {
@@ -21,7 +22,7 @@ function FundsList({ onEdit, onViewAllocations, onRefresh }: FundsListProps) {
     const fetchFunds = async () => {
         try {
             setLoading(true)
-            const response = await fetch('http://localhost:3001/api/funds')
+            const response = await fetch(`${API_BASE_URL}/funds`)
             if (!response.ok) throw new Error('Failed to fetch funds')
             const data = await response.json()
             setFunds(data)

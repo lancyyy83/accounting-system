@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { API_BASE_URL } from '../../config/api'
 
 type AssetItem = {
     asset_id: string
@@ -71,7 +72,7 @@ export default function AssetRegistry() {
     const fetchEligibleObrs = async () => {
         setLoadingProcurement(true)
         try {
-            const response = await fetch('http://localhost:3001/api/assets/eligible-obrs')
+            const response = await fetch(`${API_BASE_URL}/assets/eligible-obrs`)
             const data = await response.json()
             setProcurementJevs(data)
         } catch (error) {
@@ -84,7 +85,7 @@ export default function AssetRegistry() {
     const fetchAssets = async () => {
         setLoadingAssets(true)
         try {
-            const response = await fetch('http://localhost:3001/api/assets')
+            const response = await fetch(`${API_BASE_URL}/assets`)
             const data = await response.json()
             setAssets(data)
         } catch (error) {
@@ -109,7 +110,7 @@ export default function AssetRegistry() {
 
         setLoadingParticulars(true)
         try {
-            const response = await fetch(`http://localhost:3001/api/assets/obr-particulars/${obrId}`)
+            const response = await fetch(`${API_BASE_URL}/assets/obr-particulars/${obrId}`)
             const particulars = await response.json()
 
             const obr = procurementJevs.find((o) => o.obr_id === obrId)
@@ -167,7 +168,7 @@ export default function AssetRegistry() {
                 salvage_value: Number(row.salvage_value),
             }))
 
-            const response = await fetch('http://localhost:3001/api/assets/register-bulk', {
+            const response = await fetch(`${API_BASE_URL}/assets/register-bulk`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({

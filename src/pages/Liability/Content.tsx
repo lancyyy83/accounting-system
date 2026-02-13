@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import { API_BASE_URL } from '../../config/api'
 import { parseUacsExcel, parseFundClusterExcel, parseProgramProjectExcel } from '../../utils/excelParser'
 import type { UacsOption, FundClusterOption, ProgramProjectOption } from '../../utils/excelParser'
 import uacsFile from '../../assets/List of Sub-Object Code - 20260208.xlsx'
@@ -74,7 +75,7 @@ function Content() {
 
     const fetchObrParticulars = async (obrId: string) => {
         try {
-            const response = await fetch(`http://localhost:3001/api/obligations/${obrId}`)
+            const response = await fetch(`${API_BASE_URL}/obligations/${obrId}`)
             const data = await response.json()
             if (data && data.lineItems) {
                 setObrLineItems(data.lineItems)
@@ -92,7 +93,7 @@ function Content() {
 
     const fetchLiabilities = async () => {
         try {
-            const response = await fetch('http://localhost:3001/api/jev/liabilities/active')
+            const response = await fetch(`${API_BASE_URL}/jev/liabilities/active`)
             const data = await response.json()
             setLiabilities(data)
         } catch (error) {
@@ -104,7 +105,7 @@ function Content() {
 
     const fetchFunds = async () => {
         try {
-            const response = await fetch('http://localhost:3001/api/funds')
+            const response = await fetch(`${API_BASE_URL}/funds`)
             const data = await response.json()
             setFunds(data)
         } catch (error) {
@@ -117,7 +118,7 @@ function Content() {
             const params = new URLSearchParams()
             if (selectedFundId) params.append('fundId', selectedFundId)
 
-            const response = await fetch(`http://localhost:3001/api/budget-monitoring/departments-by-fund?${params}`)
+            const response = await fetch(`${API_BASE_URL}/budget-monitoring/departments-by-fund?${params}`)
             const data = await response.json()
             setDepartments(data)
         } catch (error) {
@@ -129,7 +130,7 @@ function Content() {
         if (!window.confirm('Are you sure you want to mark this liability as paid?')) return
 
         try {
-            const response = await fetch(`http://localhost:3001/api/jev/liabilities/settle/${lineId}`, {
+            const response = await fetch(`${API_BASE_URL}/jev/liabilities/settle/${lineId}`, {
                 method: 'PUT',
             })
             const result = await response.json()
@@ -156,14 +157,10 @@ function Content() {
         setSelectedDeptId('')
     }, [selectedFundId])
 
-    const filteredLiabilities = liabilities.filter(lib => {
-        const fundMatch = selectedFundId
-            ? lib.fund_name === funds.find(f => String(f.fund_id) === selectedFundId)?.fund_name
-            : true
+    const filteredLiabilities = liabilities.filter((lib) => {
+        const fundMatch = selectedFundId ? lib.fund_name === funds.find((f) => String(f.fund_id) === selectedFundId)?.fund_name : true
 
-        const deptMatch = selectedDeptId
-            ? lib.dept_name === departments.find(d => d.dept_id === selectedDeptId)?.dept_name
-            : true
+        const deptMatch = selectedDeptId ? lib.dept_name === departments.find((d) => d.dept_id === selectedDeptId)?.dept_name : true
 
         return fundMatch && deptMatch
     })
@@ -181,16 +178,11 @@ function Content() {
             </div>
 
             <div className="d-flex align-items-end gap-3 mb-3 flex-wrap px-4">
-
                 <div className="filter-group">
                     <label className="filter-label">
                         <i className="bi bi-wallet2 me-1"></i> Fund
                     </label>
-                    <select
-                        className="filter-select"
-                        value={selectedFundId}
-                        onChange={(e) => setSelectedFundId(e.target.value)}
-                    >
+                    <select className="filter-select" value={selectedFundId} onChange={(e) => setSelectedFundId(e.target.value)}>
                         <option value="">All Funds</option>
                         {funds.map((fund) => (
                             <option key={fund.fund_id} value={fund.fund_id}>
@@ -204,11 +196,7 @@ function Content() {
                     <label className="filter-label">
                         <i className="bi bi-building me-1"></i> Department
                     </label>
-                    <select
-                        className="filter-select"
-                        value={selectedDeptId}
-                        onChange={(e) => setSelectedDeptId(e.target.value)}
-                    >
+                    <select className="filter-select" value={selectedDeptId} onChange={(e) => setSelectedDeptId(e.target.value)}>
                         <option value="">All Departments</option>
                         {departments.map((dept) => (
                             <option key={dept.dept_id} value={dept.dept_id}>
@@ -217,7 +205,6 @@ function Content() {
                         ))}
                     </select>
                 </div>
-
             </div>
 
             <div className="approval-queue shadow-main">

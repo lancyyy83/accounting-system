@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../../../config/api'
 import { useState, useEffect } from 'react'
 
 interface Department {
@@ -20,7 +21,7 @@ function DepartmentsList({ onEdit, onRefresh }: DepartmentsListProps) {
     const fetchDepartments = async () => {
         try {
             setLoading(true)
-            const response = await fetch('http://localhost:3001/api/departments')
+            const response = await fetch(`${API_BASE_URL}/departments`)
             if (!response.ok) throw new Error('Failed to fetch departments')
             const data = await response.json()
             setDepartments(data)
