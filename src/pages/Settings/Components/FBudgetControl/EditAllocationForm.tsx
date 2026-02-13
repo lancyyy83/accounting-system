@@ -60,7 +60,7 @@ function EditAllocationForm({ allocation, onSuccess, onCancel }: EditAllocationF
 
     const fetchDepartments = async () => {
         try {
-            const response = await fetch(`${API_BASE_URL}/departments')
+            const response = await fetch(`${API_BASE_URL}/departments`)
             if (!response.ok) throw new Error('Failed to fetch departments')
             const data = await response.json()
             setDepartments(data.filter((dept: Department) => dept.dept_id))
