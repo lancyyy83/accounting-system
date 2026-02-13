@@ -81,11 +81,13 @@ function JevDetailsModal({ viewingJev, onClose }: JevDetailsModalProps) {
                                             <div>
                                                 <span className={`badge ${
                                                     viewingJev.status === 0 ? 'bg-warning' :
+                                                    viewingJev.status === 2 ? 'bg-danger' :
                                                     viewingJev.status === 3 ? 'bg-success' :
                                                     viewingJev.status === 4 ? 'bg-primary' :
                                                     'bg-secondary'
                                                 }`}>
                                                     {viewingJev.status === 0 ? 'Pending' :
+                                                     viewingJev.status === 2 ? 'Rejected' :
                                                      viewingJev.status === 3 ? 'Approved' :
                                                      viewingJev.status === 4 ? 'Paid' :
                                                      'Unknown'}

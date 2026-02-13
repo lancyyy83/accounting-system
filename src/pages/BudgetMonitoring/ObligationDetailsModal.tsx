@@ -72,6 +72,26 @@ function ObligationDetailsModal({ viewingItem, onClose, onViewJev }: ObligationD
                                                     <div className="fw-medium">{viewingItem.payee || '—'}</div>
                                                 </div>
                                                 <div className="col-md-4">
+                                                    <label className="form-label text-muted small">Status</label>
+                                                    <div>
+                                                        <span className={`badge ${
+                                                            viewingItem.status === 0 ? 'bg-warning' :
+                                                            viewingItem.status === 1 ? 'bg-info' :
+                                                            viewingItem.status === 2 ? 'bg-danger' :
+                                                            viewingItem.status === 3 ? 'bg-success' :
+                                                            viewingItem.status === 4 ? 'bg-primary' :
+                                                            'bg-secondary'
+                                                        }`}>
+                                                            {viewingItem.status === 0 ? 'Pending' :
+                                                             viewingItem.status === 1 ? 'Final Approval' :
+                                                             viewingItem.status === 2 ? 'Rejected' :
+                                                             viewingItem.status === 3 ? 'Approved' :
+                                                             viewingItem.status === 4 ? 'Paid' :
+                                                             'Unknown'}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                <div className="col-md-4">
                                                     <label className="form-label text-muted small">Fund Cluster Code</label>
                                                     <div className="fw-medium">{viewingItem.fund_cluster_code || '—'}</div>
                                                 </div>
@@ -274,11 +294,13 @@ function ObligationDetailsModal({ viewingItem, onClose, onViewJev }: ObligationD
                                                             <td>
                                                                 <span className={`badge ${
                                                                     jev.status === 0 ? 'bg-warning' :
+                                                                    jev.status === 2 ? 'bg-danger' :
                                                                     jev.status === 3 ? 'bg-success' :
                                                                     jev.status === 4 ? 'bg-primary' :
                                                                     'bg-secondary'
                                                                 }`}>
                                                                     {jev.status === 0 ? 'Pending' :
+                                                                     jev.status === 2 ? 'Rejected' :
                                                                      jev.status === 3 ? 'Approved' :
                                                                      jev.status === 4 ? 'Paid' :
                                                                      'Unknown'}
