@@ -47,6 +47,10 @@ function Content() {
     const [departments, setDepartments] = useState<any[]>([])
     const [selectedFundId, setSelectedFundId] = useState('')
     const [selectedDeptId, setSelectedDeptId] = useState('')
+    const [showConfirmModal, setShowConfirmModal] = useState(false)
+    const [liabilityToPay, setLiabilityToPay] = useState<number | null>(null)
+    const [showSuccessModal, setShowSuccessModal] = useState(false)
+    const [successMessage, setSuccessMessage] = useState('')
 
     const loadExcelData = async () => {
         const uacsData = await parseUacsExcel(uacsFile)
@@ -125,15 +129,20 @@ function Content() {
         }
     }
 
-    const handlePayLiability = async (lineId: number) => {
-        if (!window.confirm('Are you sure you want to mark this liability as paid?')) return
+    const handlePayLiability = async () => {
+        if (!liabilityToPay) return
 
         try {
-            const response = await fetch(`http://localhost:3001/api/jev/liabilities/settle/${lineId}`, {
-                method: 'PUT',
-            })
+            const response = await fetch(
+                `http://localhost:3001/api/jev/liabilities/settle/${liabilityToPay}`,
+                { method: 'PUT' }
+            )
+
             const result = await response.json()
+
             if (result.success) {
+                setSuccessMessage('Liability successfully marked as paid.')
+                setShowSuccessModal(true)
                 fetchLiabilities()
             } else {
                 alert(result.message || 'Failed to update status')
@@ -141,6 +150,9 @@ function Content() {
         } catch (error) {
             console.error('Error settling liability:', error)
             alert('An error occurred')
+        } finally {
+            setShowConfirmModal(false)
+            setLiabilityToPay(null)
         }
     }
 
@@ -401,8 +413,8 @@ function Content() {
                                 <button
                                     className="btn btn-primary"
                                     onClick={() => {
-                                        handlePayLiability(selectedLiability.line_id)
-                                        setSelectedLiability(null)
+                                        setLiabilityToPay(selectedLiability.line_id)
+                                        setShowConfirmModal(true)
                                     }}
                                 >
                                     Mark as Paid
@@ -412,8 +424,144 @@ function Content() {
                     </div>
                 </div>
             )}
+            <ConfirmModal
+                isOpen={showConfirmModal}
+                onClose={() => setShowConfirmModal(false)}
+                onConfirm={handlePayLiability}
+                title="Confirm Payment"
+                message="Are you sure you want to mark this liability as paid?"
+            />
+
+            <SuccessModal
+                isOpen={showSuccessModal}
+                onClose={() => setShowSuccessModal(false)}
+                title="Payment Successful"
+                message={successMessage}
+            />
         </div>
     )
 }
+
+interface ConfirmModalProps {
+    isOpen: boolean
+    onClose: () => void
+    onConfirm: () => void
+    title: string
+    message: string
+}
+
+function ConfirmModal({
+    isOpen,
+    onClose,
+    onConfirm,
+    title,
+    message,
+}: ConfirmModalProps) {
+    if (!isOpen) return null
+
+
+
+    return (
+        <>
+            <div className="modal-backdrop fade show" onClick={onClose}></div>
+
+            <div className="modal fade show d-block" tabIndex={-1}>
+                <div className="modal-dialog modal-dialog-centered">
+                    <div className="modal-content">
+                        <div className="modal-header border-0">
+                            <h5 className="modal-title">{title}</h5>
+                            <button type="button" className="btn-close" onClick={onClose}></button>
+                        </div>
+
+                        <div className="modal-body text-center py-4">
+                            <div className="mb-3">
+                                <i
+                                    className="bi bi-exclamation-circle-fill text-warning"
+                                    style={{ fontSize: '3rem' }}
+                                ></i>
+                            </div>
+                            <p className="mb-0">{message}</p>
+                        </div>
+
+                        <div className="modal-footer border-0">
+                            <button
+                                type="button"
+                                className="btn btn-outline-secondary"
+                                onClick={onClose}
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="button"
+                                className="btn btn-primary"
+                                onClick={onConfirm}
+                            >
+                                Confirm
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </>
+    )
+}
+
+interface SuccessModalProps {
+    isOpen: boolean
+    onClose: () => void
+    title: string
+    message: string
+}
+
+function SuccessModal({
+    isOpen,
+    onClose,
+    title,
+    message,
+}: SuccessModalProps) {
+    if (!isOpen) return null
+
+    return (
+        <>
+            <div className="modal-backdrop fade show" onClick={onClose}></div>
+
+            <div className="modal fade show d-block" tabIndex={-1}>
+                <div className="modal-dialog modal-dialog-centered">
+                    <div className="modal-content">
+                        <div className="modal-header border-0">
+                            <h5 className="modal-title text-success">{title}</h5>
+                            <button type="button" className="btn-close" onClick={onClose}></button>
+                        </div>
+
+                        <div className="modal-body text-center py-4">
+                            <div className="mb-3">
+                                <i
+                                    className="bi bi-check-circle-fill text-success"
+                                    style={{ fontSize: '3rem' }}
+                                ></i>
+                            </div>
+                            <p className="mb-0">{message}</p>
+                        </div>
+
+                        <div className="modal-footer border-0">
+                            <button
+                                type="button"
+                                className="btn btn-success"
+                                onClick={onClose}
+                            >
+                                OK
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </>
+    )
+}
+
+
+
+
+
 
 export default Content

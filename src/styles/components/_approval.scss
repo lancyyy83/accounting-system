@@ -1,6 +1,3 @@
-@use 'sass:color';
-@use 'variables' as *;
-
 .page-surface {
     background-color: $light-gray;
     min-height: calc(100vh - 80px);

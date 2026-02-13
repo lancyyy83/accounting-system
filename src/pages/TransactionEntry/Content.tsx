@@ -166,6 +166,15 @@ function Content() {
             return
         }
 
+        if (!formData.comments.trim()) {
+            setFailedModalContent({
+                title: 'Comments Required',
+                message: 'Please enter comments or remarks before saving the Journal Entry Voucher.',
+            })
+            setShowFailedModal(true)
+            return
+        }
+
         const jevData = {
             obrId: selectedObligation.obr_id,
             jevDate: formData.jevDate,
@@ -475,7 +484,7 @@ function Content() {
 
                                 {selectedObligation && (
                                     <div className="form-group-modern mb-3">
-                                        <label className="form-label-modern">Comments / Remarks</label>
+                                        <label className="form-label-modern"> Comments / Remarks <span className="text-danger">*</span> </label>
                                         <textarea
                                             name="comments"
                                             className="form-control"

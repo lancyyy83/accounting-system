@@ -148,6 +148,34 @@
             border: solid 2px $red;
         }
     }
+
+    .edit-btn {
+        background-color: transparent;
+        color: $apple-green;
+        border: 1.5px solid $apple-green;
+        height: 34px;
+        padding: 0 12px;
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        border-radius: 8px;
+        transition: transform 0.2s ease;
+
+        i {
+            font-size: 1rem;
+            color: $apple-green;
+        }
+
+        &:hover {
+            transform: scale(1.05);
+        }
+
+        &:focus {
+            box-shadow: 0 0 0 0.15rem rgba(25, 135, 84, 0.25);
+        }
+    }
 }
 
 // Icons

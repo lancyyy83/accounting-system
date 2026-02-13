@@ -129,7 +129,7 @@ function Content() {
         try {
             const params = new URLSearchParams()
             params.append('fundId', formData.fund_id)
-            
+
             const url = `http://localhost:3001/api/budget-monitoring/departments-by-fund?${params}`
             const response = await fetch(url)
             const data = await response.json()
@@ -563,7 +563,7 @@ function Content() {
                             </h6>
                             <button type="button" className="btn btn-primary btn-sm" onClick={addLineItem} disabled={!formData.procurementType} title={!formData.procurementType ? 'Select procurement type first' : ''} >
                                 <i className="bi bi-plus-circle me-2"></i>
-                                Add Budget
+                                Add Line
                             </button>
                         </div>
 
@@ -574,7 +574,7 @@ function Content() {
                                         <div className="card-header">
                                             <div className="card-title">
                                                 <i className="bi bi-receipt"></i>
-                                                Budget Entry #{index + 1}
+                                                Particular Entry #{index + 1}
                                                 {item.uacsCode && (
                                                     <span className="uacs-badge">{item.uacsCode}</span>
                                                 )}
