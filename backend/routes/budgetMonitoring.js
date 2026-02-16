@@ -50,7 +50,18 @@ router.get('/expenses', async (req, res) => {
                 ba.fund_id,
                 d.dept_name,
                 f.fund_name,
-                o.status
+                o.status,
+                CASE
+                    WHEN EXISTS (
+                        SELECT 1
+                        FROM jev_lines jl
+                        INNER JOIN jev_headers jh ON jl.jev_id = jh.jev_id
+                        WHERE jh.obr_id = o.obr_id
+                        AND jl.credit_status = false
+                        AND jh.status IN (3, 4)
+                    ) THEN true
+                    ELSE false
+                END AS has_liability
             FROM obligations o
             LEFT JOIN budget_alotments ba ON o.budget_alotment_id = ba.id
             LEFT JOIN departments d ON o.dept_id = d.dept_id
@@ -145,6 +156,7 @@ router.get('/expenses', async (req, res) => {
                 statusValue: statusNum,
                 deptName: row.dept_name,
                 fundName: row.fund_name,
+                hasLiability: row.has_liability === true,
             }
         })
 
