@@ -25,6 +25,31 @@ function BudgetFilters({
     funds,
     departments
 }: BudgetFiltersProps) {
+    // Check if filters should be enabled
+    const isDepartmentEnabled = selectedFundId !== ''
+    const isStatusEnabled = selectedFundId !== '' && selectedDeptId !== ''
+
+    // Reset dependent filters when parent filter changes
+    const handleFundChange = (value: string) => {
+        setSelectedFundId(value)
+        // Reset department and status when fund changes
+        setSelectedDeptId('')
+        setSelectedStatus('')
+    }
+
+    const handleDepartmentChange = (value: string) => {
+        setSelectedDeptId(value)
+        // Reset status when department changes
+        setSelectedStatus('')
+    }
+
+    const handleClearFilters = () => {
+        setSelectedFundId('')
+        setSelectedDeptId('')
+        setSelectedStatus('')
+        setSearch('')
+    }
+
     return (
         <div className="d-flex align-items-end gap-3 mb-3 flex-wrap">
             <div className="position-relative" style={{ width: '280px' }}>
@@ -38,6 +63,7 @@ function BudgetFilters({
                 <i className="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
             </div>
 
+            {/* Fund Filter */}
             <div className="filter-group">
                 <label className="filter-label">
                     <i className="bi bi-wallet2 me-1"></i>
@@ -46,7 +72,7 @@ function BudgetFilters({
                 <select
                     className="form-control filter-select"
                     value={selectedFundId}
-                    onChange={(e) => setSelectedFundId(e.target.value)}
+                    onChange={(e) => handleFundChange(e.target.value)}
                 >
                     <option value="">Select Fund</option>
                     {funds.map((fund) => (
@@ -57,15 +83,17 @@ function BudgetFilters({
                 </select>
             </div>
 
+            {/* Department Filter */}
             <div className="filter-group">
-                <label className="filter-label">
+                <label className={`filter-label ${!isDepartmentEnabled ? 'disabled' : ''}`}>
                     <i className="bi bi-building me-1"></i>
                     Department
                 </label>
                 <select
                     className="form-control filter-select"
                     value={selectedDeptId}
-                    onChange={(e) => setSelectedDeptId(e.target.value)}
+                    onChange={(e) => handleDepartmentChange(e.target.value)}
+                    disabled={!isDepartmentEnabled}
                 >
                     <option value="">Select Department</option>
                     {departments.map((dept) => (
@@ -76,8 +104,9 @@ function BudgetFilters({
                 </select>
             </div>
 
+            {/* Status Filter */}
             <div className="filter-group">
-                <label className="filter-label">
+                <label className={`filter-label ${!isStatusEnabled ? 'disabled' : ''}`}>
                     <i className="bi bi-flag me-1"></i>
                     Status
                 </label>
@@ -85,6 +114,7 @@ function BudgetFilters({
                     className="form-control filter-select"
                     value={selectedStatus}
                     onChange={(e) => setSelectedStatus(e.target.value)}
+                    disabled={!isStatusEnabled}
                 >
                     <option value="">All Status</option>
                     <option value="0">Pending</option>
@@ -93,6 +123,15 @@ function BudgetFilters({
                     <option value="4">Paid</option>
                 </select>
             </div>
+
+            {/* Refresh Button */}
+            <button
+                className="btn-refresh"
+                onClick={handleClearFilters}
+                title="Refresh filters"
+            >
+                <i className="bi bi-arrow-clockwise"></i>
+            </button>
         </div>
     )
 }

@@ -132,11 +132,21 @@
         color: $green;
         font-size: 0.75rem;
         margin-bottom: 0;
+        transition: all 0.2s ease;
 
         i {
             color: $green;
             font-size: 18px;
             margin-right: 6px;
+        }
+
+        &.disabled {
+            color: #b0b0b0;
+            opacity: 1;
+
+            i {
+                color: #b0b0b0;
+            }
         }
     }
 
@@ -160,39 +170,167 @@
             option {
                 color: $dark;
             }
+
+            &:disabled {
+                cursor: not-allowed;
+                background-color: #e9ecef;
+                border-color: #d3d3d3;
+                color: #b0b0b0;
+                opacity: 1;
+            }
         }
 }
 
-.btn-cancel {
-    height: 44px;
-    padding: 0 20px;
-    line-height: 1;
-
-    background: $light-gray;
-    color: $gray;
-    border: none;
-    border-radius: 12px;
-    font-size: 14px;
-    font-weight: 500;
+.btn-refresh {
+    height: 38px;
+    width: 38px;
+    background-color: transparent;
+    color: $apple-green;
+    border: 1.5px solid $apple-green;
+    border-radius: 8px;
+    font-size: 1.125rem;
     cursor: pointer;
+    transition: all 0.2s ease;
 
     display: inline-flex;
     align-items: center;
     justify-content: center;
 
-    transition: background-color 0.18s ease;
-
     &:hover {
-        background: $white;
+        background-color: rgba($apple-green, 0.08);
+        transform: rotate(90deg);
+    }
+
+    &:focus {
+        border-color: $apple-green;
+        box-shadow: 0 0 0 0.15rem rgba(25, 135, 84, 0.15);
+        outline: none;
     }
 
     &:active {
-        background: $light-gray;
+        transform: scale(0.95) rotate(180deg);
     }
 
-    &:focus,
-    &:focus-visible {
+    i {
+        transition: transform 0.2s ease;
+    }
+}
+
+.btn-refresh-main {
+    height: 38px;
+    padding: 0 16px;
+    background-color: transparent;
+    color: $apple-green;
+    border: 1.5px solid $apple-green;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 400;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    i {
+        font-size: 1rem;
+        transition: transform 0.3s ease;
+    }
+
+    &:hover {
+        background-color: rgba($apple-green, 0.08);
+        
+        i {
+            transform: rotate(180deg);
+        }
+    }
+
+    &:focus {
+        border-color: $apple-green;
+        box-shadow: 0 0 0 0.15rem rgba(25, 135, 84, 0.15);
         outline: none;
-        box-shadow: none;
+    }
+
+    &:active {
+        transform: scale(0.98);
+    }
+}
+
+.pagination-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 0;
+    margin-top: 16px;
+
+    .pagination-info {
+        color: $gray;
+        font-size: 0.875rem;
+    }
+
+    .pagination-buttons {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: nowrap;
+    }
+
+    .btn-pagination {
+        height: 38px;
+        padding: 0 16px;
+        background-color: transparent;
+        color: $apple-green;
+        border: 1.5px solid $apple-green;
+        border-radius: 8px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+
+        &:hover:not(:disabled) {
+            background-color: rgba($apple-green, 0.08);
+        }
+
+        &:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            border-color: $gray;
+            color: $gray;
+        }
+    }
+
+    .page-numbers {
+        display: flex;
+        gap: 4px;
+    }
+
+    .btn-page {
+        height: 38px;
+        width: 38px;
+        background-color: transparent;
+        color: $apple-green;
+        border: 1.5px solid $apple-green;
+        border-radius: 8px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        &:hover {
+            background-color: rgba($apple-green, 0.08);
+        }
+
+        &.active {
+            background-color: $apple-green;
+            color: $white;
+        }
     }
 }

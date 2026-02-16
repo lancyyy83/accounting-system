@@ -19,6 +19,8 @@ function Content() {
     const [loading, setLoading] = useState(false)
     const [checkedItems, setCheckedItems] = useState<Set<string>>(new Set())
     const [viewingJev, setViewingJev] = useState<any | null>(null)
+    const [currentPage, setCurrentPage] = useState(1)
+    const itemsPerPage = 10
 
     useEffect(() => {
         fetchFunds()
@@ -28,10 +30,6 @@ function Content() {
     useEffect(() => {
         // Fetch departments filtered by selected fund
         fetchDepartments()
-        // Reset department selection when fund changes
-        if (selectedFundId) {
-            setSelectedDeptId('')
-        }
     }, [selectedFundId])
 
     useEffect(() => {
@@ -44,12 +42,21 @@ function Content() {
     useEffect(() => {
         if (selectedFundId || selectedDeptId || search || selectedStatus) {
             fetchExpenses()
+        } else {
+            setData([])
         }
+    }, [selectedFundId, selectedDeptId, search, selectedStatus])
+
+    useEffect(() => {
+        // Reset to page 1 when filters change
+        setCurrentPage(1)
     }, [selectedFundId, selectedDeptId, search, selectedStatus])
 
     useEffect(() => {
         if (selectedFundId) {
             fetchBudgetUsage()
+        } else {
+            setBudgetUsage(null)
         }
     }, [selectedFundId, selectedDeptId])
 
@@ -186,6 +193,39 @@ function Content() {
         return sum + (item?.amount || 0)
     }, 0)
 
+    // Pagination calculations
+    const totalPages = Math.ceil(data.length / itemsPerPage)
+    const startIndex = (currentPage - 1) * itemsPerPage
+    const endIndex = startIndex + itemsPerPage
+    const currentData = data.slice(startIndex, endIndex)
+
+    const handlePageChange = (page: number) => {
+        setCurrentPage(page)
+    }
+
+    const handleNextPage = () => {
+        if (currentPage < totalPages) {
+            setCurrentPage(currentPage + 1)
+        }
+    }
+
+    const handlePreviousPage = () => {
+        if (currentPage > 1) {
+            setCurrentPage(currentPage - 1)
+        }
+    }
+
+    const handleRefresh = () => {
+        if (selectedFundId || selectedDeptId || search || selectedStatus) {
+            fetchExpenses()
+        }
+        if (selectedFundId) {
+            fetchBudgetUsage()
+        }
+        fetchFunds()
+        fetchDepartments()
+    }
+
     return (
         <div className="page-surface">
             <div className="content-wrapper">
@@ -196,6 +236,7 @@ function Content() {
                         selectedStatus={selectedStatus}
                         departments={departments}
                         simulatedApprovedAmount={simulatedApprovedAmount}
+                        onRefresh={handleRefresh}
                     />
 
                     <BudgetFilters 
@@ -213,7 +254,7 @@ function Content() {
 
                     <ExpenseTable 
                         loading={loading}
-                        data={data}
+                        data={currentData}
                         selectedStatus={selectedStatus}
                         selectedFundId={selectedFundId}
                         selectedDeptId={selectedDeptId}
@@ -222,6 +263,44 @@ function Content() {
                         handleCheckboxChange={handleCheckboxChange}
                         handleViewDetails={handleViewDetails}
                     />
+
+                    {/* Pagination Controls */}
+                    {data.length > 0 && (
+                        <div className="pagination-controls">
+                            <div className="pagination-info">
+                                Showing {startIndex + 1} to {Math.min(endIndex, data.length)} of {data.length} entries
+                            </div>
+                            <div className="pagination-buttons">
+                                <button
+                                    className="btn-pagination"
+                                    onClick={handlePreviousPage}
+                                    disabled={currentPage === 1}
+                                >
+                                    <i className="bi bi-chevron-left"></i>
+                                    Previous
+                                </button>
+                                <div className="page-numbers">
+                                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                                        <button
+                                            key={page}
+                                            className={`btn-page ${currentPage === page ? 'active' : ''}`}
+                                            onClick={() => handlePageChange(page)}
+                                        >
+                                            {page}
+                                        </button>
+                                    ))}
+                                </div>
+                                <button
+                                    className="btn-pagination"
+                                    onClick={handleNextPage}
+                                    disabled={currentPage === totalPages}
+                                >
+                                    Next
+                                    <i className="bi bi-chevron-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    )}
 
                     <ObligationDetailsModal 
                         viewingItem={viewingItem}

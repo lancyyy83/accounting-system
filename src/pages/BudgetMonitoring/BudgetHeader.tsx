@@ -7,6 +7,7 @@ interface BudgetHeaderProps {
     selectedStatus: string
     departments: Department[]
     simulatedApprovedAmount: number
+    onRefresh: () => void
 }
 
 function BudgetHeader({ 
@@ -14,15 +15,26 @@ function BudgetHeader({
     selectedDeptId, 
     selectedStatus,
     departments, 
-    simulatedApprovedAmount 
+    simulatedApprovedAmount,
+    onRefresh
 }: BudgetHeaderProps) {
     return (
         <div className="mb-4">
-            <div className="mb-3">
-                <h5 className="text bold">Budget Monitoring</h5>
-                <small className="text-muted">
-                    Track Expenses and Manage Allocated Budget
-                </small>
+            <div className="mb-3 d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 className="text bold mb-0">Budget Monitoring</h5>
+                    <small className="text-muted">
+                        Track Expenses and Manage Allocated Budget
+                    </small>
+                </div>
+                <button
+                    className="btn-refresh-main"
+                    onClick={onRefresh}
+                    title="Refresh data"
+                >
+                    <i className="bi bi-arrow-clockwise"></i>
+                    Refresh
+                </button>
             </div>
 
             <div className="d-flex gap-4 align-items-center justify-content-end">
