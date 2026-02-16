@@ -160,6 +160,11 @@ router.post('/login', async (req, res) => {
             return res.status(401).json({ error: 'Invalid email or password' })
         }
 
+        // Check if account is active (status must be 1)
+        if (Number(user.status) !== 1) {
+            return res.status(403).json({ error: 'Account is inactive. Please contact your administrator.' })
+        }
+
         // Don't send password back to client
         const { password: _, ...userWithoutPassword } = user
         res.json({ user: userWithoutPassword, message: 'Login successful' })

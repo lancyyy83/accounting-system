@@ -166,7 +166,7 @@ function Content() {
             params.append('fundId', formData.fund_id)
             params.append('deptId', formData.dept_id)
 
-            const response = await fetch(`http://localhost:3001/api/budget-monitoring/budget-usage?${params}`)
+            const response = await fetch(`${API_BASE_URL}/api/budget-monitoring/budget-usage?${params}`)
             const data = await response.json()
             setBudgetUsage(data)
         } catch (error) {

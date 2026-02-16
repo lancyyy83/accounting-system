@@ -69,7 +69,7 @@ function Login() {
             localStorage.setItem('isAuthenticated', 'true')
 
             try {
-                const accessResponse = await fetch('http://localhost:3001/api/users/access-policy')
+                const accessResponse = await fetch(`${API_BASE_URL}/users/access-policy`)
                 if (accessResponse.ok) {
                     const accessPolicy = await accessResponse.json()
                     localStorage.setItem('accessPolicy', JSON.stringify(accessPolicy))
