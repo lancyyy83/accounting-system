@@ -1,8 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react'
 import SuccessModal from '../../components/SuccessModal'
 import FailedModal from '../../components/FailedModal'
+import { getCurrentUserActionPermissions } from '../../config/routeAccess'
 
 function Content() {
+    const permissions = getCurrentUserActionPermissions()
+    const canCreateJev = permissions?.transactionEntry?.canCreate ?? false
     interface DraftEntry {
         no: number
         jevNo: string
@@ -125,6 +128,14 @@ function Content() {
     const filteredObligations = obligations.filter((o) => o.obr_id.toLowerCase().includes(searchTerm.toLowerCase()) || o.payee.toLowerCase().includes(searchTerm.toLowerCase()) || o.dept_name.toLowerCase().includes(searchTerm.toLowerCase()))
 
     const handleSave = async () => {
+        if (!canCreateJev) {
+            setFailedModalContent({
+                title: 'Access Restricted',
+                message: 'You do not have permission to create a journal entry voucher.',
+            })
+            setShowFailedModal(true)
+            return
+        }
         if (!selectedObligation) {
             setFailedModalContent({
                 title: 'No Obligation Selected',
@@ -237,7 +248,11 @@ function Content() {
                             <div className="add-obligation-wrapper">
                                 <button
                                     className="add-obligation-btn"
-                                    onClick={() => setShowObligationsModal(true)}
+                                    onClick={() => {
+                                        if (!canCreateJev) return
+                                        setShowObligationsModal(true)
+                                    }}
+                                    disabled={!canCreateJev}
                                 >
                                     <span className="icon">+</span>
                                     <span>Add Obligation</span>
@@ -507,7 +522,8 @@ function Content() {
                                             onClick={handleSave}
                                             disabled={
                                                 !selectedObligation ||
-                                                parseFloat(formData.debitAmount) + parseFloat(formData.creditAmount) > totalAmount
+                                                parseFloat(formData.debitAmount) + parseFloat(formData.creditAmount) > totalAmount ||
+                                                !canCreateJev
                                             }
                                         >
                                             Save

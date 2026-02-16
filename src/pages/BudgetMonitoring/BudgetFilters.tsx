@@ -88,6 +88,7 @@ function BudgetFilters({
                 >
                     <option value="">All Status</option>
                     <option value="0">Pending</option>
+                    <option value="2">Rejected</option>
                     <option value="3">Approved</option>
                     <option value="4">Paid</option>
                 </select>

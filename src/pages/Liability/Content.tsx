@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { parseUacsExcel, parseFundClusterExcel, parseProgramProjectExcel } from '../../utils/excelParser'
 import type { UacsOption, FundClusterOption, ProgramProjectOption } from '../../utils/excelParser'
 import uacsFile from '../../assets/List of Sub-Object Code - 20260208.xlsx'
 import fundClusterFile from '../../assets/List of Fund Cluster - 20260208.xlsx'
 import programProjectFile from '../../assets/List of Program_Project - 20260208.xlsx'
+import { getCurrentUserActionPermissions } from '../../config/routeAccess'
 
 interface Liability {
     line_id: number
@@ -35,6 +36,8 @@ interface ObrLineItem {
 }
 
 function Content() {
+    const permissions = getCurrentUserActionPermissions()
+    const canMarkLiabilityPaid = permissions?.liabilities?.canMarkPaid ?? false
     const [liabilities, setLiabilities] = useState<Liability[]>([])
     const [loading, setLoading] = useState(true)
     const [selectedLiability, setSelectedLiability] = useState<Liability | null>(null)
@@ -134,10 +137,7 @@ function Content() {
         if (!liabilityToPay) return
 
         try {
-            const response = await fetch(
-                `http://localhost:3001/api/jev/liabilities/settle/${liabilityToPay}`,
-                { method: 'PUT' }
-            )
+            const response = await fetch(`http://localhost:3001/api/jev/liabilities/settle/${liabilityToPay}`, { method: 'PUT' })
 
             const result = await response.json()
 
@@ -171,14 +171,10 @@ function Content() {
         setSelectedDeptId('')
     }, [selectedFundId])
 
-    const filteredLiabilities = liabilities.filter(lib => {
-        const fundMatch = selectedFundId
-            ? lib.fund_name === funds.find(f => String(f.fund_id) === selectedFundId)?.fund_name
-            : true
+    const filteredLiabilities = liabilities.filter((lib) => {
+        const fundMatch = selectedFundId ? lib.fund_name === funds.find((f) => String(f.fund_id) === selectedFundId)?.fund_name : true
 
-        const deptMatch = selectedDeptId
-            ? lib.dept_name === departments.find(d => d.dept_id === selectedDeptId)?.dept_name
-            : true
+        const deptMatch = selectedDeptId ? lib.dept_name === departments.find((d) => d.dept_id === selectedDeptId)?.dept_name : true
 
         return fundMatch && deptMatch
     })
@@ -196,16 +192,11 @@ function Content() {
             </div>
 
             <div className="d-flex align-items-end gap-3 mb-3 flex-wrap px-4">
-
                 <div className="filter-group">
                     <label className="filter-label">
                         <i className="bi bi-wallet2 me-1"></i> Fund
                     </label>
-                    <select
-                        className="filter-select"
-                        value={selectedFundId}
-                        onChange={(e) => setSelectedFundId(e.target.value)}
-                    >
+                    <select className="filter-select" value={selectedFundId} onChange={(e) => setSelectedFundId(e.target.value)}>
                         <option value="">All Funds</option>
                         {funds.map((fund) => (
                             <option key={fund.fund_id} value={fund.fund_id}>
@@ -219,11 +210,7 @@ function Content() {
                     <label className="filter-label">
                         <i className="bi bi-building me-1"></i> Department
                     </label>
-                    <select
-                        className="filter-select"
-                        value={selectedDeptId}
-                        onChange={(e) => setSelectedDeptId(e.target.value)}
-                    >
+                    <select className="filter-select" value={selectedDeptId} onChange={(e) => setSelectedDeptId(e.target.value)}>
                         <option value="">All Departments</option>
                         {departments.map((dept) => (
                             <option key={dept.dept_id} value={dept.dept_id}>
@@ -232,7 +219,6 @@ function Content() {
                         ))}
                     </select>
                 </div>
-
             </div>
 
             <div className="approval-queue shadow-main">
@@ -420,6 +406,7 @@ function Content() {
                                         setHideDetailsWhileConfirm(true)
                                         setShowConfirmModal(true)
                                     }}
+                                    disabled={!canMarkLiabilityPaid}
                                 >
                                     Mark as Paid
                                 </button>
@@ -439,12 +426,7 @@ function Content() {
                 message="Are you sure you want to mark this liability as paid?"
             />
 
-            <SuccessModal
-                isOpen={showSuccessModal}
-                onClose={() => setShowSuccessModal(false)}
-                title="Payment Successful"
-                message={successMessage}
-            />
+            <SuccessModal isOpen={showSuccessModal} onClose={() => setShowSuccessModal(false)} title="Payment Successful" message={successMessage} />
         </div>
     )
 }
@@ -457,16 +439,8 @@ interface ConfirmModalProps {
     message: string
 }
 
-function ConfirmModal({
-    isOpen,
-    onClose,
-    onConfirm,
-    title,
-    message,
-}: ConfirmModalProps) {
+function ConfirmModal({ isOpen, onClose, onConfirm, title, message }: ConfirmModalProps) {
     if (!isOpen) return null
-
-
 
     return (
         <>
@@ -482,27 +456,16 @@ function ConfirmModal({
 
                         <div className="modal-body text-center py-4">
                             <div className="mb-3">
-                                <i
-                                    className="bi bi-exclamation-circle-fill text-warning"
-                                    style={{ fontSize: '3rem' }}
-                                ></i>
+                                <i className="bi bi-exclamation-circle-fill text-warning" style={{ fontSize: '3rem' }}></i>
                             </div>
                             <p className="mb-0">{message}</p>
                         </div>
 
                         <div className="modal-footer border-0">
-                            <button
-                                type="button"
-                                className="btn btn-outline-secondary"
-                                onClick={onClose}
-                            >
+                            <button type="button" className="btn btn-outline-secondary" onClick={onClose}>
                                 Cancel
                             </button>
-                            <button
-                                type="button"
-                                className="btn btn-primary"
-                                onClick={onConfirm}
-                            >
+                            <button type="button" className="btn btn-primary" onClick={onConfirm}>
                                 Confirm
                             </button>
                         </div>
@@ -520,12 +483,7 @@ interface SuccessModalProps {
     message: string
 }
 
-function SuccessModal({
-    isOpen,
-    onClose,
-    title,
-    message,
-}: SuccessModalProps) {
+function SuccessModal({ isOpen, onClose, title, message }: SuccessModalProps) {
     if (!isOpen) return null
 
     return (
@@ -542,20 +500,13 @@ function SuccessModal({
 
                         <div className="modal-body text-center py-4">
                             <div className="mb-3">
-                                <i
-                                    className="bi bi-check-circle-fill text-success"
-                                    style={{ fontSize: '3rem' }}
-                                ></i>
+                                <i className="bi bi-check-circle-fill text-success" style={{ fontSize: '3rem' }}></i>
                             </div>
                             <p className="mb-0">{message}</p>
                         </div>
 
                         <div className="modal-footer border-0">
-                            <button
-                                type="button"
-                                className="btn btn-success"
-                                onClick={onClose}
-                            >
+                            <button type="button" className="btn btn-success" onClick={onClose}>
                                 OK
                             </button>
                         </div>
@@ -565,10 +516,5 @@ function SuccessModal({
         </>
     )
 }
-
-
-
-
-
 
 export default Content

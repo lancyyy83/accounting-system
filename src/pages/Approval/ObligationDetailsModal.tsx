@@ -11,9 +11,12 @@ interface ObligationDetailsModalProps {
     handleReturnForVerification: (id: string, type: 'OBR' | 'JEV') => void
     handleMoveToFinal: (id: string, type: 'OBR' | 'JEV') => void
     handleApproveObligation: (id: string) => void
+    canMoveToFinal: boolean
+    canApproveFinal: boolean
+    canReturnForVerification: boolean
 }
 
-const ObligationDetailsModal: React.FC<ObligationDetailsModalProps> = ({ selectedObligation, setSelectedObligation, getFundClusterDescription, getProgramProjectDescription, getUacsDescription, activeTab, handleReturnForVerification, handleMoveToFinal, handleApproveObligation }) => {
+const ObligationDetailsModal: React.FC<ObligationDetailsModalProps> = ({ selectedObligation, setSelectedObligation, getFundClusterDescription, getProgramProjectDescription, getUacsDescription, activeTab, handleReturnForVerification, handleMoveToFinal, handleApproveObligation, canMoveToFinal, canApproveFinal, canReturnForVerification }) => {
     return (
         <>
             <div className="modal fade show d-block" tabIndex={-1}>
@@ -137,16 +140,24 @@ const ObligationDetailsModal: React.FC<ObligationDetailsModalProps> = ({ selecte
                             <button className="btn btn-outline-primary" onClick={() => setSelectedObligation(null)}>
                                 <i className="bi bi-x-circle me-1"></i> Close
                             </button>
-                            {activeTab === 'final' && (
+                            {activeTab === 'final' && canReturnForVerification && (
                                 <button className="btn btn-outline-primary" onClick={() => handleReturnForVerification(selectedObligation.obr_id, 'OBR')}>
                                     <i className="bi bi-arrow-left-circle me-1"></i>
                                     Return for Verification
                                 </button>
                             )}
-                            <button className="btn btn-primary" onClick={() => (activeTab === 'pending' ? handleMoveToFinal(selectedObligation.obr_id, 'OBR') : handleApproveObligation(selectedObligation.obr_id))}>
-                                <i className="bi bi-check-circle me-1"></i>
-                                {activeTab === 'pending' ? 'Move to Final Approval' : 'Approve'}
-                            </button>
+                            {activeTab === 'pending' && canMoveToFinal && (
+                                <button className="btn btn-primary" onClick={() => handleMoveToFinal(selectedObligation.obr_id, 'OBR')}>
+                                    <i className="bi bi-check-circle me-1"></i>
+                                    Move to Final Approval
+                                </button>
+                            )}
+                            {activeTab === 'final' && canApproveFinal && (
+                                <button className="btn btn-primary" onClick={() => handleApproveObligation(selectedObligation.obr_id)}>
+                                    <i className="bi bi-check-circle me-1"></i>
+                                    Approve
+                                </button>
+                            )}
                         </div>
                     </div>
                 </div>

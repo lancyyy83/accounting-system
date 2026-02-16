@@ -4,6 +4,134 @@ import bcrypt from 'bcrypt'
 
 const router = express.Router()
 
+const accessPolicy = {
+    roles: {
+        0: {
+            label: 'Admin',
+            routes: [
+                '/dashboard',
+                '/budget-monitoring',
+                '/obligation-requests',
+                '/transaction-entry',
+                '/approval-queue',
+                '/asset-registry',
+                '/reports-gallery',
+                '/liabilities',
+                '/settings',
+                '/settings/general',
+                '/settings/charts',
+                '/settings/assets-depreciation',
+                '/settings/budget-control',
+                '/settings/work-flow',
+                '/settings/transaction-rules',
+                '/settings/user-management',
+                '/settings/audit-trail',
+                '/settings/user-logs',
+                '/settings/departments',
+            ],
+            actions: {
+                approvalQueue: {
+                    canMoveToFinal: true,
+                    canApproveFinal: true,
+                    canReject: true,
+                    canReturnForVerification: true,
+                },
+                obligationRequest: { canCreate: true },
+                transactionEntry: { canCreate: true },
+                assetRegistry: { canRegister: true },
+                liabilities: { canMarkPaid: true },
+                reports: { canGenerate: true },
+            },
+        },
+        1: {
+            label: 'Approver',
+            routes: [
+                '/dashboard',
+                '/budget-monitoring',
+                '/approval-queue',
+                '/asset-registry',
+                '/reports-gallery',
+                '/liabilities',
+                '/settings',
+                '/settings/general',
+                '/settings/charts',
+                '/settings/assets-depreciation',
+                '/settings/budget-control',
+                '/settings/work-flow',
+                '/settings/transaction-rules',
+                '/settings/user-management',
+                '/settings/audit-trail',
+                '/settings/user-logs',
+                '/settings/departments',
+            ],
+            actions: {
+                approvalQueue: {
+                    canMoveToFinal: false,
+                    canApproveFinal: true,
+                    canReject: true,
+                    canReturnForVerification: false,
+                },
+                obligationRequest: { canCreate: false },
+                transactionEntry: { canCreate: false },
+                assetRegistry: { canRegister: false },
+                liabilities: { canMarkPaid: true },
+                reports: { canGenerate: true },
+            },
+        },
+        2: {
+            label: 'Verifier',
+            routes: [
+                '/dashboard',
+                '/budget-monitoring',
+                '/approval-queue',
+                '/asset-registry',
+                '/reports-gallery',
+                '/liabilities',
+            ],
+            actions: {
+                approvalQueue: {
+                    canMoveToFinal: true,
+                    canApproveFinal: false,
+                    canReject: false,
+                    canReturnForVerification: false,
+                },
+                obligationRequest: { canCreate: false },
+                transactionEntry: { canCreate: false },
+                assetRegistry: { canRegister: false },
+                liabilities: { canMarkPaid: false },
+                reports: { canGenerate: true },
+            },
+        },
+        3: {
+            label: 'Encoder',
+            routes: [
+                '/dashboard',
+                '/asset-registry',
+                '/obligation-requests',
+                '/transaction-entry',
+                '/reports-gallery',
+            ],
+            actions: {
+                approvalQueue: {
+                    canMoveToFinal: false,
+                    canApproveFinal: false,
+                    canReject: false,
+                    canReturnForVerification: false,
+                },
+                obligationRequest: { canCreate: true },
+                transactionEntry: { canCreate: true },
+                assetRegistry: { canRegister: true },
+                liabilities: { canMarkPaid: false },
+                reports: { canGenerate: true },
+            },
+        },
+    },
+}
+
+router.get('/access-policy', (req, res) => {
+    res.json(accessPolicy)
+})
+
 // Get all users (exclude password)
 router.get('/', async (req, res) => {
     try {

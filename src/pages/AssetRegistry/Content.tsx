@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import SuccessModal from '../../components/SuccessModal'
+import { getCurrentUserActionPermissions } from '../../config/routeAccess'
 
 type AssetItem = {
     asset_id: string
@@ -50,6 +51,8 @@ type ProcurementJev = {
 }
 
 export default function AssetRegistry() {
+    const permissions = getCurrentUserActionPermissions()
+    const canRegisterAssets = permissions?.assetRegistry?.canRegister ?? false
     const [selectedAsset, setSelectedAsset] = useState<AssetItem | null>(null)
     const [showModal, setShowModal] = useState(false)
     const [showRegisterModal, setShowRegisterModal] = useState(false)
@@ -74,8 +77,6 @@ export default function AssetRegistry() {
     const [registrationRows, setRegistrationRows] = useState<RegistrationRow[]>([])
     const [obrSearchTerm, setObrSearchTerm] = useState('')
     const [showObrDropdown, setShowObrDropdown] = useState(false)
-
-
 
     const generateSerialNumber = (index: number) => {
         const year = new Date().getFullYear()
@@ -120,9 +121,7 @@ export default function AssetRegistry() {
             if (selectedFundId) params.append('fundId', selectedFundId)
             if (selectedDeptId) params.append('deptId', selectedDeptId)
 
-            const response = await fetch(
-                `http://localhost:3001/api/assets?${params}`
-            )
+            const response = await fetch(`http://localhost:3001/api/assets?${params}`)
 
             if (!response.ok) {
                 throw new Error(`HTTP error! status: ${response.status}`)
@@ -153,16 +152,13 @@ export default function AssetRegistry() {
             const params = new URLSearchParams()
             if (selectedFundId) params.append('fundId', selectedFundId)
 
-            const response = await fetch(
-                `http://localhost:3001/api/budget-monitoring/departments-by-fund?${params}`
-            )
+            const response = await fetch(`http://localhost:3001/api/budget-monitoring/departments-by-fund?${params}`)
             const data = await response.json()
             setDepartments(data)
         } catch (error) {
             console.error('Error fetching departments:', error)
         }
     }
-
 
     const updateRow = (index: number, field: keyof RegistrationRow, value: string) => {
         const updated = [...registrationRows]
@@ -198,9 +194,7 @@ export default function AssetRegistry() {
                         location: obr?.address || '',
                         custodian: p.custodian || '',
                         acquisition_cost: String(unitCost),
-                        acquisition_date: obr
-                            ? new Date(obr.jev_date).toISOString().split('T')[0]
-                            : new Date().toISOString().split('T')[0],
+                        acquisition_date: obr ? new Date(obr.jev_date).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
                         useful_life: '5',
                         salvage_value: String(unitCost * 0.1),
                     })
@@ -222,9 +216,7 @@ export default function AssetRegistry() {
         setShowErrorModal(true)
     }
 
-
     const validateRows = () => {
-
         if (!selectedObrId) {
             showError('Please select an approved OBR before proceeding with asset registration.')
             return false
@@ -266,6 +258,14 @@ export default function AssetRegistry() {
     const handleRegister = async (e: React.FormEvent) => {
         e.preventDefault()
         if (!validateRows()) return
+        if (!canRegisterAssets) {
+            alert('You do not have permission to register assets.')
+            return
+        }
+        if (!selectedObrId) {
+            alert('Please select an OBR first')
+            return
+        }
 
         const selectedObr = procurementJevs.find((o) => o.obr_id === selectedObrId)
         if (!selectedObr) {
@@ -357,23 +357,25 @@ export default function AssetRegistry() {
                         <h5 className="mb-0 fw-bold">Asset Registry</h5>
                         <small className="text-muted">Manage Company-owned Assets and Details</small>
                     </div>
-                    <button className="btn btn-primary" onClick={() => setShowRegisterModal(true)}>
+                    <button
+                        className="btn btn-primary"
+                        onClick={() => {
+                            if (!canRegisterAssets) return
+                            setShowRegisterModal(true)
+                        }}
+                        disabled={!canRegisterAssets}
+                    >
                         Register New Asset
                     </button>
                 </div>
 
                 <div className="d-flex align-items-end gap-3 mb-3 flex-wrap">
-
                     <div className="filter-group">
                         <label className="filter-label">
                             <i className="bi bi-wallet2"></i>
                             Fund
                         </label>
-                        <select
-                            className="form-control filter-select"
-                            value={selectedFundId}
-                            onChange={(e) => setSelectedFundId(e.target.value)}
-                        >
+                        <select className="form-control filter-select" value={selectedFundId} onChange={(e) => setSelectedFundId(e.target.value)}>
                             <option value="">All Funds</option>
                             {funds.map((fund) => (
                                 <option key={fund.fund_id} value={fund.fund_id}>
@@ -388,11 +390,7 @@ export default function AssetRegistry() {
                             <i className="bi bi-building"></i>
                             Department
                         </label>
-                        <select
-                            className="form-control filter-select"
-                            value={selectedDeptId}
-                            onChange={(e) => setSelectedDeptId(e.target.value)}
-                        >
+                        <select className="form-control filter-select" value={selectedDeptId} onChange={(e) => setSelectedDeptId(e.target.value)}>
                             <option value="">All Departments</option>
                             {departments.map((dept) => (
                                 <option key={dept.dept_id} value={dept.dept_id}>
@@ -401,7 +399,6 @@ export default function AssetRegistry() {
                             ))}
                         </select>
                     </div>
-
                 </div>
 
                 <div className="table-responsive">
@@ -471,7 +468,6 @@ export default function AssetRegistry() {
                     >
                         <i className="bi bi-arrow-clockwise"></i>
                     </button>
-
                 </div>
             </div>
 
@@ -486,17 +482,11 @@ export default function AssetRegistry() {
                         setShowObrDropdown(false)
                     }}
                 >
-                    <div
-                        className="jev-modal-box modern-obligation-modal"
-                        onClick={(e) => e.stopPropagation()}
-                        style={{ width: '1100px', maxWidth: '95vw' }} >
-
+                    <div className="jev-modal-box modern-obligation-modal" onClick={(e) => e.stopPropagation()} style={{ width: '1100px', maxWidth: '95vw' }}>
                         <div className="modal-header-modern">
                             <div>
                                 <div className="modal-title">Register New Assets</div>
-                                <div className="modal-subtitle">
-                                    Select an OBR and complete asset details for registration
-                                </div>
+                                <div className="modal-subtitle">Select an OBR and complete asset details for registration</div>
                             </div>
 
                             <button
@@ -507,22 +497,19 @@ export default function AssetRegistry() {
                                     setSelectedObrId('')
                                     setObrSearchTerm('')
                                     setShowObrDropdown(false)
-                                }}  > ✕
+                                }}
+                            >
+                                {' '}
+                                ✕
                             </button>
                         </div>
 
                         <div className="modal-body-modern">
-
                             <div className="search-modern mb-3 position-relative">
                                 <input
                                     className="form-control pe-5"
                                     placeholder="Search OBR ID or Payee..."
-                                    value={
-                                        selectedObrId
-                                            ? `${selectedObrId} - ${procurementJevs.find((o) => o.obr_id === selectedObrId)?.payee
-                                            }`
-                                            : obrSearchTerm
-                                    }
+                                    value={selectedObrId ? `${selectedObrId} - ${procurementJevs.find((o) => o.obr_id === selectedObrId)?.payee}` : obrSearchTerm}
                                     onFocus={() => setShowObrDropdown(true)}
                                     onChange={(e) => {
                                         if (selectedObrId) {
@@ -544,7 +531,8 @@ export default function AssetRegistry() {
                                             setRegistrationRows([])
                                             setShowObrDropdown(false)
                                         }}
-                                        style={{ lineHeight: 1 }}  >
+                                        style={{ lineHeight: 1 }}
+                                    >
                                         ✕
                                     </button>
                                 )}
@@ -565,26 +553,19 @@ export default function AssetRegistry() {
                                                 >
                                                     <div className="fw-bold">{obr.obr_id}</div>
                                                     <div className="small text-muted">{obr.payee}</div>
-                                                    <div className="small text-success">
-                                                        ₱{Number(obr.total_amount).toLocaleString()}
-                                                    </div>
+                                                    <div className="small text-success">₱{Number(obr.total_amount).toLocaleString()}</div>
                                                 </button>
                                             ))
                                         ) : (
-                                            <div className="dropdown-item disabled text-center py-3">
-                                                No matching OBRs found
-                                            </div>
+                                            <div className="dropdown-item disabled text-center py-3">No matching OBRs found</div>
                                         )}
                                     </div>
                                 )}
                             </div>
 
                             <div className="unified-draft-table-box">
-
                                 {!selectedObrId ? (
-                                    <div className="empty-state">
-                                        Select an OBR to load asset particulars.
-                                    </div>
+                                    <div className="empty-state">Select an OBR to load asset particulars.</div>
                                 ) : loadingParticulars ? (
                                     <div className="empty-state">Loading items...</div>
                                 ) : (
@@ -609,51 +590,25 @@ export default function AssetRegistry() {
                                                         <tr key={index}>
                                                             <td>{row.asset_name}</td>
                                                             <td>{row.description}</td>
-                                                            <td className="text-muted fw-medium">
-                                                                {generateSerialNumber(index)}
-                                                            </td>
+                                                            <td className="text-muted fw-medium">{generateSerialNumber(index)}</td>
                                                             <td>
-                                                                <input
-                                                                    required
-                                                                    className="form-control form-control-sm"
-                                                                    value={row.location}
-                                                                    onChange={(e) => updateRow(index, 'location', e.target.value)}
-                                                                />
+                                                                <input required className="form-control form-control-sm" value={row.location} onChange={(e) => updateRow(index, 'location', e.target.value)} />
                                                             </td>
 
                                                             <td>
-                                                                <input
-                                                                    required
-                                                                    className="form-control form-control-sm"
-                                                                    value={row.custodian}
-                                                                    onChange={(e) => updateRow(index, 'custodian', e.target.value)}
-                                                                />
+                                                                <input required className="form-control form-control-sm" value={row.custodian} onChange={(e) => updateRow(index, 'custodian', e.target.value)} />
                                                             </td>
 
                                                             <td className="text-end">₱{row.acquisition_cost}</td>
 
                                                             <td>
-                                                                <input
-                                                                    required
-                                                                    min="0"
-                                                                    type="number"
-                                                                    className="form-control form-control-sm text-end"
-                                                                    value={row.salvage_value}
-                                                                    onChange={(e) => updateRow(index, 'salvage_value', e.target.value)}
-                                                                />
+                                                                <input required min="0" type="number" className="form-control form-control-sm text-end" value={row.salvage_value} onChange={(e) => updateRow(index, 'salvage_value', e.target.value)} />
                                                             </td>
 
                                                             <td>{row.acquisition_date}</td>
 
                                                             <td>
-                                                                <input
-                                                                    required
-                                                                    min="1"
-                                                                    type="number"
-                                                                    className="form-control form-control-sm text-center"
-                                                                    value={row.useful_life}
-                                                                    onChange={(e) => updateRow(index, 'useful_life', e.target.value)}
-                                                                />
+                                                                <input required min="1" type="number" className="form-control form-control-sm text-center" value={row.useful_life} onChange={(e) => updateRow(index, 'useful_life', e.target.value)} />
                                                             </td>
                                                         </tr>
                                                     ))}
@@ -662,32 +617,17 @@ export default function AssetRegistry() {
                                         </div>
 
                                         <div className="modal-footer-modern mt-3">
-                                            <button
-                                                type="button"
-                                                className="btn btn-outline-secondary"
-                                                onClick={() => setShowRegisterModal(false)}
-                                            >
+                                            <button type="button" className="btn btn-outline-secondary" onClick={() => setShowRegisterModal(false)}>
                                                 Cancel
                                             </button>
 
-                                            <button
-                                                type="button"
-                                                className="btn btn-primary"
-                                                onClick={handleRegister}
-                                                disabled={
-                                                    !selectedObrId ||
-                                                    registrationRows.length === 0 ||
-                                                    loadingParticulars ||
-                                                    isRegistering
-                                                }
-                                            >
+                                            <button type="button" className="btn btn-primary" onClick={handleRegister} disabled={!selectedObrId || registrationRows.length === 0 || loadingParticulars || isRegistering}>
                                                 Register {registrationRows.length} Assets
                                             </button>
                                         </div>
                                     </>
                                 )}
                             </div>
-
                         </div>
                     </div>
                 </div>
@@ -699,21 +639,15 @@ export default function AssetRegistry() {
                         <div className="modal-header-modern">
                             <div>
                                 <div className="modal-title">Property Card</div>
-                                <div className="modal-subtitle">
-                                    Asset details, depreciation, and procurement reference
-                                </div>
+                                <div className="modal-subtitle">Asset details, depreciation, and procurement reference</div>
                             </div>
 
-                            <button
-                                className="btn-close-modern"
-                                onClick={() => setShowModal(false)}
-                            >
+                            <button className="btn-close-modern" onClick={() => setShowModal(false)}>
                                 ✕
                             </button>
                         </div>
 
                         <div className="asset-modal-body">
-
                             <div className="property-card">
                                 <div className="property-card-title">Asset Information</div>
 
@@ -771,7 +705,6 @@ export default function AssetRegistry() {
                                     <Detail label="Total OBR Amount" value={selectedAsset.obr_amount ? `₱ ${Number(selectedAsset.obr_amount).toLocaleString()}` : 'N/A'} />
                                 </div>
                             </div>
-
                         </div>
 
                         <div className="asset-modal-footer">
@@ -785,12 +718,7 @@ export default function AssetRegistry() {
                 </>
             )}
 
-            <SuccessModal
-                isOpen={showSuccessModal}
-                onClose={() => setShowSuccessModal(false)}
-                title="Assets Registered"
-                message={successMessage}
-            />
+            <SuccessModal isOpen={showSuccessModal} onClose={() => setShowSuccessModal(false)} title="Assets Registered" message={successMessage} />
 
             {showErrorModal && (
                 <>
@@ -805,12 +733,8 @@ export default function AssetRegistry() {
                     <div className="asset-modal">
                         <div className="modal-header-modern">
                             <div>
-                                <div className="modal-title text-danger">
-                                    Registration Error
-                                </div>
-                                <div className="modal-subtitle">
-                                    Please correct the required fields before submitting.
-                                </div>
+                                <div className="modal-title text-danger">Registration Error</div>
+                                <div className="modal-subtitle">Please correct the required fields before submitting.</div>
                             </div>
 
                             <button
@@ -825,9 +749,7 @@ export default function AssetRegistry() {
                         </div>
 
                         <div className="asset-modal-body">
-                            <div className="alert alert-danger mb-0">
-                                {errorMessage}
-                            </div>
+                            <div className="alert alert-danger mb-0">{errorMessage}</div>
                         </div>
 
                         <div className="asset-modal-footer">
@@ -855,6 +777,4 @@ function Detail({ label, value }: { label: string; value: string | number }) {
             <span>{value}</span>
         </div>
     )
-
-
 }
