@@ -147,35 +147,6 @@
         }
     }
 
-    .edit-btn {
-        background-color: rgba($money-green, 0.12);
-        color: $money-green;
-        border: none;
-        width: 34px;
-        height: 34px;
-        padding: 0;
-
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-
-        border-radius: 999px;
-        transition: all 0.2s ease;
-
-        i {
-            font-size: 1rem;
-        }
-
-        &:hover {
-            background-color: $money-green;
-            color: $white;
-        }
-
-        &:focus {
-            box-shadow: 0 0 0 0.15rem rgba($money-green, 0.25);
-        }
-    }
-
     // Button styles
     .btn-success {
         background-color: $money-green;

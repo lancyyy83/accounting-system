@@ -51,6 +51,7 @@ function Content() {
     const [liabilityToPay, setLiabilityToPay] = useState<number | null>(null)
     const [showSuccessModal, setShowSuccessModal] = useState(false)
     const [successMessage, setSuccessMessage] = useState('')
+    const [hideDetailsWhileConfirm, setHideDetailsWhileConfirm] = useState(false)
 
     const loadExcelData = async () => {
         const uacsData = await parseUacsExcel(uacsFile)
@@ -143,6 +144,8 @@ function Content() {
             if (result.success) {
                 setSuccessMessage('Liability successfully marked as paid.')
                 setShowSuccessModal(true)
+                setSelectedLiability(null)
+                setHideDetailsWhileConfirm(false)
                 fetchLiabilities()
             } else {
                 alert(result.message || 'Failed to update status')
@@ -296,7 +299,7 @@ function Content() {
                 </div>
             </div>
 
-            {selectedLiability && (
+            {selectedLiability && !hideDetailsWhileConfirm && (
                 <div className="modal fade show d-block" tabIndex={-1} style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
                     <div className="modal-dialog modal-lg modal-dialog-centered">
                         <div className="modal-content border-0 shadow-lg rounded-4">
@@ -414,6 +417,7 @@ function Content() {
                                     className="btn btn-primary"
                                     onClick={() => {
                                         setLiabilityToPay(selectedLiability.line_id)
+                                        setHideDetailsWhileConfirm(true)
                                         setShowConfirmModal(true)
                                     }}
                                 >
@@ -426,7 +430,10 @@ function Content() {
             )}
             <ConfirmModal
                 isOpen={showConfirmModal}
-                onClose={() => setShowConfirmModal(false)}
+                onClose={() => {
+                    setShowConfirmModal(false)
+                    setHideDetailsWhileConfirm(false)
+                }}
                 onConfirm={handlePayLiability}
                 title="Confirm Payment"
                 message="Are you sure you want to mark this liability as paid?"

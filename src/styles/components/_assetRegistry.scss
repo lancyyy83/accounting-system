@@ -116,32 +116,26 @@
             color: $dark;
         }
     }
-}
 
-.edit-btn {
-    background: transparent;
-    color: $apple-green;
-    border: 1.5px solid $apple-green;
-    height: 34px;
-    padding: 0 12px;
+    .edit-btn {
+        background-color: rgba($money-green, 0.12);
+        color: $money-green;
+        border: none;
 
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+        width: 34px;
+        height: 34px;
+        padding: 0;
 
-    border-radius: 8px;
-    transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
 
-    i {
-        font-size: 1rem;
-    }
+        border-radius: 999px;
 
-    &:hover {
-        transform: scale(1.05);
-    }
-
-    &:focus {
-        box-shadow: 0 0 0 0.15rem rgba(134, 191, 0, 0.25);
+        &:hover {
+            background-color: $money-green;
+            color: $white;
+        }
     }
 }
 

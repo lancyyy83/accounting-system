@@ -3,7 +3,13 @@ import { useMemo } from 'react'
 import logo from '../assets/logo.png'
 import { hasAccess, getUserAccessLevel } from '../config/routeAccess'
 
-function Sidebar({ activeButton }: { activeButton: string }) {
+function Sidebar({
+    activeButton,
+    isOpen,
+}: {
+    activeButton: string
+    isOpen: boolean
+}) {
     const userAccessLevel = getUserAccessLevel()
 
     const menuItems = [
@@ -54,25 +60,37 @@ function Sidebar({ activeButton }: { activeButton: string }) {
         },
     ]
 
-    // Filter menu items based on user access level
     const visibleMenuItems = useMemo(() => {
         if (userAccessLevel === null) return []
-        return menuItems.filter((item) => hasAccess(item.path, userAccessLevel))
+        return menuItems.filter((item) =>
+            hasAccess(item.path, userAccessLevel)
+        )
     }, [userAccessLevel])
 
     return (
-        <div className="sidebar-main-container pt-3">
+        <div
+            className={`sidebar-main-container pt-3 ${isOpen ? 'sidebar-open' : 'sidebar-closed'
+                }`}
+        >
             <div className="row">
                 <div className="col-12">
                     <img className="logo" src={logo} alt="Sidebar Logo" />
                 </div>
 
                 <div className="col-12 mt-5">
-                    {/* <p className='text bold normal mb-1'>General</p> */}
                     <div className="buttons-container">
                         {visibleMenuItems.map((item) => (
-                            <Link to={item.path} className={`btn sidebar text-start pt-2 mb-2 ${activeButton === item.label ? 'active' : ''}`} key={item.label}>
-                                <span className="me-2">{item.icon}</span>
+                            <Link
+                                to={item.path}
+                                className={`btn sidebar text-start pt-2 mb-2 ${activeButton === item.label
+                                    ? 'active'
+                                    : ''
+                                    }`}
+                                key={item.label}
+                            >
+                                <span className="me-2">
+                                    {item.icon}
+                                </span>
                                 {item.label}
                             </Link>
                         ))}

@@ -662,26 +662,25 @@
 }
 
 .approval-queue .edit-btn {
-  background-color: rgba(25, 135, 84, 0.12);
-  color: #198754;
-  border: none;
-  width: 34px;
+  background-color: transparent;
+  color: #86bf00;
+  border: 1.5px solid #86bf00;
   height: 34px;
-  padding: 0;
+  padding: 0 12px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 999px;
-  transition: all 0.2s ease;
+  border-radius: 8px;
+  transition: transform 0.2s ease;
 }
 
 .approval-queue .edit-btn i {
   font-size: 1rem;
+  color: #86bf00;
 }
 
 .approval-queue .edit-btn:hover {
-  background-color: #198754;
-  color: #ffffff;
+  transform: scale(1.05);
 }
 
 .approval-queue .edit-btn:focus {
@@ -1208,7 +1207,7 @@
   position: fixed;
   top: 50%;
   left: 50%;
-  width: 35%;
+  width: 30%;
   height: 80vh;
   transform: translate(-50%, -50%);
   background: #ffffff;

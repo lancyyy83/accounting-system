@@ -54,6 +54,9 @@ export default function AssetRegistry() {
     const [showModal, setShowModal] = useState(false)
     const [showRegisterModal, setShowRegisterModal] = useState(false)
     const [showSuccessModal, setShowSuccessModal] = useState(false)
+    const [showErrorModal, setShowErrorModal] = useState(false)
+    const [errorMessage, setErrorMessage] = useState('')
+
     const [successMessage, setSuccessMessage] = useState('')
     const [isRegistering, setIsRegistering] = useState(false)
     const [procurementJevs, setProcurementJevs] = useState<ProcurementJev[]>([])
@@ -213,12 +216,56 @@ export default function AssetRegistry() {
         }
     }
 
+    const showError = (message: string) => {
+        setErrorMessage(message)
+        setShowRegisterModal(false)
+        setShowErrorModal(true)
+    }
+
+
+    const validateRows = () => {
+
+        if (!selectedObrId) {
+            showError('Please select an approved OBR before proceeding with asset registration.')
+            return false
+        }
+
+        if (registrationRows.length === 0) {
+            showError('No asset particulars found under the selected OBR.')
+            return false
+        }
+
+        for (let i = 0; i < registrationRows.length; i++) {
+            const row = registrationRows[i]
+            const serialPreview = generateSerialNumber(i)
+
+            if (!row.location.trim()) {
+                showError(`Serial No. ${serialPreview} is missing location.`)
+                return false
+            }
+
+            if (!row.custodian.trim()) {
+                showError(`Serial No. ${serialPreview} has no assigned custodian.`)
+                return false
+            }
+
+            if (!row.salvage_value || Number(row.salvage_value) < 0) {
+                showError(`Serial No. ${serialPreview} contains invalid salvage value.`)
+                return false
+            }
+
+            if (!row.useful_life || Number(row.useful_life) <= 0) {
+                showError(`Serial No. ${serialPreview} has invalid useful life.`)
+                return false
+            }
+        }
+
+        return true
+    }
+
     const handleRegister = async (e: React.FormEvent) => {
         e.preventDefault()
-        if (!selectedObrId) {
-            alert('Please select an OBR first')
-            return
-        }
+        if (!validateRows()) return
 
         const selectedObr = procurementJevs.find((o) => o.obr_id === selectedObrId)
         if (!selectedObr) {
@@ -304,7 +351,7 @@ export default function AssetRegistry() {
 
     return (
         <div className="page-surface p-4">
-            <div className="asset-registry p-4 shadow-main">
+            <div className="budget-monitoring p-4 shadow-main">
                 <div className="d-flex justify-content-between align-items-center mb-3">
                     <div>
                         <h5 className="mb-0 fw-bold">Asset Registry</h5>
@@ -402,7 +449,7 @@ export default function AssetRegistry() {
                                                     setShowModal(true)
                                                 }}
                                             >
-                                                <i className="bi bi-eye"></i>
+                                                <i className="bi bi-eye me-0"></i>
                                             </button>
                                         </td>
                                     </tr>
@@ -490,7 +537,7 @@ export default function AssetRegistry() {
                                 {(obrSearchTerm || selectedObrId) && (
                                     <button
                                         type="button"
-                                        className="btn btn-sm position-absolute top-50 end-0 translate-middle-y me-2"
+                                        className="btn position-absolute top-50 end-0 translate-middle-y me-2"
                                         onClick={() => {
                                             setObrSearchTerm('')
                                             setSelectedObrId('')
@@ -567,6 +614,7 @@ export default function AssetRegistry() {
                                                             </td>
                                                             <td>
                                                                 <input
+                                                                    required
                                                                     className="form-control form-control-sm"
                                                                     value={row.location}
                                                                     onChange={(e) => updateRow(index, 'location', e.target.value)}
@@ -575,6 +623,7 @@ export default function AssetRegistry() {
 
                                                             <td>
                                                                 <input
+                                                                    required
                                                                     className="form-control form-control-sm"
                                                                     value={row.custodian}
                                                                     onChange={(e) => updateRow(index, 'custodian', e.target.value)}
@@ -585,6 +634,8 @@ export default function AssetRegistry() {
 
                                                             <td>
                                                                 <input
+                                                                    required
+                                                                    min="0"
                                                                     type="number"
                                                                     className="form-control form-control-sm text-end"
                                                                     value={row.salvage_value}
@@ -596,6 +647,8 @@ export default function AssetRegistry() {
 
                                                             <td>
                                                                 <input
+                                                                    required
+                                                                    min="1"
                                                                     type="number"
                                                                     className="form-control form-control-sm text-center"
                                                                     value={row.useful_life}
@@ -739,6 +792,58 @@ export default function AssetRegistry() {
                 message={successMessage}
             />
 
+            {showErrorModal && (
+                <>
+                    <div
+                        className="asset-modal-backdrop"
+                        onClick={() => {
+                            setShowErrorModal(false)
+                            setShowRegisterModal(true)
+                        }}
+                    />
+
+                    <div className="asset-modal">
+                        <div className="modal-header-modern">
+                            <div>
+                                <div className="modal-title text-danger">
+                                    Registration Error
+                                </div>
+                                <div className="modal-subtitle">
+                                    Please correct the required fields before submitting.
+                                </div>
+                            </div>
+
+                            <button
+                                className="btn-close-modern"
+                                onClick={() => {
+                                    setShowErrorModal(false)
+                                    setShowRegisterModal(true)
+                                }}
+                            >
+                                ✕
+                            </button>
+                        </div>
+
+                        <div className="asset-modal-body">
+                            <div className="alert alert-danger mb-0">
+                                {errorMessage}
+                            </div>
+                        </div>
+
+                        <div className="asset-modal-footer">
+                            <button
+                                className="btn-primary-green w-100"
+                                onClick={() => {
+                                    setShowErrorModal(false)
+                                    setShowRegisterModal(true)
+                                }}
+                            >
+                                Close
+                            </button>
+                        </div>
+                    </div>
+                </>
+            )}
         </div>
     )
 }

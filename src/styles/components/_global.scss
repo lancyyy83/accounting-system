@@ -149,7 +149,7 @@
         }
     }
 
-    .edit-btn {
+    &.edit-btn {
         background-color: transparent;
         color: $apple-green;
         border: 1.5px solid $apple-green;
@@ -277,4 +277,12 @@
     color: $red;
     margin-left: 4px;
     font-weight: 700;
+}
+
+.modal-backdrop {
+    z-index: 4000 !important;
+}
+
+.modal {
+    z-index: 4001 !important;
 }

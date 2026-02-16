@@ -15,13 +15,13 @@ function ObligationDetailsModal({ viewingItem, onClose, onViewJev }: ObligationD
                         <div className="modal-header">
                             <div>
                                 <h5 className="modal-title">
-                                    {viewingItem.transactionType === 'JEV' 
-                                        ? 'Journal Entry Voucher Details' 
+                                    {viewingItem.transactionType === 'JEV'
+                                        ? 'Journal Entry Voucher Details'
                                         : 'Obligation Request Details'}
                                 </h5>
                                 <small className="text-muted">
-                                    {viewingItem.transactionType === 'JEV' 
-                                        ? `JEV ID: ${viewingItem.jev_id}` 
+                                    {viewingItem.transactionType === 'JEV'
+                                        ? `JEV ID: ${viewingItem.jev_id}`
                                         : `OBR ID: ${viewingItem.obr_id}`}
                                 </small>
                             </div>
@@ -40,8 +40,8 @@ function ObligationDetailsModal({ viewingItem, onClose, onViewJev }: ObligationD
                                         <div className="col-md-4">
                                             <label className="form-label text-muted small">Date</label>
                                             <div className="fw-medium">
-                                                {viewingItem.created_at 
-                                                    ? new Date(viewingItem.created_at).toLocaleDateString() 
+                                                {viewingItem.created_at
+                                                    ? new Date(viewingItem.created_at).toLocaleDateString()
                                                     : '—'}
                                             </div>
                                         </div>
@@ -86,8 +86,8 @@ function ObligationDetailsModal({ viewingItem, onClose, onViewJev }: ObligationD
                                                 <div className="col-md-4">
                                                     <label className="form-label text-muted small">JEV Date</label>
                                                     <div className="fw-medium">
-                                                        {viewingItem.jev_date 
-                                                            ? new Date(viewingItem.jev_date).toLocaleDateString() 
+                                                        {viewingItem.jev_date
+                                                            ? new Date(viewingItem.jev_date).toLocaleDateString()
                                                             : '—'}
                                                     </div>
                                                 </div>
@@ -156,8 +156,8 @@ function ObligationDetailsModal({ viewingItem, onClose, onViewJev }: ObligationD
                                 <div className="form-section mb-4">
                                     <h6 className="section-title mb-3">
                                         <i className="bi bi-list-ul me-2"></i>
-                                        {viewingItem.transactionType === 'JEV' 
-                                            ? 'Journal Entry Lines' 
+                                        {viewingItem.transactionType === 'JEV'
+                                            ? 'Journal Entry Lines'
                                             : 'Particulars & Amounts'}
                                     </h6>
                                     <div className="table-responsive">
@@ -219,12 +219,12 @@ function ObligationDetailsModal({ viewingItem, onClose, onViewJev }: ObligationD
                                             {viewingItem.lineItems && viewingItem.lineItems.length > 0 && (
                                                 <tfoot>
                                                     <tr className="table-light">
-                                                        <td 
+                                                        <td
                                                             colSpan={
-                                                                viewingItem.transactionType === 'JEV' 
-                                                                    ? 2 
+                                                                viewingItem.transactionType === 'JEV'
+                                                                    ? 2
                                                                     : (viewingItem.procurement_type === 'Goods' ? 4 : 3)
-                                                            } 
+                                                            }
                                                             className="text-end fw-bold"
                                                         >
                                                             Total Amount:
@@ -272,16 +272,15 @@ function ObligationDetailsModal({ viewingItem, onClose, onViewJev }: ObligationD
                                                             })}</td>
                                                             <td>{jev.first_name && jev.last_name ? `${jev.first_name} ${jev.last_name}` : jev.created_by || '—'}</td>
                                                             <td>
-                                                                <span className={`badge ${
-                                                                    jev.status === 0 ? 'bg-warning' :
-                                                                    jev.status === 3 ? 'bg-success' :
-                                                                    jev.status === 4 ? 'bg-primary' :
-                                                                    'bg-secondary'
-                                                                }`}>
+                                                                <span className={`badge ${jev.status === 0 ? 'bg-warning' :
+                                                                        jev.status === 3 ? 'bg-success' :
+                                                                            jev.status === 4 ? 'bg-primary' :
+                                                                                'bg-secondary'
+                                                                    }`}>
                                                                     {jev.status === 0 ? 'Pending' :
-                                                                     jev.status === 3 ? 'Approved' :
-                                                                     jev.status === 4 ? 'Paid' :
-                                                                     'Unknown'}
+                                                                        jev.status === 3 ? 'Approved' :
+                                                                            jev.status === 4 ? 'Paid' :
+                                                                                'Unknown'}
                                                                 </span>
                                                             </td>
                                                             <td className="text-center">
