@@ -36,79 +36,99 @@ function ObligationDetailsModal({ viewingItem, onClose, onViewJev }: ObligationD
                                         <i className="bi bi-info-circle me-2"></i>
                                         Basic Information
                                     </h6>
-                                    <div className="row g-3">
-                                        <div className="col-md-4">
-                                            <label className="form-label text-muted small">Date</label>
-                                            <div className="fw-medium">
-                                                {viewingItem.created_at
-                                                    ? new Date(viewingItem.created_at).toLocaleDateString()
-                                                    : '—'}
+                                    <div className="row">
+                                        <div className="col-md-8">
+                                            <div className="row g-3">
+                                                <div className="col-md-6">
+                                                    <label className="form-label text-muted small">Date</label>
+                                                    <div className="fw-medium">
+                                                        {viewingItem.created_at
+                                                            ? new Date(viewingItem.created_at).toLocaleDateString()
+                                                            : '—'}
+                                                    </div>
+                                                </div>
+                                                <div className="col-md-6">
+                                                    <label className="form-label text-muted small">Fund</label>
+                                                    <div className="fw-medium">{viewingItem.fund_name || '—'}</div>
+                                                </div>
+                                                <div className="col-md-6">
+                                                    <label className="form-label text-muted small">Department</label>
+                                                    <div className="fw-medium">{viewingItem.dept_name || '—'}</div>
+                                                </div>
+                                                {viewingItem.transactionType !== 'JEV' && (
+                                                    <>
+                                                        <div className="col-md-6">
+                                                            <label className="form-label text-muted small">Remaining Balance</label>
+                                                            <div className="fw-medium">
+                                                                {viewingItem.remaining_balance !== null && viewingItem.remaining_balance !== undefined
+                                                                    ? `₱${Number(viewingItem.remaining_balance).toLocaleString('en-US', { minimumFractionDigits: 2 })}`
+                                                                    : '—'}
+                                                            </div>
+                                                        </div>
+                                                        <div className="col-md-6">
+                                                            <label className="form-label text-muted small">Created By</label>
+                                                            <div className="fw-medium">{viewingItem.created_by || '—'}</div>
+                                                        </div>
+                                                        <div className="col-md-6">
+                                                            <label className="form-label text-muted small">Payee</label>
+                                                            <div className="fw-medium">{viewingItem.payee || '—'}</div>
+                                                        </div>
+                                                        <div className="col-md-6">
+                                                            <label className="form-label text-muted small">Fund Cluster Code</label>
+                                                            <div className="fw-medium">{viewingItem.fund_cluster_code || '—'}</div>
+                                                        </div>
+                                                        <div className="col-12">
+                                                            <label className="form-label text-muted small">Address</label>
+                                                            <div className="fw-medium">{viewingItem.address || '—'}</div>
+                                                        </div>
+                                                    </>
+                                                )}
+                                                {viewingItem.transactionType === 'JEV' && (
+                                                    <>
+                                                        <div className="col-md-6">
+                                                            <label className="form-label text-muted small">JEV Date</label>
+                                                            <div className="fw-medium">
+                                                                {viewingItem.jev_date
+                                                                    ? new Date(viewingItem.jev_date).toLocaleDateString()
+                                                                    : '—'}
+                                                            </div>
+                                                        </div>
+                                                        <div className="col-md-6">
+                                                            <label className="form-label text-muted small">Related OBR ID</label>
+                                                            <div className="fw-medium">{viewingItem.obr_id || '—'}</div>
+                                                        </div>
+                                                        <div className="col-md-6">
+                                                            <label className="form-label text-muted small">Payee</label>
+                                                            <div className="fw-medium">{viewingItem.payee || '—'}</div>
+                                                        </div>
+                                                        <div className="col-md-6">
+                                                            <label className="form-label text-muted small">Remaining Balance</label>
+                                                            <div className="fw-medium">
+                                                                {viewingItem.remaining_balance !== null && viewingItem.remaining_balance !== undefined
+                                                                    ? `₱${Number(viewingItem.remaining_balance).toLocaleString('en-US', { minimumFractionDigits: 2 })}`
+                                                                    : '—'}
+                                                            </div>
+                                                        </div>
+                                                    </>
+                                                )}
                                             </div>
                                         </div>
-                                        <div className="col-md-4">
-                                            <label className="form-label text-muted small">Fund</label>
-                                            <div className="fw-medium">{viewingItem.fund_name || '—'}</div>
+                                        <div className="col-md-4 border-start ps-4">
+                                            <div className="mb-4">
+                                                <label className="form-label text-muted small">Verified By</label>
+                                                <div className="fw-medium text-success">{viewingItem.verified_by || '—'}</div>
+                                                <div className="text-muted smaller">
+                                                    {viewingItem.verified_at ? new Date(viewingItem.verified_at).toLocaleString() : ''}
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <label className="form-label text-muted small">Approved By</label>
+                                                <div className="fw-medium text-primary">{viewingItem.approved_by || '—'}</div>
+                                                <div className="text-muted smaller">
+                                                    {viewingItem.approved_at ? new Date(viewingItem.approved_at).toLocaleString() : ''}
+                                                </div>
+                                            </div>
                                         </div>
-                                        <div className="col-md-4">
-                                            <label className="form-label text-muted small">Department</label>
-                                            <div className="fw-medium">{viewingItem.dept_name || '—'}</div>
-                                        </div>
-                                        {viewingItem.transactionType !== 'JEV' && (
-                                            <>
-                                                <div className="col-md-4">
-                                                    <label className="form-label text-muted small">Remaining Balance</label>
-                                                    <div className="fw-medium">
-                                                        {viewingItem.remaining_balance !== null && viewingItem.remaining_balance !== undefined
-                                                            ? `₱${Number(viewingItem.remaining_balance).toLocaleString('en-US', { minimumFractionDigits: 2 })}`
-                                                            : '—'}
-                                                    </div>
-                                                </div>
-                                                <div className="col-md-4">
-                                                    <label className="form-label text-muted small">Created By</label>
-                                                    <div className="fw-medium">{viewingItem.created_by || '—'}</div>
-                                                </div>
-                                                <div className="col-md-4">
-                                                    <label className="form-label text-muted small">Payee</label>
-                                                    <div className="fw-medium">{viewingItem.payee || '—'}</div>
-                                                </div>
-                                                <div className="col-md-4">
-                                                    <label className="form-label text-muted small">Fund Cluster Code</label>
-                                                    <div className="fw-medium">{viewingItem.fund_cluster_code || '—'}</div>
-                                                </div>
-                                                <div className="col-12">
-                                                    <label className="form-label text-muted small">Address</label>
-                                                    <div className="fw-medium">{viewingItem.address || '—'}</div>
-                                                </div>
-                                            </>
-                                        )}
-                                        {viewingItem.transactionType === 'JEV' && (
-                                            <>
-                                                <div className="col-md-4">
-                                                    <label className="form-label text-muted small">JEV Date</label>
-                                                    <div className="fw-medium">
-                                                        {viewingItem.jev_date
-                                                            ? new Date(viewingItem.jev_date).toLocaleDateString()
-                                                            : '—'}
-                                                    </div>
-                                                </div>
-                                                <div className="col-md-4">
-                                                    <label className="form-label text-muted small">Related OBR ID</label>
-                                                    <div className="fw-medium">{viewingItem.obr_id || '—'}</div>
-                                                </div>
-                                                <div className="col-md-4">
-                                                    <label className="form-label text-muted small">Payee</label>
-                                                    <div className="fw-medium">{viewingItem.payee || '—'}</div>
-                                                </div>
-                                                <div className="col-md-4">
-                                                    <label className="form-label text-muted small">Remaining Balance</label>
-                                                    <div className="fw-medium">
-                                                        {viewingItem.remaining_balance !== null && viewingItem.remaining_balance !== undefined
-                                                            ? `₱${Number(viewingItem.remaining_balance).toLocaleString('en-US', { minimumFractionDigits: 2 })}`
-                                                            : '—'}
-                                                    </div>
-                                                </div>
-                                            </>
-                                        )}
                                     </div>
                                 </div>
 

@@ -28,68 +28,88 @@ function JevDetailsModal({ viewingJev, onClose }: JevDetailsModalProps) {
                                         Basic Information
                                     </h6>
                                     <div className="row g-3">
-                                        <div className="col-md-4">
-                                            <label className="form-label text-muted small">JEV ID</label>
-                                            <div className="fw-medium">{viewingJev.jev_id}</div>
-                                        </div>
-                                        <div className="col-md-4">
-                                            <label className="form-label text-muted small">Related OBR</label>
-                                            <div className="fw-medium">{viewingJev.obr_id}</div>
-                                        </div>
-                                        <div className="col-md-4">
-                                            <label className="form-label text-muted small">JEV Date</label>
-                                            <div className="fw-medium">
-                                                {viewingJev.jev_date 
-                                                    ? new Date(viewingJev.jev_date).toLocaleDateString() 
-                                                    : '—'}
+                                        <div className="col-md-8">
+                                            <div className="row g-3">
+                                                <div className="col-md-6">
+                                                    <label className="form-label text-muted small">JEV ID</label>
+                                                    <div className="fw-medium">{viewingJev.jev_id}</div>
+                                                </div>
+                                                <div className="col-md-6">
+                                                    <label className="form-label text-muted small">Related OBR</label>
+                                                    <div className="fw-medium">{viewingJev.obr_id}</div>
+                                                </div>
+                                                <div className="col-md-6">
+                                                    <label className="form-label text-muted small">JEV Date</label>
+                                                    <div className="fw-medium">
+                                                        {viewingJev.jev_date 
+                                                            ? new Date(viewingJev.jev_date).toLocaleDateString() 
+                                                            : '—'}
+                                                    </div>
+                                                </div>
+                                                <div className="col-md-6">
+                                                    <label className="form-label text-muted small">Payee</label>
+                                                    <div className="fw-medium">{viewingJev.payee || '—'}</div>
+                                                </div>
+                                                <div className="col-md-6">
+                                                    <label className="form-label text-muted small">Remaining Balance</label>
+                                                    <div className="fw-medium">
+                                                        {viewingJev.remaining_balance !== null && viewingJev.remaining_balance !== undefined
+                                                            ? `₱${Number(viewingJev.remaining_balance).toLocaleString('en-US', { minimumFractionDigits: 2 })}`
+                                                            : '—'}
+                                                    </div>
+                                                </div>
+                                                <div className="col-md-6">
+                                                    <label className="form-label text-muted small">Department</label>
+                                                    <div className="fw-medium">{viewingJev.dept_name || '—'}</div>
+                                                </div>
+                                                <div className="col-md-6">
+                                                    <label className="form-label text-muted small">Fund</label>
+                                                    <div className="fw-medium">{viewingJev.fund_name || '—'}</div>
+                                                </div>
+                                                <div className="col-md-6">
+                                                    <label className="form-label text-muted small">Created By</label>
+                                                    <div className="fw-medium">{viewingJev.created_by || '—'}</div>
+                                                </div>
+                                                <div className="col-md-6">
+                                                    <label className="form-label text-muted small">Created At</label>
+                                                    <div className="fw-medium">
+                                                        {viewingJev.created_at 
+                                                            ? new Date(viewingJev.created_at).toLocaleString() 
+                                                            : '—'}
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
-                                        <div className="col-md-4">
-                                            <label className="form-label text-muted small">Payee</label>
-                                            <div className="fw-medium">{viewingJev.payee || '—'}</div>
-                                        </div>
-                                        <div className="col-md-4">
-                                            <label className="form-label text-muted small">Remaining Balance</label>
-                                            <div className="fw-medium">
-                                                {viewingJev.remaining_balance !== null && viewingJev.remaining_balance !== undefined
-                                                    ? `₱${Number(viewingJev.remaining_balance).toLocaleString('en-US', { minimumFractionDigits: 2 })}`
-                                                    : '—'}
+                                        <div className="col-md-4 border-start ps-4">
+                                            <div className="mb-4">
+                                                <label className="form-label text-muted small">Verified By</label>
+                                                <div className="fw-medium text-success">{viewingJev.verified_by || '—'}</div>
+                                                <div className="text-muted smaller">
+                                                    {viewingJev.verified_at ? new Date(viewingJev.verified_at).toLocaleString() : ''}
+                                                </div>
                                             </div>
-                                        </div>
-                                        <div className="col-md-4">
-                                            <label className="form-label text-muted small">Department</label>
-                                            <div className="fw-medium">{viewingJev.dept_name || '—'}</div>
-                                        </div>
-                                        <div className="col-md-4">
-                                            <label className="form-label text-muted small">Fund</label>
-                                            <div className="fw-medium">{viewingJev.fund_name || '—'}</div>
-                                        </div>
-                                        <div className="col-md-4">
-                                            <label className="form-label text-muted small">Created By</label>
-                                            <div className="fw-medium">{viewingJev.created_by || '—'}</div>
-                                        </div>
-                                        <div className="col-md-4">
-                                            <label className="form-label text-muted small">Created At</label>
-                                            <div className="fw-medium">
-                                                {viewingJev.created_at 
-                                                    ? new Date(viewingJev.created_at).toLocaleString() 
-                                                    : '—'}
+                                            <div className="mb-4">
+                                                <label className="form-label text-muted small">Approved By</label>
+                                                <div className="fw-medium text-primary">{viewingJev.approved_by || '—'}</div>
+                                                <div className="text-muted smaller">
+                                                    {viewingJev.approved_at ? new Date(viewingJev.approved_at).toLocaleString() : ''}
+                                                </div>
                                             </div>
-                                        </div>
-                                        <div className="col-md-4">
-                                            <label className="form-label text-muted small">Status</label>
-                                            <div>
-                                                <span className={`badge ${
-                                                    viewingJev.status === 0 ? 'bg-warning' :
-                                                    viewingJev.status === 3 ? 'bg-success' :
-                                                    viewingJev.status === 4 ? 'bg-primary' :
-                                                    'bg-secondary'
-                                                }`}>
-                                                    {viewingJev.status === 0 ? 'Pending' :
-                                                     viewingJev.status === 3 ? 'Approved' :
-                                                     viewingJev.status === 4 ? 'Paid' :
-                                                     'Unknown'}
-                                                </span>
+                                            <div className="col-md-12">
+                                                <label className="form-label text-muted small">Status</label>
+                                                <div>
+                                                    <span className={`badge ${
+                                                        viewingJev.status === 0 ? 'bg-warning' :
+                                                        viewingJev.status === 3 ? 'bg-success' :
+                                                        viewingJev.status === 4 ? 'bg-primary' :
+                                                        'bg-secondary'
+                                                    }`}>
+                                                        {viewingJev.status === 0 ? 'Pending' :
+                                                         viewingJev.status === 3 ? 'Approved' :
+                                                         viewingJev.status === 4 ? 'Paid' :
+                                                         'Unknown'}
+                                                    </span>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>

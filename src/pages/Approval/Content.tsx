@@ -306,7 +306,7 @@ function Content() {
         }
     }
 
-    const handleRejectJev = async (jevId: string) => {
+    const handleRejectJev = async (jevId: string, rejectMsg: string) => {
         try {
             const userStr = localStorage.getItem('user')
             const user = userStr ? JSON.parse(userStr) : null
@@ -314,7 +314,7 @@ function Content() {
             await fetch(`http://localhost:3001/api/jev/${jevId}/reject`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ userId: user?.user_id }),
+                body: JSON.stringify({ userId: user?.user_id, rejectMsg }),
             })
 
             setSelectedJev(null)
@@ -323,6 +323,26 @@ function Content() {
             setTimeout(() => setShowSuccess(false), 2500)
         } catch (err) {
             console.error('JEV Rejection failed', err)
+        }
+    }
+
+    const handleRejectObligation = async (obrId: string, rejectMsg: string) => {
+        try {
+            const userStr = localStorage.getItem('user')
+            const user = userStr ? JSON.parse(userStr) : null
+
+            await fetch(`http://localhost:3001/api/obligations/${obrId}/reject`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userId: user?.user_id, rejectMsg }),
+            })
+
+            setSelectedObligation(null)
+            await fetchObligations()
+            setShowSuccess(true)
+            setTimeout(() => setShowSuccess(false), 2500)
+        } catch (err) {
+            console.error('Obligation Rejection failed', err)
         }
     }
 
@@ -388,7 +408,7 @@ function Content() {
 
                 {showSuccess && <SuccessModal isOpen={showSuccess} title="Success!" message={activeTab === 'pending' ? 'Items moved for final approval successfully' : 'Items approved successfully'} onClose={() => setShowSuccess(false)} />}
 
-                {selectedObligation && <ObligationDetailsModal selectedObligation={selectedObligation} setSelectedObligation={setSelectedObligation} activeTab={activeTab} handleReturnForVerification={handleReturnForVerification} handleMoveToFinal={handleMoveToFinal} handleApproveObligation={handleApproveObligation} getFundClusterDescription={getFundClusterDescription} getProgramProjectDescription={getProgramProjectDescription} getUacsDescription={getUacsDescription} />}
+                {selectedObligation && <ObligationDetailsModal selectedObligation={selectedObligation} setSelectedObligation={setSelectedObligation} activeTab={activeTab} handleReturnForVerification={handleReturnForVerification} handleMoveToFinal={handleMoveToFinal} handleApproveObligation={handleApproveObligation} handleRejectObligation={handleRejectObligation} getFundClusterDescription={getFundClusterDescription} getProgramProjectDescription={getProgramProjectDescription} getUacsDescription={getUacsDescription} />}
 
                 {selectedJev && <JevDetailsModal selectedJev={selectedJev} setSelectedJev={setSelectedJev} activeTab={activeTab} handleReturnForVerification={handleReturnForVerification} handleMoveToFinal={handleMoveToFinal} handleApproveJev={handleApproveJev} handleRejectJev={handleRejectJev} />}
             </div>

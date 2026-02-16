@@ -130,12 +130,18 @@ router.get('/', async (req, res) => {
                 d.dept_name,
                 ba.allocated_amount,
                 f.fund_name,
-                u.username as created_by
+                u1.username as created_by,
+                u2.username as verified_by,
+                u3.username as approved_by,
+                u4.username as rejected_by
             FROM obligations o
             LEFT JOIN departments d ON o.dept_id = d.dept_id
             LEFT JOIN budget_alotments ba ON o.id = ba.id
             LEFT JOIN funds f ON ba.fund_id = f.fund_id
-            LEFT JOIN users u ON o.created_by_id = u.user_id
+            LEFT JOIN users u1 ON o.created_by_id = u1.user_id
+            LEFT JOIN users u2 ON o.verified_by_id = u2.user_id
+            LEFT JOIN users u3 ON o.approved_by_id = u3.user_id
+            LEFT JOIN users u4 ON o.rejected_by_id = u4.user_id
             ORDER BY o.created_at DESC
         `
 
@@ -159,12 +165,18 @@ router.get('/:obrId', async (req, res) => {
                 d.dept_name,
                 ba.allocated_amount,
                 f.fund_name,
-                u.username as created_by
+                u1.username as created_by,
+                u2.username as verified_by,
+                u3.username as approved_by,
+                u4.username as rejected_by
             FROM obligations o
             LEFT JOIN departments d ON o.dept_id = d.dept_id
             LEFT JOIN budget_alotments ba ON o.id = ba.id
             LEFT JOIN funds f ON ba.fund_id = f.fund_id
-            LEFT JOIN users u ON o.created_by_id = u.user_id
+            LEFT JOIN users u1 ON o.created_by_id = u1.user_id
+            LEFT JOIN users u2 ON o.verified_by_id = u2.user_id
+            LEFT JOIN users u3 ON o.approved_by_id = u3.user_id
+            LEFT JOIN users u4 ON o.rejected_by_id = u4.user_id
             WHERE o.obr_id = $1
         `
 
@@ -222,7 +234,7 @@ router.put('/:id/move-final', async (req, res) => {
 
         const updateQuery = `
             UPDATE obligations
-            SET status = 1, verified_by_id = $2
+            SET status = 1, verified_by_id = $2, verified_at = CURRENT_TIMESTAMP
             WHERE obr_id = $1
             RETURNING *
         `
@@ -276,7 +288,7 @@ router.put('/:id/approve', async (req, res) => {
 
         const updateQuery = `
             UPDATE obligations
-            SET status = 3, approved_by_id = $2
+            SET status = 3, approved_by_id = $2, approved_at = CURRENT_TIMESTAMP
             WHERE obr_id = $1
             RETURNING *
         `
@@ -298,6 +310,30 @@ router.put('/:id/approve', async (req, res) => {
             message: 'Failed to approve obligation',
             error: error.message,
         })
+    } finally {
+        client.release()
+    }
+})
+
+// Reject obligation
+router.put('/:id/reject', async (req, res) => {
+    const client = await pool.connect()
+    try {
+        const { id } = req.params
+        const { userId, rejectMsg } = req.body
+        await client.query('BEGIN')
+        const updateQuery = `
+            UPDATE obligations
+            SET status = 2, rejected_by_id = $2, rejected_at = CURRENT_TIMESTAMP, reject_msg = $3
+            WHERE obr_id = $1
+            RETURNING *
+        `
+        const result = await client.query(updateQuery, [id, userId || null, rejectMsg || null])
+        await client.query('COMMIT')
+        res.json({ success: true, message: 'Obligation rejected successfully', data: result.rows[0] })
+    } catch (error) {
+        await client.query('ROLLBACK')
+        res.status(500).json({ success: false, error: error.message })
     } finally {
         client.release()
     }
@@ -329,7 +365,7 @@ router.put('/:id/return-verification', async (req, res) => {
 
         const updateQuery = `
             UPDATE obligations
-            SET status = 0, verified_by_id = NULL
+            SET status = 0, verified_by_id = NULL, verified_at = NULL
             WHERE obr_id = $1
             RETURNING *
         `

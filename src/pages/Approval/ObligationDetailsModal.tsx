@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import type { ObligationDetail } from './types'
 
 interface ObligationDetailsModalProps {
@@ -11,9 +11,23 @@ interface ObligationDetailsModalProps {
     handleReturnForVerification: (id: string, type: 'OBR' | 'JEV') => void
     handleMoveToFinal: (id: string, type: 'OBR' | 'JEV') => void
     handleApproveObligation: (id: string) => void
+    handleRejectObligation: (id: string, rejectMsg: string) => void
 }
 
-const ObligationDetailsModal: React.FC<ObligationDetailsModalProps> = ({ selectedObligation, setSelectedObligation, getFundClusterDescription, getProgramProjectDescription, getUacsDescription, activeTab, handleReturnForVerification, handleMoveToFinal, handleApproveObligation }) => {
+const ObligationDetailsModal: React.FC<ObligationDetailsModalProps> = ({ selectedObligation, setSelectedObligation, getFundClusterDescription, getProgramProjectDescription, getUacsDescription, activeTab, handleReturnForVerification, handleMoveToFinal, handleApproveObligation, handleRejectObligation }) => {
+    const [isRejecting, setIsRejecting] = useState(false)
+    const [rejectMsg, setRejectMsg] = useState('')
+
+    const onConfirmReject = () => {
+        if (!rejectMsg.trim()) {
+            alert('Please provide a reason for rejection.')
+            return
+        }
+        if (window.confirm('Are you sure you want to reject this obligation?')) {
+            handleRejectObligation(selectedObligation.obr_id, rejectMsg)
+        }
+    }
+
     return (
         <>
             <div className="modal fade show d-block" tabIndex={-1}>
@@ -35,34 +49,67 @@ const ObligationDetailsModal: React.FC<ObligationDetailsModalProps> = ({ selecte
                                         <i className="bi bi-info-circle me-2"></i>
                                         Basic Information
                                     </h6>
-                                    <div className="row g-3">
-                                        <div className="col-md-4">
-                                            <label className="form-label text-muted small">Date</label>
-                                            <div className="fw-medium">{selectedObligation.created_at?.split('T')[0]}</div>
+                                    <div className="row">
+                                        <div className="col-md-8">
+                                            <div className="row g-3">
+                                                <div className="col-md-6">
+                                                    <label className="form-label text-muted small">Date</label>
+                                                    <div className="fw-medium">{selectedObligation.created_at?.split('T')[0]}</div>
+                                                </div>
+                                                <div className="col-md-6">
+                                                    <label className="form-label text-muted small">Created By</label>
+                                                    <div className="fw-medium">
+                                                        {selectedObligation.created_by || '—'}
+                                                        <div className="text-muted smaller">
+                                                         </div>        
+                                                    </div>
+                                                </div>
+                                                <div className="col-md-6">
+                                                    <label className="form-label text-muted small">Fund</label>
+                                                    <div className="fw-medium">{selectedObligation.fund_name}</div>
+                                                </div>
+                                                <div className="col-md-6">
+                                                    <label className="form-label text-muted small">Department</label>
+                                                    <div className="fw-medium">{selectedObligation.dept_name}</div>
+                                                </div>
+                                                <div className="col-md-6">
+                                                    <label className="form-label text-muted small">Payee</label>
+                                                    <div className="fw-medium">{selectedObligation.payee}</div>
+                                                </div>
+                                                <div className="col-md-6">
+                                                    <label className="form-label text-muted small">Fund Cluster Code</label>
+                                                    <div className="fw-medium">{getFundClusterDescription(selectedObligation.fund_cluster_code)}</div>
+                                                </div>
+                                                <div className="col-12">
+                                                    <label className="form-label text-muted small">Address</label>
+                                                    <div className="fw-medium">{selectedObligation.address}</div>
+                                                </div>
+                                            </div>
                                         </div>
-                                        <div className="col-md-4">
-                                            <label className="form-label text-muted small">Fund</label>
-                                            <div className="fw-medium">{selectedObligation.fund_name}</div>
-                                        </div>
-                                        <div className="col-md-4">
-                                            <label className="form-label text-muted small">Department</label>
-                                            <div className="fw-medium">{selectedObligation.dept_name}</div>
-                                        </div>
-                                        <div className="col-md-4">
-                                            <label className="form-label text-muted small">Created By</label>
-                                            <div className="fw-medium">{selectedObligation.created_by || '—'}</div>
-                                        </div>
-                                        <div className="col-md-4">
-                                            <label className="form-label text-muted small">Payee</label>
-                                            <div className="fw-medium">{selectedObligation.payee}</div>
-                                        </div>
-                                        <div className="col-md-4">
-                                            <label className="form-label text-muted small">Fund Cluster Code</label>
-                                            <div className="fw-medium">{getFundClusterDescription(selectedObligation.fund_cluster_code)}</div>
-                                        </div>
-                                        <div className="col-12">
-                                            <label className="form-label text-muted small">Address</label>
-                                            <div className="fw-medium">{selectedObligation.address}</div>
+
+                                        <div className="col-md-4 border-start ps-4">
+                                            <div className="mb-4">
+                                                <label className="form-label text-muted small">Verified By</label>
+                                                <div className="fw-medium text-success">{selectedObligation.verified_by || '—'}</div>
+                                                <div className="text-muted smaller">
+                                                    {selectedObligation.verified_at ? new Date(selectedObligation.verified_at).toLocaleString() : ''}
+                                                </div>
+                                            </div>
+
+                                            {selectedObligation.rejected_by && (
+                                                <div className="mb-4">
+                                                    <label className="form-label text-muted small text-danger">Rejected By</label>
+                                                    <div className="fw-medium text-danger">{selectedObligation.rejected_by}</div>
+                                                    <div className="text-muted smaller">
+                                                        {selectedObligation.rejected_at ? new Date(selectedObligation.rejected_at).toLocaleString() : ''}
+                                                    </div>
+                                                    {selectedObligation.reject_msg && (
+                                                        <div className="mt-2 p-2 bg-danger bg-opacity-10 border border-danger border-opacity-25 rounded small text-danger">
+                                                            <strong>Reason:</strong> {selectedObligation.reject_msg}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            )}
                                         </div>
                                     </div>
                                 </div>
@@ -131,22 +178,45 @@ const ObligationDetailsModal: React.FC<ObligationDetailsModalProps> = ({ selecte
                                     </div>
                                 </div>
                             </div>
+
+                            {isRejecting && (
+                                <div className="mt-4 p-3 bg-danger bg-opacity-10 border border-danger rounded">
+                                    <label className="form-label fw-bold text-danger">Reason for Rejection</label>
+                                    <textarea className="form-control" rows={3} placeholder="Please explain why this request is being rejected..." value={rejectMsg} onChange={(e) => setRejectMsg(e.target.value)}></textarea>
+                                </div>
+                            )}
                         </div>
 
                         <div className="modal-footer">
-                            <button className="btn btn-outline-primary" onClick={() => setSelectedObligation(null)}>
-                                <i className="bi bi-x-circle me-1"></i> Close
-                            </button>
-                            {activeTab === 'final' && (
-                                <button className="btn btn-outline-primary" onClick={() => handleReturnForVerification(selectedObligation.obr_id, 'OBR')}>
-                                    <i className="bi bi-arrow-left-circle me-1"></i>
-                                    Return for Verification
-                                </button>
+                            {isRejecting ? (
+                                <>
+                                    <button className="btn btn-outline-secondary" onClick={() => setIsRejecting(false)}>
+                                        Cancel
+                                    </button>
+                                    <button className="btn btn-danger" onClick={onConfirmReject}>
+                                        Confirm Rejection
+                                    </button>
+                                </>
+                            ) : (
+                                <>
+                                    <button className="btn btn-outline-primary" onClick={() => setSelectedObligation(null)}>
+                                        <i className="bi bi-x-circle me-1"></i> Close
+                                    </button>
+                                    {activeTab === 'final' && (
+                                        <button className="btn btn-outline-primary" onClick={() => handleReturnForVerification(selectedObligation.obr_id, 'OBR')}>
+                                            <i className="bi bi-arrow-left-circle me-1"></i>
+                                            Return for Verification
+                                        </button>
+                                    )}
+                                    <button className="btn btn-outline-danger" onClick={() => setIsRejecting(true)}>
+                                        <i className="bi bi-x-circle me-1"></i> Reject
+                                    </button>
+                                    <button className="btn btn-primary" onClick={() => (activeTab === 'pending' ? handleMoveToFinal(selectedObligation.obr_id, 'OBR') : handleApproveObligation(selectedObligation.obr_id))}>
+                                        <i className="bi bi-check-circle me-1"></i>
+                                        {activeTab === 'pending' ? 'Move to Final Approval' : 'Approve'}
+                                    </button>
+                                </>
                             )}
-                            <button className="btn btn-primary" onClick={() => (activeTab === 'pending' ? handleMoveToFinal(selectedObligation.obr_id, 'OBR') : handleApproveObligation(selectedObligation.obr_id))}>
-                                <i className="bi bi-check-circle me-1"></i>
-                                {activeTab === 'pending' ? 'Move to Final Approval' : 'Approve'}
-                            </button>
                         </div>
                     </div>
                 </div>
