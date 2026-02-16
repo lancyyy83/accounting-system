@@ -56,7 +56,9 @@ router.get('/expenses', async (req, res) => {
                         SELECT 1
                         FROM jev_lines jl
                         INNER JOIN jev_headers jh ON jl.jev_id = jh.jev_id
-                        WHERE jh.obr_id = o.obr_id AND jl.credit_status = false
+                        WHERE jh.obr_id = o.obr_id
+                        AND jl.credit_status = false
+                        AND jh.status IN (3, 4)
                     ) THEN true
                     ELSE false
                 END AS has_liability

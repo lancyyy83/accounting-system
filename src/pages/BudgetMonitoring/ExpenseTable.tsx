@@ -23,7 +23,7 @@ function ExpenseTable({
     handleCheckboxChange,
     handleViewDetails
 }: ExpenseTableProps) {
-    const showLiabilityColumn = selectedStatus === '3'
+    const showLiabilityColumn = selectedStatus === '3' || selectedStatus === '4'
     const baseColSpan = selectedStatus === '0' ? 8 : 7
     const colSpan = showLiabilityColumn ? baseColSpan + 1 : baseColSpan
 
