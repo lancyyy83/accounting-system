@@ -227,9 +227,9 @@ function Content() {
     }
 
     return (
-        <div className="page-surface">
-            <div className="content-wrapper">
-                <div className="budget-monitoring shadow-main">
+        <div className="page-surface flex-grow-1 d-flex flex-column">
+            <div className="content-wrapper flex-grow-1 d-flex flex-column">
+                <div className="budget-monitoring shadow-main flex-grow-1 d-flex flex-column">
                     <BudgetHeader 
                         budgetUsage={budgetUsage}
                         selectedDeptId={selectedDeptId}
@@ -252,17 +252,19 @@ function Content() {
                         departments={departments}
                     />
 
-                    <ExpenseTable 
-                        loading={loading}
-                        data={currentData}
-                        selectedStatus={selectedStatus}
-                        selectedFundId={selectedFundId}
-                        selectedDeptId={selectedDeptId}
-                        checkedItems={checkedItems}
-                        handleCheckAll={handleCheckAll}
-                        handleCheckboxChange={handleCheckboxChange}
-                        handleViewDetails={handleViewDetails}
-                    />
+                    <div className="flex-grow-1 overflow-auto">
+                        <ExpenseTable 
+                            loading={loading}
+                            data={currentData}
+                            selectedStatus={selectedStatus}
+                            selectedFundId={selectedFundId}
+                            selectedDeptId={selectedDeptId}
+                            checkedItems={checkedItems}
+                            handleCheckAll={handleCheckAll}
+                            handleCheckboxChange={handleCheckboxChange}
+                            handleViewDetails={handleViewDetails}
+                        />
+                    </div>
 
                     {/* Pagination Controls */}
                     {data.length > 0 && (
@@ -270,35 +272,42 @@ function Content() {
                             <div className="pagination-info">
                                 Showing {startIndex + 1} to {Math.min(endIndex, data.length)} of {data.length} entries
                             </div>
-                            <div className="pagination-buttons">
-                                <button
-                                    className="btn-pagination"
-                                    onClick={handlePreviousPage}
-                                    disabled={currentPage === 1}
-                                >
-                                    <i className="bi bi-chevron-left"></i>
-                                    Previous
-                                </button>
-                                <div className="page-numbers">
-                                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                            <nav aria-label="Page navigation">
+                                <ul className="pagination">
+                                    <li className={`page-item ${currentPage === 1 ? 'disabled' : ''}`}>
                                         <button
-                                            key={page}
-                                            className={`btn-page ${currentPage === page ? 'active' : ''}`}
-                                            onClick={() => handlePageChange(page)}
+                                            className="page-link"
+                                            onClick={handlePreviousPage}
+                                            disabled={currentPage === 1}
                                         >
-                                            {page}
+                                            <i className="bi bi-chevron-left me-1"></i>
+                                            Previous
                                         </button>
+                                    </li>
+                                    
+                                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                                        <li key={page} className={`page-item ${currentPage === page ? 'active' : ''}`}>
+                                            <button
+                                                className="page-link"
+                                                onClick={() => handlePageChange(page)}
+                                            >
+                                                {page}
+                                            </button>
+                                        </li>
                                     ))}
-                                </div>
-                                <button
-                                    className="btn-pagination"
-                                    onClick={handleNextPage}
-                                    disabled={currentPage === totalPages}
-                                >
-                                    Next
-                                    <i className="bi bi-chevron-right"></i>
-                                </button>
-                            </div>
+
+                                    <li className={`page-item ${currentPage === totalPages ? 'disabled' : ''}`}>
+                                        <button
+                                            className="page-link"
+                                            onClick={handleNextPage}
+                                            disabled={currentPage === totalPages}
+                                        >
+                                            Next
+                                            <i className="bi bi-chevron-right ms-1"></i>
+                                        </button>
+                                    </li>
+                                </ul>
+                            </nav>
                         </div>
                     )}
 

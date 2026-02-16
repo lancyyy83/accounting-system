@@ -49,7 +49,7 @@ function BudgetFilters({
         setSelectedStatus('')
         setSearch('')
     }
-
+    const hasActiveFilters = !!(search || selectedFundId || selectedDeptId || selectedStatus);
     return (
         <div className="d-flex align-items-end gap-3 mb-3 flex-wrap">
             <div className="position-relative" style={{ width: '280px' }}>
@@ -126,11 +126,19 @@ function BudgetFilters({
 
             {/* Refresh Button */}
             <button
-                className="btn-refresh"
+                className={`btn btn-sm ${hasActiveFilters ? 'btn-outline-primary' : 'btn-outline-secondary opacity-50'}`}
+                style={{ 
+                    height: '38px', 
+                    width: '38px', 
+                    display: 'flex', 
+                    alignItems: 'center', 
+                    justifyContent: 'center'
+                }}
                 onClick={handleClearFilters}
+                disabled={!hasActiveFilters}
                 title="Refresh filters"
             >
-                <i className="bi bi-arrow-clockwise"></i>
+                <i className="bi bi-arrow-clockwise" style={{ margin: 0 }}></i>
             </button>
         </div>
     )

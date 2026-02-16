@@ -4,6 +4,9 @@
 
 .content-wrapper {
     padding: 24px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
 }
 
 .budget-monitoring {
@@ -12,13 +15,18 @@
     padding: 24px;
     background-color: $white;
     border-radius: 10px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: calc(100vh - 80px);
 
     .mb-4 {
-        margin-bottom: 1rem !important;
+        margin-bottom: 1rem;
     }
 
     .mb-3 {
-        margin-bottom: 0.75rem !important;
+        margin-bottom: 0.75rem;
     }
 
     .table {
@@ -150,187 +158,78 @@
         }
     }
 
-    .filter-group .filter-select {
-            min-width: 180px;
-            height: 38px;
-            border: 1.5px solid $apple-green;
-            border-radius: 8px;
-            font-size: 0.875rem;
+    .pagination-controls {
+        position: sticky;
+        bottom: -24px; // Offset the parent .budget-monitoring padding
+        background-color: $white;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 24px; // Use local padding for the sticky bar
+        margin: 16px -24px -24px -24px; // Break out of parent padding to reach edges
+        border-top: 1px solid $silver-lining;
+        border-bottom-left-radius: 10px; // Match parent border radius
+        border-bottom-right-radius: 10px;
+        z-index: 10;
+
+        .pagination-info {
             color: $apple-green;
-            background-color: transparent;
-            cursor: pointer;
-            transition: all 0.2s ease;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
 
-            &:focus {
-                border-color: $apple-green;
-                box-shadow: 0 0 0 0.15rem rgba(25, 135, 84, 0.15);
-                outline: none;
+        .pagination {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 0;
+
+            .page-item {
+                .page-link {
+                    color: $apple-green;
+                    background-color: $white;
+                    border: 1.5px solid $apple-green;
+                    border-radius: 8px;
+                    padding: 0.5rem 0.85rem;
+                    min-height: 38px;
+                    min-width: 38px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 0.875rem;
+                    font-weight: 500;
+                    transition: all 0.2s ease;
+
+                    &:hover {
+                        background-color: rgba($apple-green, 0.08);
+                        color: darken($apple-green, 10%);
+                        border-color: $apple-green;
+                    }
+
+                    &:focus {
+                        box-shadow: 0 0 0 0.15rem rgba($apple-green, 0.15);
+                        outline: 0;
+                    }
+                }
+
+                &.active .page-link {
+                    background-color: $apple-green;
+                    border-color: $apple-green;
+                    color: $white;
+                    font-weight: 600;
+                }
+
+                &.disabled .page-link {
+                    color: #b0b0b0;
+                    pointer-events: none;
+                    background-color: #f8f9fa;
+                    border-color: #d3d3d3;
+                    opacity: 0.6;
+                }
             }
-
-            option {
-                color: $dark;
-            }
-
-            &:disabled {
-                cursor: not-allowed;
-                background-color: #e9ecef;
-                border-color: #d3d3d3;
-                color: #b0b0b0;
-                opacity: 1;
-            }
-        }
-}
-
-.btn-refresh {
-    height: 38px;
-    width: 38px;
-    background-color: transparent;
-    color: $apple-green;
-    border: 1.5px solid $apple-green;
-    border-radius: 8px;
-    font-size: 1.125rem;
-    cursor: pointer;
-    transition: all 0.2s ease;
-
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-
-    &:hover {
-        background-color: rgba($apple-green, 0.08);
-        transform: rotate(90deg);
-    }
-
-    &:focus {
-        border-color: $apple-green;
-        box-shadow: 0 0 0 0.15rem rgba(25, 135, 84, 0.15);
-        outline: none;
-    }
-
-    &:active {
-        transform: scale(0.95) rotate(180deg);
-    }
-
-    i {
-        transition: transform 0.2s ease;
-    }
-}
-
-.btn-refresh-main {
-    height: 38px;
-    padding: 0 16px;
-    background-color: transparent;
-    color: $apple-green;
-    border: 1.5px solid $apple-green;
-    border-radius: 8px;
-    font-size: 0.875rem;
-    font-weight: 400;
-    cursor: pointer;
-    transition: all 0.2s ease;
-
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-
-    i {
-        font-size: 1rem;
-        transition: transform 0.3s ease;
-    }
-
-    &:hover {
-        background-color: rgba($apple-green, 0.08);
-        
-        i {
-            transform: rotate(180deg);
-        }
-    }
-
-    &:focus {
-        border-color: $apple-green;
-        box-shadow: 0 0 0 0.15rem rgba(25, 135, 84, 0.15);
-        outline: none;
-    }
-
-    &:active {
-        transform: scale(0.98);
-    }
-}
-
-.pagination-controls {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 20px 0;
-    margin-top: 16px;
-
-    .pagination-info {
-        color: $gray;
-        font-size: 0.875rem;
-    }
-
-    .pagination-buttons {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        flex-wrap: nowrap;
-    }
-
-    .btn-pagination {
-        height: 38px;
-        padding: 0 16px;
-        background-color: transparent;
-        color: $apple-green;
-        border: 1.5px solid $apple-green;
-        border-radius: 8px;
-        font-size: 0.875rem;
-        font-weight: 500;
-        cursor: pointer;
-        transition: all 0.2s ease;
-
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-
-        &:hover:not(:disabled) {
-            background-color: rgba($apple-green, 0.08);
-        }
-
-        &:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-            border-color: $gray;
-            color: $gray;
-        }
-    }
-
-    .page-numbers {
-        display: flex;
-        gap: 4px;
-    }
-
-    .btn-page {
-        height: 38px;
-        width: 38px;
-        background-color: transparent;
-        color: $apple-green;
-        border: 1.5px solid $apple-green;
-        border-radius: 8px;
-        font-size: 0.875rem;
-        font-weight: 500;
-        cursor: pointer;
-        transition: all 0.2s ease;
-
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-
-        &:hover {
-            background-color: rgba($apple-green, 0.08);
-        }
-
-        &.active {
-            background-color: $apple-green;
-            color: $white;
         }
     }
 }
+
+
+
+

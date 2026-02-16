@@ -28,7 +28,8 @@ function BudgetHeader({
                     </small>
                 </div>
                 <button
-                    className="btn-refresh-main"
+                    className="btn btn-outline-primary btn-sm"
+                    style={{ height: '38px' }}
                     onClick={onRefresh}
                     title="Refresh data"
                 >
