@@ -353,7 +353,7 @@ router.get('/budget-usage', async (req, res) => {
             const usedQuery = `
                 SELECT COALESCE(SUM(o.amount), 0) as total_used
                 FROM obligations o
-                LEFT JOIN budget_alotments ba ON o.id = ba.id
+                LEFT JOIN budget_alotments ba ON o.budget_alotment_id = ba.id
                 WHERE ba.fund_id = $1 AND o.dept_id = $2 AND o.status IN (3, 4)
             `
             const usedResult = await pool.query(usedQuery, [parseInt(fundId), deptId])
@@ -363,7 +363,7 @@ router.get('/budget-usage', async (req, res) => {
             const approvedQuery = `
                 SELECT COALESCE(SUM(o.amount), 0) as total_approved
                 FROM obligations o
-                LEFT JOIN budget_alotments ba ON o.id = ba.id
+                LEFT JOIN budget_alotments ba ON o.budget_alotment_id = ba.id
                 WHERE ba.fund_id = $1 AND o.dept_id = $2 AND o.status IN (3, 4)
             `
             const approvedResult = await pool.query(approvedQuery, [parseInt(fundId), deptId])
@@ -375,7 +375,7 @@ router.get('/budget-usage', async (req, res) => {
                 FROM jev_lines jl
                 INNER JOIN jev_headers jh ON jl.jev_id = jh.jev_id
                 INNER JOIN obligations o ON jh.obr_id = o.obr_id
-                LEFT JOIN budget_alotments ba ON o.id = ba.id
+                LEFT JOIN budget_alotments ba ON o.budget_alotment_id = ba.id
                 WHERE ba.fund_id = $1 AND o.dept_id = $2 AND o.status IN (3, 4) AND jl.credit_status = true
             `
             const paidDebitResult = await pool.query(paidDebitQuery, [parseInt(fundId), deptId])
@@ -387,7 +387,7 @@ router.get('/budget-usage', async (req, res) => {
                 FROM jev_lines jl
                 INNER JOIN jev_headers jh ON jl.jev_id = jh.jev_id
                 INNER JOIN obligations o ON jh.obr_id = o.obr_id
-                LEFT JOIN budget_alotments ba ON o.id = ba.id
+                LEFT JOIN budget_alotments ba ON o.budget_alotment_id = ba.id
                 WHERE ba.fund_id = $1 AND o.dept_id = $2 AND o.status IN (3, 4) AND jl.credit_status = false
             `
             const paidCreditResult = await pool.query(paidCreditQuery, [parseInt(fundId), deptId])
@@ -397,7 +397,7 @@ router.get('/budget-usage', async (req, res) => {
             const usedQuery = `
                 SELECT COALESCE(SUM(o.amount), 0) as total_used
                 FROM obligations o
-                LEFT JOIN budget_alotments ba ON o.id = ba.id
+                LEFT JOIN budget_alotments ba ON o.budget_alotment_id = ba.id
                 WHERE ba.fund_id = $1 AND o.status IN (3, 4)
             `
             const usedResult = await pool.query(usedQuery, [parseInt(fundId)])
@@ -408,7 +408,7 @@ router.get('/budget-usage', async (req, res) => {
             const approvedQuery = `
                 SELECT COALESCE(SUM(o.amount), 0) as total_approved
                 FROM obligations o
-                LEFT JOIN budget_alotments ba ON o.id = ba.id
+                LEFT JOIN budget_alotments ba ON o.budget_alotment_id = ba.id
                 WHERE ba.fund_id = $1 AND o.status IN (3, 4)
             `
             const approvedResult = await pool.query(approvedQuery, [parseInt(fundId)])
@@ -420,7 +420,7 @@ router.get('/budget-usage', async (req, res) => {
                 FROM jev_lines jl
                 INNER JOIN jev_headers jh ON jl.jev_id = jh.jev_id
                 INNER JOIN obligations o ON jh.obr_id = o.obr_id
-                LEFT JOIN budget_alotments ba ON o.id = ba.id
+                LEFT JOIN budget_alotments ba ON o.budget_alotment_id = ba.id
                 WHERE ba.fund_id = $1 AND o.status IN (3, 4) AND jl.credit_status = true
             `
             const paidDebitResult = await pool.query(paidDebitQuery, [parseInt(fundId)])
@@ -432,7 +432,7 @@ router.get('/budget-usage', async (req, res) => {
                 FROM jev_lines jl
                 INNER JOIN jev_headers jh ON jl.jev_id = jh.jev_id
                 INNER JOIN obligations o ON jh.obr_id = o.obr_id
-                LEFT JOIN budget_alotments ba ON o.id = ba.id
+                LEFT JOIN budget_alotments ba ON o.budget_alotment_id = ba.id
                 WHERE ba.fund_id = $1 AND o.status IN (3, 4) AND jl.credit_status = false
             `
             const paidCreditResult = await pool.query(paidCreditQuery, [parseInt(fundId)])

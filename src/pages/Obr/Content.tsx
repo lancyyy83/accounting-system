@@ -6,10 +6,11 @@ import FailedModal from '../../components/FailedModal'
 import { parseUacsExcel, parseFundClusterExcel, parseProgramProjectExcel } from '../../utils/excelParser'
 import type { UacsOption, FundClusterOption, ProgramProjectOption } from '../../utils/excelParser'
 import { generateObrPdf } from '../../utils/obrPdfGenerator'
-import { getCurrentUserActionPermissions } from '../../config/routeAccess'
+import { getCurrentUserActionPermissions, getUserAccessLevel } from '../../config/routeAccess'
 import uacsFile from '../../assets/List of Sub-Object Code - 20260208.xlsx'
 import fundClusterFile from '../../assets/List of Fund Cluster - 20260208.xlsx'
 import programProjectFile from '../../assets/List of Program_Project - 20260208.xlsx'
+import ObrValidationModal from './ObrValidationModal'
 
 interface ObrLineItem {
     id: number
@@ -46,6 +47,7 @@ interface BudgetUsage {
 
 function Content() {
     const permissions = getCurrentUserActionPermissions()
+    const accessLevel = getUserAccessLevel()
     const canCreateObr = permissions?.obligationRequest?.canCreate ?? false
     const [departments, setDepartments] = useState<Department[]>([])
     const [funds, setFunds] = useState<Fund[]>([])
@@ -60,6 +62,8 @@ function Content() {
     const [failedModalContent, setFailedModalContent] = useState({ title: '', message: '' })
     const [budgetWarning, setBudgetWarning] = useState('')
     const [lineItemErrors, setLineItemErrors] = useState<{ [key: number]: boolean }>({})
+    const [showValidationModal, setShowValidationModal] = useState(false)
+    const [validationSettings, setValidationSettings] = useState<any[]>([])
 
     const formatCurrency = (value: number | string) => {
         return Number(value || 0).toLocaleString('en-PH', {
@@ -91,7 +95,18 @@ function Content() {
         fetchDepartments()
         loadExcelData()
         fetchNextObrNumber()
+        fetchValidationSettings()
     }, [])
+
+    const fetchValidationSettings = async () => {
+        try {
+            const response = await fetch(`${API_BASE_URL}/obr-validation`)
+            const data = await response.json()
+            setValidationSettings(data)
+        } catch (error) {
+            console.error('Error fetching validation settings:', error)
+        }
+    }
 
     useEffect(() => {
         // Fetch departments filtered by selected fund
@@ -166,7 +181,7 @@ function Content() {
             params.append('fundId', formData.fund_id)
             params.append('deptId', formData.dept_id)
 
-            const response = await fetch(`${API_BASE_URL}/api/budget-monitoring/budget-usage?${params}`)
+            const response = await fetch(`${API_BASE_URL}/obligations/budget-usage?${params}`)
             const data = await response.json()
             setBudgetUsage(data)
         } catch (error) {
@@ -240,6 +255,16 @@ function Content() {
         }
     }
 
+    const isRuleEnabled = (ruleKey: string, defaultValue = false) => {
+        const rule = validationSettings.find((s) => s.rule_key === ruleKey)
+        return rule ? rule.is_enabled : defaultValue
+    }
+
+    const getRuleMessage = (ruleKey: string, fallback: string) => {
+        const rule = validationSettings.find((s) => s.rule_key === ruleKey)
+        return rule?.is_enabled && rule.error_message ? rule.error_message : fallback
+    }
+
     const totalAmount = lineItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
     const baseRemainingBudget = budgetUsage ? budgetUsage.remaining : selectedAllocation?.allocated_amount || 0
     const isBudgetExceeded = selectedAllocation ? totalAmount > baseRemainingBudget : false
@@ -283,32 +308,72 @@ function Content() {
     const handleSubmit = async () => {
         const newErrors: any = {}
 
-        if (!formData.date) newErrors.date = true
-        if (!formData.fund_id) newErrors.fund_id = true
-        if (!formData.dept_id) newErrors.dept_id = true
-        if (!formData.payee) newErrors.payee = true
-        if (!formData.fundClusterCode) newErrors.fundClusterCode = true
-        if (!formData.address) newErrors.address = true
-        if (!formData.mfoPayCode) newErrors.mfoPayCode = true
-        if (!formData.procurementType) newErrors.procurementType = true
-        if (!formData.purpose) newErrors.purpose = true
+        // List of basic fields and their corresponding validation rule keys
+        const fieldRules = [
+            { key: 'date_required', field: 'date', name: 'Date', defaultMsg: 'Date is required.' },
+            { key: 'fund_required', field: 'fund_id', name: 'Fund', defaultMsg: 'Fund selection is required.' },
+            { key: 'dept_required', field: 'dept_id', name: 'Department', defaultMsg: 'Department selection is required.' },
+            { key: 'payee_required', field: 'payee', name: 'Payee', defaultMsg: 'Please enter a Payee name before submitting.' },
+            { key: 'cluster_required', field: 'fundClusterCode', name: 'Fund Cluster Code', defaultMsg: 'Fund Cluster Code is required.' },
+            { key: 'address_required', field: 'address', name: 'Address', defaultMsg: 'Address is required.' },
+            { key: 'mfo_required', field: 'mfoPayCode', name: 'MFO/PAP Code', defaultMsg: 'MFO/PAP Code is required.' },
+            { key: 'procurement_required', field: 'procurementType', name: 'Procurement Type', defaultMsg: 'Procurement Type is required.' },
+            { key: 'purpose_required', field: 'purpose', name: 'Purpose', defaultMsg: 'Purpose is required.' },
+        ]
+
+        // Check for specific rule failures sequentially to show specific DB messages
+        for (const rule of fieldRules) {
+            const isFieldEmpty = !formData[rule.field as keyof typeof formData]
+            const isMandatory = isRuleEnabled(rule.key, true) // Default to true if not in DB
+
+            if (isMandatory && isFieldEmpty) {
+                setFailedModalContent({
+                    title: 'Validation Error',
+                    message: getRuleMessage(rule.key, rule.defaultMsg),
+                })
+                setShowFailedModal(true)
+                setErrors((prev: any) => ({ ...prev, [rule.field]: true }))
+                return
+            }
+        }
 
         setErrors(newErrors)
 
-        if (Object.keys(newErrors).length > 0) {
-            setFailedModalContent({
-                title: 'Missing Required Fields',
-                message: 'Please fill in all required fields before submitting the form.',
-            })
-            setShowFailedModal(true)
-            return
-        }
-
         const newLineErrors: { [key: number]: boolean } = {}
 
-        lineItems.forEach((item) => {
-            const baseInvalid = !item.uacsCode || !item.description || !item.amount || item.amount <= 0
+        // Check min_items rule
+        if (isRuleEnabled('min_items')) {
+            if (lineItems.length === 0 || (lineItems.length === 1 && !lineItems[0].uacsCode && lineItems[0].amount === 0)) {
+                setFailedModalContent({
+                    title: 'Validation Error',
+                    message: getRuleMessage('min_items', 'The OBR must contain at least one line item.'),
+                })
+                setShowFailedModal(true)
+                return
+            }
+        }
 
+        // Check duplicate_uacs rule
+        if (isRuleEnabled('duplicate_uacs')) {
+            const uacsCodes = lineItems.map((item) => item.uacsCode).filter((code) => code !== '')
+            const uniqueUacs = new Set(uacsCodes)
+            if (uniqueUacs.size !== uacsCodes.length) {
+                setFailedModalContent({
+                    title: 'Validation Error',
+                    message: getRuleMessage('duplicate_uacs', 'Duplicate UACS codes detected. Please consolidate repeated accounts into one line.'),
+                })
+                setShowFailedModal(true)
+                return
+            }
+        }
+
+        lineItems.forEach((item) => {
+            let uacsInvalid = false
+            if (isRuleEnabled('uacs_required')) {
+                uacsInvalid = !item.uacsCode
+            }
+
+            const baseInvalid = uacsInvalid || !item.description || !item.amount || item.amount <= 0
             const goodsInvalid = formData.procurementType === 'Goods' && (!item.quantity || item.quantity <= 0)
 
             if (baseInvalid || goodsInvalid) {
@@ -316,12 +381,33 @@ function Content() {
             }
         })
 
+        // Check if the error is specifically a UACS requirement and show custom message
+        if (isRuleEnabled('uacs_required') && lineItems.some((item) => !item.uacsCode)) {
+            setFailedModalContent({
+                title: 'Validation Error',
+                message: getRuleMessage('uacs_required', 'One or more line items are missing a UACS code.'),
+            })
+            setShowFailedModal(true)
+            setLineItemErrors(newLineErrors)
+            return
+        }
+
         setLineItemErrors(newLineErrors)
 
         if (Object.keys(newLineErrors).length > 0) {
             setFailedModalContent({
                 title: 'Incomplete Budget Entry',
                 message: 'Please complete all budget entries before submitting.',
+            })
+            setShowFailedModal(true)
+            return
+        }
+
+        // Apply Data Validation Rules
+        if (isRuleEnabled('budget_sufficiency') && isBudgetExceeded) {
+            setFailedModalContent({
+                title: 'Budget Validation',
+                message: getRuleMessage('budget_sufficiency', 'Total amount exceeds the remaining allocation.'),
             })
             setShowFailedModal(true)
             return
@@ -394,7 +480,9 @@ function Content() {
             <div className="obr-container p-4 shadow-main">
                 <div className="obr-header">
                     <div>
-                        <h5 className="obr-title text bold">Obligation Request</h5>
+                        <div className="d-flex align-items-center gap-3">
+                            <h5 className="obr-title text bold mb-0">Obligation Request</h5>
+                        </div>
                         <p className="obr-subtitle">
                             <i className="bi bi-file-earmark-text me-2"></i>
                             Create and manage obligation requests
@@ -419,7 +507,7 @@ function Content() {
                                 <div className="form-group-modern">
                                     <label className="form-label-modern">
                                         <i className="bi bi-calendar3 me-2"></i>
-                                        Date <span className="required-asterisk">*</span>
+                                        Date {isRuleEnabled('date_required', true) && <span className="required-asterisk">*</span>}
                                     </label>
                                     <input type="date" name="date" className={`form-control ${errors.date ? 'is-invalid' : ''}`} value={formData.date} onChange={handleInputChange} required />
                                 </div>
@@ -428,7 +516,7 @@ function Content() {
                                 <div className="form-group-modern">
                                     <label className="form-label-modern">
                                         <i className="bi bi-wallet2 me-2"></i>
-                                        Fund <span className="required-asterisk">*</span>
+                                        Fund {isRuleEnabled('fund_required', true) && <span className="required-asterisk">*</span>}
                                     </label>
                                     <select name="fund_id" className={`form-control ${errors.fund_id ? 'is-invalid border border-danger' : ''}`} value={formData.fund_id} onChange={handleInputChange} required>
                                         <option value="">Select Fund</option>
@@ -444,7 +532,7 @@ function Content() {
                                 <div className="form-group-modern">
                                     <label className="form-label-modern">
                                         <i className="bi bi-building me-2"></i>
-                                        Department <span className="required-asterisk">*</span>
+                                        Department {isRuleEnabled('dept_required', true) && <span className="required-asterisk">*</span>}
                                     </label>
                                     <select name="dept_id" className={`form-control ${errors.dept_id ? 'is-invalid border border-danger' : ''}`} value={formData.dept_id} onChange={handleInputChange} required>
                                         <option value="">Select Department</option>
@@ -488,7 +576,7 @@ function Content() {
                                 <div className="form-group-modern">
                                     <label className="form-label-modern">
                                         <i className="bi bi-person-badge me-2"></i>
-                                        Payee <span className="required-asterisk">*</span>
+                                        Payee {isRuleEnabled('payee_required', true) && <span className="required-asterisk">*</span>}
                                     </label>
                                     <input type="text" name="payee" className={`form-control ${errors.payee ? 'is-invalid border border-danger' : ''}`} placeholder="Enter payee name" value={formData.payee} onChange={handleInputChange} required maxLength={50} />
                                 </div>
@@ -497,7 +585,7 @@ function Content() {
                                 <div className="form-group-modern">
                                     <label className="form-label-modern">
                                         <i className="bi bi-coin me-2"></i>
-                                        Fund Cluster Code <span className="required-asterisk">*</span>
+                                        Fund Cluster Code {isRuleEnabled('cluster_required', true) && <span className="required-asterisk">*</span>}
                                     </label>
                                     <select name="fundClusterCode" className={`form-control ${errors.fundClusterCode ? 'is-invalid border border-danger' : ''}`} value={formData.fundClusterCode} onChange={handleInputChange} required>
                                         <option value="">Select Fund Cluster Code</option>
@@ -514,7 +602,7 @@ function Content() {
                         <div className="form-group-modern">
                             <label className="form-label-modern">
                                 <i className="bi bi-geo-alt me-2"></i>
-                                Address <span className="required-asterisk">*</span>
+                                Address {isRuleEnabled('address_required', true) && <span className="required-asterisk">*</span>}
                             </label>
                             <input type="text" name="address" className={`form-control ${errors.address ? 'is-invalid border border-danger' : ''}`} placeholder="Enter address" value={formData.address} onChange={handleInputChange} required />
                         </div>
@@ -532,7 +620,7 @@ function Content() {
                                 <div className="form-group-modern">
                                     <label className="form-label-modern">
                                         <i className="bi bi-tag me-2"></i>
-                                        MFO/PAP Code <span className="required-asterisk">*</span>
+                                        MFO/PAP Code {isRuleEnabled('mfo_required', true) && <span className="required-asterisk">*</span>}
                                     </label>
                                     <select name="mfoPayCode" className={`form-control ${errors.mfoPayCode ? 'is-invalid border border-danger' : ''}`} value={formData.mfoPayCode} onChange={handleInputChange} required>
                                         <option value="">Select MFO/PAP Code</option>
@@ -548,7 +636,7 @@ function Content() {
                                 <div className="form-group-modern">
                                     <label className="form-label-modern">
                                         <i className="bi bi-cart me-2"></i>
-                                        Procurement Type <span className="required-asterisk">*</span>
+                                        Procurement Type {isRuleEnabled('procurement_required', true) && <span className="required-asterisk">*</span>}
                                     </label>
                                     <select name="procurementType" className={`form-control ${errors.procurementType ? 'is-invalid border border-danger' : ''}`} value={formData.procurementType} onChange={handleInputChange} required>
                                         <option value="">Select Type</option>
@@ -563,7 +651,7 @@ function Content() {
                         <div className="form-group-modern">
                             <label className="form-label-modern">
                                 <i className="bi bi-text-left me-2"></i>
-                                Purpose <span className="required-asterisk">*</span>
+                                Purpose {isRuleEnabled('purpose_required', true) && <span className="required-asterisk">*</span>}
                             </label>
                             <textarea name="purpose" className={`form-control ${errors.purpose ? 'is-invalid border border-danger' : ''}`} rows={3} placeholder="Enter purpose of obligation" value={formData.purpose} onChange={handleInputChange} required></textarea>
                         </div>
@@ -603,7 +691,7 @@ function Content() {
 
                                             {/* UACS */}
                                             <div className="form-group-modern">
-                                                <label className="form-label-modern">UACS Code</label>
+                                                <label className="form-label-modern">UACS Code {isRuleEnabled('uacs_required') && <span className="required-asterisk">*</span>}</label>
                                                 <SearchableSelect options={uacsOptions} value={item.uacsCode} onChange={(value) => handleLineItemChange(item.id, 'uacsCode', value)} placeholder="Search UACS code..." isDisabled={!formData.procurementType} />
                                             </div>
 
@@ -650,13 +738,19 @@ function Content() {
                                 <div className={`fw-semibold ${isBudgetExceeded ? 'text-danger' : ''}`}>₱{formatCurrency(remainingBudget)}</div>
                             </div>
                         </div>
-                        {isBudgetExceeded && <div className="mt-2 text-end text-danger fw-semibold">Total amount exceeds the remaining budget.</div>}
+                        {isBudgetExceeded && <div className="mt-2 text-end text-danger fw-semibold">{getRuleMessage('budget_sufficiency', 'Total amount exceeds the remaining allocation.')}</div>}
                         {budgetWarning && <div className="mt-2 text-end text-danger fw-semibold">{budgetWarning}</div>}
                     </div>
 
                     {/* Form Actions */}
                     <div className="form-actions-footer">
-                        <button type="button" className="btn btn-outline-secondary" onClick={handleGeneratePdf}>
+                        {accessLevel === 0 && (
+                            <button type="button" className="btn btn-outline-primary" onClick={() => setShowValidationModal(true)}>
+                                <i className="bi bi-shield-lock"></i>
+                                Edit Data Validation
+                            </button>
+                        )}
+                        <button type="button" className="btn btn-outline-primary" onClick={handleGeneratePdf}>
                             <i className="bi bi-file-earmark-pdf"></i>
                             Download PDF
                         </button>
@@ -664,16 +758,16 @@ function Content() {
                             <i className="bi bi-file-earmark-plus"></i>
                             Save as Draft
                         </button>
-                        <button type="button" className="btn btn-primary" onClick={handleSubmit} disabled={isBudgetExceeded || !canCreateObr} title={isBudgetExceeded ? 'Total amount exceeds remaining budget' : !canCreateObr ? 'Access restricted' : ''}>
+                        <button type="button" className="btn btn-primary" onClick={handleSubmit} disabled={isBudgetExceeded || !canCreateObr} title={isBudgetExceeded ? 'Total amount exceeds remaining allocation' : !canCreateObr ? 'Access restricted' : ''}>
                             <i className="bi bi-check-circle"></i>
                             Submit
                         </button>
                     </div>
                 </form>
             </div>
-
             <SuccessModal isOpen={showModal} onClose={() => setShowModal(false)} title={modalContent.title} message={modalContent.message} />
             <FailedModal isOpen={showFailedModal} onClose={() => setShowFailedModal(false)} title={failedModalContent.title} message={failedModalContent.message} />
+            <ObrValidationModal show={showValidationModal} onClose={() => setShowValidationModal(false)} />{' '}
         </div>
     )
 }

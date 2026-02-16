@@ -8,27 +8,7 @@ const accessPolicy = {
     roles: {
         0: {
             label: 'Admin',
-            routes: [
-                '/dashboard',
-                '/budget-monitoring',
-                '/obligation-requests',
-                '/transaction-entry',
-                '/approval-queue',
-                '/asset-registry',
-                '/reports-gallery',
-                '/liabilities',
-                '/settings',
-                '/settings/general',
-                '/settings/charts',
-                '/settings/assets-depreciation',
-                '/settings/budget-control',
-                '/settings/work-flow',
-                '/settings/transaction-rules',
-                '/settings/user-management',
-                '/settings/audit-trail',
-                '/settings/user-logs',
-                '/settings/departments',
-            ],
+            routes: ['/dashboard', '/budget-monitoring', '/obligation-requests', '/transaction-entry', '/approval-queue', '/asset-registry', '/reports-gallery', '/liabilities', '/general-ledger', '/settings', '/settings/general', '/settings/charts', '/settings/assets-depreciation', '/settings/budget-control', '/settings/work-flow', '/settings/transaction-rules', '/settings/user-management', '/settings/audit-trail', '/settings/user-logs', '/settings/departments'],
             actions: {
                 approvalQueue: {
                     canMoveToFinal: true,
@@ -45,25 +25,7 @@ const accessPolicy = {
         },
         1: {
             label: 'Approver',
-            routes: [
-                '/dashboard',
-                '/budget-monitoring',
-                '/approval-queue',
-                '/asset-registry',
-                '/reports-gallery',
-                '/liabilities',
-                '/settings',
-                '/settings/general',
-                '/settings/charts',
-                '/settings/assets-depreciation',
-                '/settings/budget-control',
-                '/settings/work-flow',
-                '/settings/transaction-rules',
-                '/settings/user-management',
-                '/settings/audit-trail',
-                '/settings/user-logs',
-                '/settings/departments',
-            ],
+            routes: ['/dashboard', '/budget-monitoring', '/approval-queue', '/asset-registry', '/reports-gallery', '/liabilities', '/general-ledger', '/settings', '/settings/general', '/settings/charts', '/settings/assets-depreciation', '/settings/budget-control', '/settings/work-flow', '/settings/transaction-rules', '/settings/user-management', '/settings/audit-trail', '/settings/user-logs', '/settings/departments'],
             actions: {
                 approvalQueue: {
                     canMoveToFinal: false,
@@ -80,14 +42,7 @@ const accessPolicy = {
         },
         2: {
             label: 'Verifier',
-            routes: [
-                '/dashboard',
-                '/budget-monitoring',
-                '/approval-queue',
-                '/asset-registry',
-                '/reports-gallery',
-                '/liabilities',
-            ],
+            routes: ['/dashboard', '/budget-monitoring', '/approval-queue', '/asset-registry', '/reports-gallery', '/liabilities', '/general-ledger'],
             actions: {
                 approvalQueue: {
                     canMoveToFinal: true,
@@ -104,13 +59,7 @@ const accessPolicy = {
         },
         3: {
             label: 'Encoder',
-            routes: [
-                '/dashboard',
-                '/asset-registry',
-                '/obligation-requests',
-                '/transaction-entry',
-                '/reports-gallery',
-            ],
+            routes: ['/dashboard', '/asset-registry', '/obligation-requests', '/transaction-entry', '/reports-gallery', '/general-ledger'],
             actions: {
                 approvalQueue: {
                     canMoveToFinal: false,

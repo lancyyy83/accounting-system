@@ -2315,4 +2315,122 @@ button:disabled {
     transform: scale(1);
     opacity: 1;
   }
+}
+.general-ledger-content .filter-box-modern {
+  background-color: #ffffff;
+  border: 1px solid #e0e0e0;
+  transition: all 0.3s ease;
+}
+.general-ledger-content .filter-box-modern:hover {
+  box-shadow: rgba(0, 0, 0, 0.15) 0px 15px 25px, rgba(0, 0, 0, 0.05) 0px 5px 10px !important;
+}
+.general-ledger-content .filter-box-modern .form-label {
+  font-weight: 600;
+  color: #495057;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.general-ledger-content .filter-box-modern .form-select,
+.general-ledger-content .filter-box-modern .form-control {
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  font-size: 0.85rem;
+}
+.general-ledger-content .filter-box-modern .form-select:focus,
+.general-ledger-content .filter-box-modern .form-control:focus {
+  border-color: #6fab23;
+  box-shadow: 0 0 0 0.2rem rgba(111, 171, 35, 0.15);
+}
+.general-ledger-content .account-ledger-section {
+  border-radius: 12px !important;
+  border: none !important;
+  margin-bottom: 2rem !important;
+}
+.general-ledger-content .account-ledger-section .account-header {
+  background-color: #eef2ec !important;
+  padding: 1.25rem 1.5rem !important;
+  border-bottom: 2px solid rgba(111, 171, 35, 0.1) !important;
+}
+.general-ledger-content .account-ledger-section .account-header .account-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.general-ledger-content .account-ledger-section .account-header .account-title .badge {
+  font-size: 0.9rem;
+  padding: 0.6rem 1.2rem;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #6fab23 0%, #86bf00 100%) !important;
+}
+.general-ledger-content .account-ledger-section .account-header .account-title h5 {
+  margin: 0;
+  color: #212529;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+.general-ledger-content .account-ledger-section .table thead th {
+  background-color: #6fab23;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 1rem;
+  border: none;
+}
+.general-ledger-content .account-ledger-section .table tbody tr:hover {
+  background-color: rgba(111, 171, 35, 0.03);
+}
+.general-ledger-content .account-ledger-section .table tbody tr td {
+  padding: 1rem;
+  font-size: 0.9rem;
+  color: #495057;
+  border-bottom: 1px solid #f2f2f2;
+}
+.general-ledger-content .account-ledger-section .table tfoot tr td {
+  background-color: #eef2ec;
+  font-weight: 700;
+  color: #6fab23;
+  padding: 1rem;
+  border-top: 2px solid #6fab23;
+}
+.general-ledger-content .status-badge {
+  padding: 0.4rem 0.8rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.general-ledger-content .status-badge.paid {
+  background-color: rgba(25, 135, 84, 0.1);
+  color: #198754;
+  border: 1px solid rgba(25, 135, 84, 0.2);
+}
+.general-ledger-content .status-badge.unpaid {
+  background-color: rgba(255, 77, 79, 0.1);
+  color: #ff4d4f;
+  border: 1px solid rgba(255, 77, 79, 0.2);
+}
+@media print {
+  .general-ledger-content .filter-box-modern,
+  .general-ledger-content .btn-primary {
+    display: none !important;
+  }
+  .general-ledger-content .account-ledger-section {
+    box-shadow: none !important;
+    border: 1px solid #dee2e6 !important;
+    -moz-column-break-inside: avoid;
+         break-inside: avoid;
+    margin-bottom: 30px !important;
+  }
+  .general-ledger-content .account-header {
+    -webkit-print-color-adjust: exact;
+    background-color: #f8f9fa !important;
+  }
+  .general-ledger-content .table thead th {
+    -webkit-print-color-adjust: exact;
+    background-color: #6fab23 !important;
+    color: white !important;
+  }
 }/*# sourceMappingURL=style.css.map */

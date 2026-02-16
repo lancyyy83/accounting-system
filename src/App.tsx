@@ -21,6 +21,7 @@ import AuditTrail from './pages/Settings/Components/FAuditTrail/AuditTrail'
 import UserLogs from './pages/Settings/Components/FUserLogs/UserLogs'
 import Departments from './pages/Settings/Components/FDepartments/Departments'
 import Liability from './pages/Liability/Liability'
+import Ledger from './pages/GeneralLedger/Ledger'
 
 function App() {
     return (
@@ -89,6 +90,14 @@ function App() {
                     element={
                         <ProtectedRoute>
                             <Liability />
+                        </ProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/general-ledger"
+                    element={
+                        <ProtectedRoute>
+                            <Ledger />
                         </ProtectedRoute>
                     }
                 />

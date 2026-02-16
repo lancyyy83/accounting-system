@@ -3,13 +3,7 @@ import { useMemo } from 'react'
 import logo from '../assets/logo.png'
 import { hasAccess, getUserAccessLevel } from '../config/routeAccess'
 
-function Sidebar({
-    activeButton,
-    isOpen,
-}: {
-    activeButton: string
-    isOpen: boolean
-}) {
+function Sidebar({ activeButton }: { activeButton: string }) {
     const userAccessLevel = getUserAccessLevel()
 
     const menuItems = [
@@ -22,6 +16,11 @@ function Sidebar({
             label: 'Budget Monitoring',
             icon: <i className="bi bi-bar-chart-line"></i>,
             path: '/budget-monitoring',
+        },
+        {
+            label: 'General Ledger',
+            icon: <i className="bi bi-book"></i>,
+            path: '/general-ledger',
         },
         {
             label: 'Obligation Requests',
@@ -62,16 +61,11 @@ function Sidebar({
 
     const visibleMenuItems = useMemo(() => {
         if (userAccessLevel === null) return []
-        return menuItems.filter((item) =>
-            hasAccess(item.path, userAccessLevel)
-        )
+        return menuItems.filter((item) => hasAccess(item.path, userAccessLevel))
     }, [userAccessLevel])
 
     return (
-        <div
-            className={`sidebar-main-container pt-3 ${isOpen ? 'sidebar-open' : 'sidebar-closed'
-                }`}
-        >
+        <div className="sidebar-main-container pt-3">
             <div className="row">
                 <div className="col-12">
                     <img className="logo" src={logo} alt="Sidebar Logo" />
@@ -80,17 +74,8 @@ function Sidebar({
                 <div className="col-12 mt-5">
                     <div className="buttons-container">
                         {visibleMenuItems.map((item) => (
-                            <Link
-                                to={item.path}
-                                className={`btn sidebar text-start pt-2 mb-2 ${activeButton === item.label
-                                    ? 'active'
-                                    : ''
-                                    }`}
-                                key={item.label}
-                            >
-                                <span className="me-2">
-                                    {item.icon}
-                                </span>
+                            <Link to={item.path} className={`btn sidebar text-start pt-2 mb-2 ${activeButton === item.label ? 'active' : ''}`} key={item.label}>
+                                <span className="me-2">{item.icon}</span>
                                 {item.label}
                             </Link>
                         ))}
