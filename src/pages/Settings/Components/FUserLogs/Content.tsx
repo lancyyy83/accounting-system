@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../../../config/api'
 import { useState, useEffect } from 'react'
 
 interface UserLog {
@@ -21,7 +22,7 @@ function Content() {
     const fetchLogs = async () => {
         try {
             setLoading(true)
-            const response = await fetch('http://localhost:3001/api/userlogs')
+            const response = await fetch(`${API_BASE_URL}/userlogs`)
             if (!response.ok) throw new Error('Failed to fetch user logs')
             const data = await response.json()
             setLogs(data)

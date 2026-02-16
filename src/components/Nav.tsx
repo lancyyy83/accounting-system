@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { API_BASE_URL } from '../config/api'
 import { useNavigate, useLocation, Link } from 'react-router-dom'
 import Profile from '../assets/sample-profile.png'
 
@@ -41,7 +42,7 @@ function Nav() {
         // Update logout time if log_id exists
         if (logId) {
             try {
-                await fetch(`http://localhost:3001/api/userlogs/${logId}`, {
+                await fetch(`${API_BASE_URL}/userlogs/${logId}`, {
                     method: 'PUT',
                 })
             } catch (error) {

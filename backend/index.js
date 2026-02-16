@@ -33,5 +33,7 @@ app.use('/api/assets', assetsRouter)
 app.use('/api/reports', reportsRouter)
 
 app.listen(3001, '0.0.0.0', () => {
+    const API_BASE_URL = 'http://localhost:3001/api'
     console.log('Server running on port 3001')
+    console.log('API_BASE_URL:', API_BASE_URL)
 })

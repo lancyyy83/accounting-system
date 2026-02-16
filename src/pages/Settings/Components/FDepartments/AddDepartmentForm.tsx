@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../../../config/api'
 import { useState } from 'react'
 import SuccessModal from '../../../../components/SuccessModal'
 
@@ -46,7 +47,7 @@ function AddDepartmentForm({ onSuccess, onCancel }: AddDepartmentFormProps) {
         setIsSubmitting(true)
 
         try {
-            const response = await fetch('http://localhost:3001/api/departments', {
+            const response = await fetch(`${API_BASE_URL}/departments`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

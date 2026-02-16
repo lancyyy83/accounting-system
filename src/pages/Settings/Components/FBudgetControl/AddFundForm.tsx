@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../../../config/api'
 import { useState } from 'react'
 import SuccessModal from '../../../../components/SuccessModal'
 
@@ -74,7 +75,7 @@ function AddFundForm({ onSuccess, onCancel }: AddFundFormProps) {
         setIsSubmitting(true)
 
         try {
-            const response = await fetch('http://localhost:3001/api/funds', {
+            const response = await fetch(`${API_BASE_URL}/funds`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

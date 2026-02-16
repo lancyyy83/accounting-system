@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { API_BASE_URL } from '../../config/api'
 import { parseUacsExcel, parseFundClusterExcel, parseProgramProjectExcel } from '../../utils/excelParser'
 import type { UacsOption, FundClusterOption, ProgramProjectOption } from '../../utils/excelParser'
 import uacsFile from '../../assets/List of Sub-Object Code - 20260208.xlsx'
@@ -82,7 +83,7 @@ function Content() {
 
     const fetchObrParticulars = async (obrId: string) => {
         try {
-            const response = await fetch(`http://localhost:3001/api/obligations/${obrId}`)
+            const response = await fetch(`${API_BASE_URL}/obligations/${obrId}`)
             const data = await response.json()
             if (data && data.lineItems) {
                 setObrLineItems(data.lineItems)
@@ -100,7 +101,7 @@ function Content() {
 
     const fetchLiabilities = async () => {
         try {
-            const response = await fetch('http://localhost:3001/api/jev/liabilities/active')
+            const response = await fetch(`${API_BASE_URL}/jev/liabilities/active`)
             const data = await response.json()
             setLiabilities(data)
         } catch (error) {
@@ -112,7 +113,7 @@ function Content() {
 
     const fetchFunds = async () => {
         try {
-            const response = await fetch('http://localhost:3001/api/funds')
+            const response = await fetch(`${API_BASE_URL}/funds`)
             const data = await response.json()
             setFunds(data)
         } catch (error) {
@@ -125,7 +126,7 @@ function Content() {
             const params = new URLSearchParams()
             if (selectedFundId) params.append('fundId', selectedFundId)
 
-            const response = await fetch(`http://localhost:3001/api/budget-monitoring/departments-by-fund?${params}`)
+            const response = await fetch(`${API_BASE_URL}/budget-monitoring/departments-by-fund?${params}`)
             const data = await response.json()
             setDepartments(data)
         } catch (error) {
@@ -137,8 +138,9 @@ function Content() {
         if (!liabilityToPay) return
 
         try {
-            const response = await fetch(`http://localhost:3001/api/jev/liabilities/settle/${liabilityToPay}`, { method: 'PUT' })
-
+            const response = await fetch(`${API_BASE_URL}/jev/liabilities/settle/${liabilityToPay}`, {
+                method: 'PUT',
+            })
             const result = await response.json()
 
             if (result.success) {

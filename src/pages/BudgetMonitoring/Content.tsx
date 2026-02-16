@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { API_BASE_URL } from '../../config/api'
 import type { BudgetItem, Department, Fund, BudgetUsage } from './types'
 import BudgetHeader from './BudgetHeader'
 import BudgetFilters from './BudgetFilters'
@@ -59,8 +60,8 @@ function Content() {
             if (selectedFundId) {
                 params.append('fundId', selectedFundId)
             }
-            
-            const url = `http://localhost:3001/api/budget-monitoring/departments-by-fund?${params}`
+
+            const url = `${API_BASE_URL}/budget-monitoring/departments-by-fund?${params}`
             const response = await fetch(url)
             const data = await response.json()
             setDepartments(data)
@@ -71,7 +72,7 @@ function Content() {
 
     const fetchFunds = async () => {
         try {
-            const response = await fetch('http://localhost:3001/api/funds')
+            const response = await fetch(`${API_BASE_URL}/funds`)
             const data = await response.json()
             setFunds(data)
         } catch (error) {
@@ -88,14 +89,12 @@ function Content() {
             if (search) params.append('search', search)
             if (selectedStatus !== '') params.append('status', selectedStatus)
 
-            const response = await fetch(
-                `http://localhost:3001/api/budget-monitoring/expenses?${params}`
-            )
-            
+            const response = await fetch(`${API_BASE_URL}/budget-monitoring/expenses?${params}`)
+
             if (!response.ok) {
                 throw new Error(`HTTP error! status: ${response.status}`)
             }
-            
+
             const data = await response.json()
             setData(data)
         } catch (error) {
@@ -112,7 +111,7 @@ function Content() {
             if (selectedFundId) params.append('fundId', selectedFundId)
             if (selectedDeptId) params.append('deptId', selectedDeptId)
 
-            const response = await fetch(`http://localhost:3001/api/budget-monitoring/budget-usage?${params}`)
+            const response = await fetch(`${API_BASE_URL}/budget-monitoring/budget-usage?${params}`)
             const data = await response.json()
             setBudgetUsage(data)
         } catch (error) {
@@ -123,14 +122,12 @@ function Content() {
 
     const handleViewDetails = async (item: BudgetItem) => {
         try {
-            const response = await fetch(
-                `http://localhost:3001/api/budget-monitoring/expenses/${item.id}`
-            )
-            
+            const response = await fetch(`${API_BASE_URL}/budget-monitoring/expenses/${item.id}`)
+
             if (!response.ok) {
                 throw new Error(`HTTP error! status: ${response.status}`)
             }
-            
+
             const details = await response.json()
             setViewingItem(details)
         } catch (error) {
@@ -143,15 +140,13 @@ function Content() {
         try {
             // Close the OBR modal to avoid overlapping
             setViewingItem(null)
-            
-            const response = await fetch(
-                `http://localhost:3001/api/budget-monitoring/jev/${jevId}`
-            )
-            
+
+            const response = await fetch(`${API_BASE_URL}/budget-monitoring/jev/${jevId}`)
+
             if (!response.ok) {
                 throw new Error(`HTTP error! status: ${response.status}`)
             }
-            
+
             const details = await response.json()
             setViewingJev(details)
         } catch (error) {
@@ -161,7 +156,7 @@ function Content() {
     }
 
     const handleCheckboxChange = (itemId: string) => {
-        setCheckedItems(prev => {
+        setCheckedItems((prev) => {
             const newSet = new Set(prev)
             if (newSet.has(itemId)) {
                 newSet.delete(itemId)
@@ -176,13 +171,13 @@ function Content() {
         if (checkedItems.size === data.length) {
             setCheckedItems(new Set())
         } else {
-            setCheckedItems(new Set(data.map(item => item.id)))
+            setCheckedItems(new Set(data.map((item) => item.id)))
         }
     }
 
     // Calculate simulated approved amount from checked pending items
     const simulatedApprovedAmount = Array.from(checkedItems).reduce((sum, itemId) => {
-        const item = data.find(d => d.id === itemId)
+        const item = data.find((d) => d.id === itemId)
         return sum + (item?.amount || 0)
     }, 0)
 
@@ -190,49 +185,15 @@ function Content() {
         <div className="page-surface">
             <div className="content-wrapper">
                 <div className="budget-monitoring shadow-main">
-                    <BudgetHeader 
-                        budgetUsage={budgetUsage}
-                        selectedDeptId={selectedDeptId}
-                        selectedStatus={selectedStatus}
-                        departments={departments}
-                        simulatedApprovedAmount={simulatedApprovedAmount}
-                    />
+                    <BudgetHeader budgetUsage={budgetUsage} selectedDeptId={selectedDeptId} selectedStatus={selectedStatus} departments={departments} simulatedApprovedAmount={simulatedApprovedAmount} />
 
-                    <BudgetFilters 
-                        search={search}
-                        setSearch={setSearch}
-                        selectedFundId={selectedFundId}
-                        setSelectedFundId={setSelectedFundId}
-                        selectedDeptId={selectedDeptId}
-                        setSelectedDeptId={setSelectedDeptId}
-                        selectedStatus={selectedStatus}
-                        setSelectedStatus={setSelectedStatus}
-                        funds={funds}
-                        departments={departments}
-                    />
+                    <BudgetFilters search={search} setSearch={setSearch} selectedFundId={selectedFundId} setSelectedFundId={setSelectedFundId} selectedDeptId={selectedDeptId} setSelectedDeptId={setSelectedDeptId} selectedStatus={selectedStatus} setSelectedStatus={setSelectedStatus} funds={funds} departments={departments} />
 
-                    <ExpenseTable 
-                        loading={loading}
-                        data={data}
-                        selectedStatus={selectedStatus}
-                        selectedFundId={selectedFundId}
-                        selectedDeptId={selectedDeptId}
-                        checkedItems={checkedItems}
-                        handleCheckAll={handleCheckAll}
-                        handleCheckboxChange={handleCheckboxChange}
-                        handleViewDetails={handleViewDetails}
-                    />
+                    <ExpenseTable loading={loading} data={data} selectedStatus={selectedStatus} selectedFundId={selectedFundId} selectedDeptId={selectedDeptId} checkedItems={checkedItems} handleCheckAll={handleCheckAll} handleCheckboxChange={handleCheckboxChange} handleViewDetails={handleViewDetails} />
 
-                    <ObligationDetailsModal 
-                        viewingItem={viewingItem}
-                        onClose={() => setViewingItem(null)}
-                        onViewJev={handleViewJev}
-                    />
+                    <ObligationDetailsModal viewingItem={viewingItem} onClose={() => setViewingItem(null)} onViewJev={handleViewJev} />
 
-                    <JevDetailsModal 
-                        viewingJev={viewingJev}
-                        onClose={() => setViewingJev(null)}
-                    />
+                    <JevDetailsModal viewingJev={viewingJev} onClose={() => setViewingJev(null)} />
                 </div>
             </div>
         </div>

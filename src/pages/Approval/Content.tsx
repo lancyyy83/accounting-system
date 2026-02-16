@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { API_BASE_URL } from '../../config/api'
 import { parseUacsExcel, parseFundClusterExcel, parseProgramProjectExcel } from '../../utils/excelParser'
 import type { UacsOption, FundClusterOption, ProgramProjectOption } from '../../utils/excelParser'
 import uacsFile from '../../assets/List of Sub-Object Code - 20260208.xlsx'
@@ -70,7 +71,7 @@ function Content() {
 
     const fetchObligationDetails = async (obrId: string) => {
         try {
-            const response = await fetch(`http://localhost:3001/api/obligations/${obrId}`)
+            const response = await fetch(`${API_BASE_URL}/obligations/${obrId}`)
             return await response.json()
         } catch (error) {
             console.error('Error fetching obligation details:', error)
@@ -95,7 +96,7 @@ function Content() {
 
     const fetchObligations = async () => {
         try {
-            const [obrRes, jevRes] = await Promise.all([fetch('http://localhost:3001/api/obligations'), fetch('http://localhost:3001/api/jev')])
+            const [obrRes, jevRes] = await Promise.all([fetch(`${API_BASE_URL}/obligations`), fetch(`${API_BASE_URL}/jev`)])
 
             const obrData = await obrRes.json()
             const jevData = await jevRes.json()
@@ -209,7 +210,7 @@ function Content() {
                 selectedRows.map((id) => {
                     const item = baseData.find((i) => i.id === id)
                     const endpoint = item?.type === 'OBR' ? 'obligations' : 'jev'
-                    return fetch(isMovingToFinal ? `http://localhost:3001/api/${endpoint}/${id}/move-final` : `http://localhost:3001/api/${endpoint}/${id}/approve`, {
+                    return fetch(isMovingToFinal ? `${API_BASE_URL}/${endpoint}/${id}/move-final` : `${API_BASE_URL}/${endpoint}/${id}/approve`, {
                         method: 'PUT',
                         headers: {
                             'Content-Type': 'application/json',
@@ -253,7 +254,7 @@ function Content() {
             }
         } else {
             try {
-                const response = await fetch(`http://localhost:3001/api/jev/${id}`)
+                const response = await fetch(`${API_BASE_URL}/jev/${id}`)
                 const details = await response.json()
                 if (details) {
                     setSelectedJev(details)
@@ -270,7 +271,7 @@ function Content() {
             const user = userStr ? JSON.parse(userStr) : null
             const endpoint = type === 'OBR' ? 'obligations' : 'jev'
 
-            await fetch(`http://localhost:3001/api/${endpoint}/${id}/move-final`, {
+            await fetch(`${API_BASE_URL}/${endpoint}/${id}/move-final`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ userId: user?.user_id }),
@@ -292,7 +293,7 @@ function Content() {
             const userStr = localStorage.getItem('user')
             const user = userStr ? JSON.parse(userStr) : null
 
-            await fetch(`http://localhost:3001/api/obligations/${obrId}/approve`, {
+            await fetch(`${API_BASE_URL}/obligations/${obrId}/approve`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ userId: user?.user_id }),
@@ -312,7 +313,7 @@ function Content() {
             const userStr = localStorage.getItem('user')
             const user = userStr ? JSON.parse(userStr) : null
 
-            await fetch(`http://localhost:3001/api/jev/${jevId}/approve`, {
+            await fetch(`${API_BASE_URL}/jev/${jevId}/approve`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ userId: user?.user_id }),
@@ -332,7 +333,7 @@ function Content() {
             const userStr = localStorage.getItem('user')
             const user = userStr ? JSON.parse(userStr) : null
 
-            await fetch(`http://localhost:3001/api/jev/${jevId}/reject`, {
+            await fetch(`${API_BASE_URL}/jev/${jevId}/reject`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ userId: user?.user_id }),
@@ -350,7 +351,7 @@ function Content() {
     const handleReturnForVerification = async (id: string, type: 'OBR' | 'JEV') => {
         try {
             const endpoint = type === 'OBR' ? 'obligations' : 'jev'
-            await fetch(`http://localhost:3001/api/${endpoint}/${id}/return-verification`, {
+            await fetch(`${API_BASE_URL}/${endpoint}/${id}/return-verification`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
             })

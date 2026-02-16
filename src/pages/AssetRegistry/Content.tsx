@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import SuccessModal from '../../components/SuccessModal'
 import { getCurrentUserActionPermissions } from '../../config/routeAccess'
+import { API_BASE_URL } from '../../config/api'
 
 type AssetItem = {
     asset_id: string
@@ -63,7 +64,6 @@ export default function AssetRegistry() {
     const [successMessage, setSuccessMessage] = useState('')
     const [isRegistering, setIsRegistering] = useState(false)
     const [procurementJevs, setProcurementJevs] = useState<ProcurementJev[]>([])
-    const [loadingProcurement, setLoadingProcurement] = useState(false)
     const [assets, setAssets] = useState<AssetItem[]>([])
     const [loadingAssets, setLoadingAssets] = useState(false)
 
@@ -101,32 +101,19 @@ export default function AssetRegistry() {
     }, [selectedFundId, selectedDeptId])
 
     const fetchEligibleObrs = async () => {
-        setLoadingProcurement(true)
         try {
-            const response = await fetch('http://localhost:3001/api/assets/eligible-obrs')
+            const response = await fetch(`${API_BASE_URL}/assets/eligible-obrs`)
             const data = await response.json()
             setProcurementJevs(data)
         } catch (error) {
             console.error('Error fetching procurement OBRs:', error)
-        } finally {
-            setLoadingProcurement(false)
         }
     }
 
     const fetchAssets = async () => {
         setLoadingAssets(true)
         try {
-            const params = new URLSearchParams()
-
-            if (selectedFundId) params.append('fundId', selectedFundId)
-            if (selectedDeptId) params.append('deptId', selectedDeptId)
-
-            const response = await fetch(`http://localhost:3001/api/assets?${params}`)
-
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`)
-            }
-
+            const response = await fetch(`${API_BASE_URL}/assets`)
             const data = await response.json()
             setAssets(data)
         } catch (error) {
@@ -166,6 +153,11 @@ export default function AssetRegistry() {
         setRegistrationRows(updated)
     }
 
+    const removeRow = (index: number) => {
+        const updated = registrationRows.filter((_, i) => i !== index)
+        setRegistrationRows(updated)
+    }
+
     const handleObrSelection = async (obrId: string) => {
         setSelectedObrId(obrId)
         if (!obrId) {
@@ -175,7 +167,7 @@ export default function AssetRegistry() {
 
         setLoadingParticulars(true)
         try {
-            const response = await fetch(`http://localhost:3001/api/assets/obr-particulars/${obrId}`)
+            const response = await fetch(`${API_BASE_URL}/assets/obr-particulars/${obrId}`)
             const particulars = await response.json()
 
             const obr = procurementJevs.find((o) => o.obr_id === obrId)
@@ -284,7 +276,7 @@ export default function AssetRegistry() {
                 salvage_value: Number(row.salvage_value),
             }))
 
-            const response = await fetch('http://localhost:3001/api/assets/register-bulk', {
+            const response = await fetch(`${API_BASE_URL}/assets/register-bulk`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -583,6 +575,7 @@ export default function AssetRegistry() {
                                                         <th>Salvage</th>
                                                         <th>Date</th>
                                                         <th>Life</th>
+                                                        <th className="text-center">Action</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -610,6 +603,12 @@ export default function AssetRegistry() {
                                                             <td>
                                                                 <input required min="1" type="number" className="form-control form-control-sm text-center" value={row.useful_life} onChange={(e) => updateRow(index, 'useful_life', e.target.value)} />
                                                             </td>
+
+                                                            <td className="text-center">
+                                                                <button type="button" className="btn btn-sm text-danger" onClick={() => removeRow(index)} title="Remove item">
+                                                                    <i className="bi bi-trash"></i>
+                                                                </button>
+                                                            </td>
                                                         </tr>
                                                     ))}
                                                 </tbody>
@@ -634,88 +633,114 @@ export default function AssetRegistry() {
             )}
 
             {showModal && selectedAsset && (
-                <>
-                    <div className="asset-modal">
-                        <div className="modal-header-modern">
-                            <div>
-                                <div className="modal-title">Property Card</div>
-                                <div className="modal-subtitle">Asset details, depreciation, and procurement reference</div>
-                            </div>
-
-                            <button className="btn-close-modern" onClick={() => setShowModal(false)}>
-                                ✕
-                            </button>
-                        </div>
-
-                        <div className="asset-modal-body">
-                            <div className="property-card">
-                                <div className="property-card-title">Asset Information</div>
-
-                                <div className="property-grid">
-                                    <Detail label="Asset ID" value={selectedAsset.asset_id} />
-                                    <Detail label="Serial Number" value={selectedAsset.serialno} />
-                                    <Detail label="Particulars" value={selectedAsset.asset_name} />
-                                    <Detail label="Description" value={selectedAsset.description || 'N/A'} />
-                                    <Detail label="Location" value={selectedAsset.location} />
-                                    <Detail label="Custodian" value={selectedAsset.custodian} />
-                                    <Detail label="Acquisition Date" value={parseDate(selectedAsset.acquisition_date).toLocaleDateString()} />
+                <div className="modal fade show d-block" tabIndex={-1} style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
+                    <div className="modal-dialog modal-lg modal-dialog-centered">
+                        <div className="modal-content border-0 shadow-lg rounded-4">
+                            <div className="modal-header border-bottom-0 pb-0">
+                                <div>
+                                    <h5 className="modal-title fw-bold">Property Card</h5>
+                                    <p className="text-muted small mb-0">Asset details, depreciation, and procurement reference</p>
                                 </div>
+                                <button className="btn-close" onClick={() => setShowModal(false)}></button>
                             </div>
 
-                            <div className="property-card">
-                                <div className="property-card-title">Financial Information</div>
+                            <div className="modal-body p-4" style={{ maxHeight: '70vh', overflowY: 'auto' }}>
+                                <div className="property-card mb-4 bg-light p-3 rounded-3">
+                                    <div className="fw-bold text-success mb-3 border-bottom pb-2">
+                                        <i className="bi bi-info-circle me-2"></i>Asset Information
+                                    </div>
 
-                                <div className="property-grid">
-                                    <Detail label="Acquisition Cost" value={`₱ ${Number(selectedAsset.acquisition_cost).toLocaleString()}`} />
-                                    <Detail label="Salvage Value" value={`₱ ${Number(selectedAsset.salvage_value || 0).toLocaleString()}`} />
-                                    <Detail label="Useful Life" value={`${selectedAsset.useful_life} years`} />
-                                </div>
-                            </div>
-
-                            <div className="property-card">
-                                <div className="property-card-title">Depreciation Status</div>
-
-                                {(() => {
-                                    const dep = computeDepreciation(selectedAsset)
-                                    return (
-                                        <div className="property-grid">
-                                            <Detail label="Annual Depreciation" value={`₱ ${dep.annualDepreciation.toLocaleString(undefined, { maximumFractionDigits: 2 })}`} />
-                                            <Detail label="Accumulated Depreciation" value={`₱ ${dep.accumulatedDepreciation.toLocaleString(undefined, { maximumFractionDigits: 2 })}`} />
-                                            <Detail label="Years of Use" value={`${dep.yearsUsed} year${dep.yearsUsed !== 1 ? 's' : ''}`} />
-
-                                            <div className="book-value-row">
-                                                <span>Current Book Value</span>
-                                                <span>₱ {dep.bookValue.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
-                                            </div>
+                                    <div className="row g-3">
+                                        <div className="col-md-6">
+                                            <Detail label="Asset ID" value={selectedAsset.asset_id} />
+                                            <Detail label="Serial Number" value={selectedAsset.serialno} />
+                                            <Detail label="Particulars" value={selectedAsset.asset_name} />
                                         </div>
-                                    )
-                                })()}
-                            </div>
+                                        <div className="col-md-6">
+                                            <Detail label="Description" value={selectedAsset.description || 'N/A'} />
+                                            <Detail label="Location" value={selectedAsset.location} />
+                                            <Detail label="Custodian" value={selectedAsset.custodian} />
+                                            <Detail label="Acquisition Date" value={parseDate(selectedAsset.acquisition_date).toLocaleDateString()} />
+                                        </div>
+                                    </div>
+                                </div>
 
-                            <div className="property-card">
-                                <div className="property-card-title">Procurement Context</div>
+                                <div className="property-card mb-4 border p-3 rounded-3">
+                                    <div className="fw-bold text-success mb-3 border-bottom pb-2">
+                                        <i className="bi bi-cash-stack me-2"></i>Financial Information
+                                    </div>
 
-                                <div className="property-grid">
-                                    <Detail label="JEV Reference" value={selectedAsset.jev_id} />
-                                    <Detail label="JEV Date" value={selectedAsset.jev_date ? new Date(selectedAsset.jev_date).toLocaleDateString() : 'N/A'} />
-                                    <Detail label="OBR ID" value={selectedAsset.obr_id || 'N/A'} />
-                                    <Detail label="Supplier/Payee" value={selectedAsset.supplier || 'N/A'} />
-                                    <Detail label="Procurement Type" value={selectedAsset.procurement_type || 'N/A'} />
-                                    <Detail label="Purpose" value={selectedAsset.purpose || 'N/A'} />
-                                    <Detail label="Total OBR Amount" value={selectedAsset.obr_amount ? `₱ ${Number(selectedAsset.obr_amount).toLocaleString()}` : 'N/A'} />
+                                    <div className="row g-3">
+                                        <div className="col-md-4">
+                                            <Detail label="Acquisition Cost" value={`₱ ${Number(selectedAsset.acquisition_cost).toLocaleString()}`} />
+                                        </div>
+                                        <div className="col-md-4">
+                                            <Detail label="Salvage Value" value={`₱ ${Number(selectedAsset.salvage_value || 0).toLocaleString()}`} />
+                                        </div>
+                                        <div className="col-md-4">
+                                            <Detail label="Useful Life" value={`${selectedAsset.useful_life} years`} />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="property-card mb-4 border p-3 rounded-3 shadow-sm" style={{ backgroundColor: '#f8fff8' }}>
+                                    <div className="fw-bold text-success mb-3 border-bottom pb-2">
+                                        <i className="bi bi-graph-down me-2"></i>Depreciation Status
+                                    </div>
+
+                                    {(() => {
+                                        const dep = computeDepreciation(selectedAsset)
+                                        return (
+                                            <div className="row g-3">
+                                                <div className="col-md-4">
+                                                    <Detail label="Annual Depreciation" value={`₱ ${dep.annualDepreciation.toLocaleString(undefined, { maximumFractionDigits: 2 })}`} />
+                                                </div>
+                                                <div className="col-md-4">
+                                                    <Detail label="Accumulated Depreciation" value={`₱ ${dep.accumulatedDepreciation.toLocaleString(undefined, { maximumFractionDigits: 2 })}`} />
+                                                </div>
+                                                <div className="col-md-4">
+                                                    <Detail label="Years of Use" value={`${dep.yearsUsed} year${dep.yearsUsed !== 1 ? 's' : ''}`} />
+                                                </div>
+                                                <div className="col-12 mt-3 pt-2 border-top d-flex justify-content-between align-items-center">
+                                                    <span className="fw-bold text-dark">Current Book Value</span>
+                                                    <span className="h5 mb-0 fw-bold text-success">₱ {dep.bookValue.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
+                                                </div>
+                                            </div>
+                                        )
+                                    })()}
+                                </div>
+
+                                <div className="property-card border p-3 rounded-3">
+                                    <div className="fw-bold text-success mb-3 border-bottom pb-2">
+                                        <i className="bi bi-journal-text me-2"></i>Procurement Context
+                                    </div>
+
+                                    <div className="row g-3">
+                                        <div className="col-md-6">
+                                            <Detail label="JEV Reference" value={selectedAsset.jev_id} />
+                                            <Detail label="JEV Date" value={selectedAsset.jev_date ? new Date(selectedAsset.jev_date).toLocaleDateString() : 'N/A'} />
+                                            <Detail label="OBR ID" value={selectedAsset.obr_id || 'N/A'} />
+                                        </div>
+                                        <div className="col-md-6">
+                                            <Detail label="Supplier/Payee" value={selectedAsset.supplier || 'N/A'} />
+                                            <Detail label="Procurement Type" value={selectedAsset.procurement_type || 'N/A'} />
+                                            <Detail label="Total OBR Amount" value={selectedAsset.obr_amount ? `₱ ${Number(selectedAsset.obr_amount).toLocaleString()}` : 'N/A'} />
+                                        </div>
+                                        <div className="col-12">
+                                            <Detail label="Purpose" value={selectedAsset.purpose || 'N/A'} />
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
 
-                        <div className="asset-modal-footer">
-                            <button className="btn-primary-green w-100" onClick={() => setShowModal(false)}>
-                                Close
-                            </button>
+                            <div className="modal-footer border-top-0 pt-0">
+                                <button className="btn btn-primary px-5 py-2" onClick={() => setShowModal(false)}>
+                                    Close
+                                </button>
+                            </div>
                         </div>
                     </div>
-
-                    <div className="asset-modal-backdrop" onClick={() => setShowModal(false)} />
-                </>
+                </div>
             )}
 
             <SuccessModal isOpen={showSuccessModal} onClose={() => setShowSuccessModal(false)} title="Assets Registered" message={successMessage} />
@@ -772,9 +797,9 @@ export default function AssetRegistry() {
 
 function Detail({ label, value }: { label: string; value: string | number }) {
     return (
-        <div className="detail-row">
-            <span>{label}</span>
-            <span>{value}</span>
+        <div className="mb-2">
+            <label className="text-muted small d-block">{label}</label>
+            <span className="fw-medium text-dark">{value}</span>
         </div>
     )
 }
