@@ -85,6 +85,7 @@ export default function AssetRegistry() {
     }
 
     useEffect(() => {
+        console.log('API_BASE_URL:', API_BASE_URL)
         fetchEligibleObrs()
         fetchAssets()
         fetchFunds()
@@ -113,7 +114,11 @@ export default function AssetRegistry() {
     const fetchAssets = async () => {
         setLoadingAssets(true)
         try {
-            const response = await fetch(`${API_BASE_URL}/assets`)
+            const params = new URLSearchParams()
+            if (selectedFundId) params.append('fundId', selectedFundId)
+            if (selectedDeptId) params.append('deptId', selectedDeptId)
+
+            const response = await fetch(`${API_BASE_URL}/assets?${params.toString()}`)
             const data = await response.json()
             setAssets(data)
         } catch (error) {
@@ -126,7 +131,7 @@ export default function AssetRegistry() {
 
     const fetchFunds = async () => {
         try {
-            const response = await fetch('http://localhost:3001/api/funds')
+            const response = await fetch(`${API_BASE_URL}/funds`)
             const data = await response.json()
             setFunds(data)
         } catch (error) {
@@ -139,7 +144,7 @@ export default function AssetRegistry() {
             const params = new URLSearchParams()
             if (selectedFundId) params.append('fundId', selectedFundId)
 
-            const response = await fetch(`http://localhost:3001/api/budget-monitoring/departments-by-fund?${params}`)
+            const response = await fetch(`${API_BASE_URL}/budget-monitoring/departments-by-fund?${params.toString()}`)
             const data = await response.json()
             setDepartments(data)
         } catch (error) {
@@ -150,11 +155,6 @@ export default function AssetRegistry() {
     const updateRow = (index: number, field: keyof RegistrationRow, value: string) => {
         const updated = [...registrationRows]
         updated[index] = { ...updated[index], [field]: value }
-        setRegistrationRows(updated)
-    }
-
-    const removeRow = (index: number) => {
-        const updated = registrationRows.filter((_, i) => i !== index)
         setRegistrationRows(updated)
     }
 
@@ -575,7 +575,6 @@ export default function AssetRegistry() {
                                                         <th>Salvage</th>
                                                         <th>Date</th>
                                                         <th>Life</th>
-                                                        <th className="text-center">Action</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -602,12 +601,6 @@ export default function AssetRegistry() {
 
                                                             <td>
                                                                 <input required min="1" type="number" className="form-control form-control-sm text-center" value={row.useful_life} onChange={(e) => updateRow(index, 'useful_life', e.target.value)} />
-                                                            </td>
-
-                                                            <td className="text-center">
-                                                                <button type="button" className="btn btn-sm text-danger" onClick={() => removeRow(index)} title="Remove item">
-                                                                    <i className="bi bi-trash"></i>
-                                                                </button>
                                                             </td>
                                                         </tr>
                                                     ))}
