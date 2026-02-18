@@ -535,11 +535,6 @@
   cursor: pointer;
 }
 
-.page-surface {
-  background-color: #f2f2f2;
-  min-height: calc(100vh - 80px);
-}
-
 .content-wrapper {
   padding: 24px;
 }
@@ -547,7 +542,6 @@
 .approval-queue {
   position: relative;
   max-width: calc(100vw - 280px);
-  margin: 24px;
   padding: 24px;
   background-color: #ffffff;
   border-radius: 20px;

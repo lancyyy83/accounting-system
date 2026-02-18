@@ -98,7 +98,7 @@ const ValidationSettingsModal: React.FC<ValidationSettingsModalProps> = ({ show,
                                                                 Threshold Value
                                                             </label>
                                                             <div className="input-group input-group-sm">
-                                                                <span className="input-group-text border-light-subtle bg-white">PHP</span>
+                                                                <span className="input-group-text border-light-subtle bg-white">{setting.rule_key.includes('items') || setting.rule_key.includes('qty') ? 'QTY' : 'PHP'}</span>
                                                                 <input type="number" className="form-control border-light-subtle bg-light-subtle" style={{ borderRadius: '0 8px 8px 0', padding: '0.6rem 0.8rem' }} defaultValue={setting.rule_value || 0} onBlur={(e) => onUpdate(setting.id, 'rule_value', parseFloat(e.target.value))} />
                                                             </div>
                                                         </div>

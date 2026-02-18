@@ -392,7 +392,7 @@ function Content() {
 
     return (
         <div className="approval-surface p-4">
-            <div className="approval-queue shadow-main p-4">
+            <div className="approval-queue shadow-main">
                 <div className="d-flex justify-content-between align-items-start mb-4">
                     <div>
                         <h5 className="mb-0 fw-bold">Approval Queue</h5>
@@ -410,7 +410,22 @@ function Content() {
 
                 {showSuccess && <SuccessModal isOpen={showSuccess} title="Success!" message={activeTab === 'pending' ? 'Items moved for final approval successfully' : 'Items approved successfully'} onClose={() => setShowSuccess(false)} />}
 
-                {selectedObligation && <ObligationDetailsModal selectedObligation={selectedObligation} setSelectedObligation={setSelectedObligation} activeTab={activeTab} handleReturnForVerification={handleReturnForVerification} handleMoveToFinal={handleMoveToFinal} handleApproveObligation={handleApproveObligation} getFundClusterDescription={getFundClusterDescription} getProgramProjectDescription={getProgramProjectDescription} getUacsDescription={getUacsDescription} canMoveToFinal={canMoveToFinal} canApproveFinal={canApproveFinal} canReturnForVerification={canReturnForVerification} />}
+                {selectedObligation && (
+                    <ObligationDetailsModal
+                        selectedObligation={selectedObligation}
+                        setSelectedObligation={setSelectedObligation}
+                        activeTab={activeTab}
+                        handleReturnForVerification={handleReturnForVerification}
+                        handleMoveToFinal={handleMoveToFinal}
+                        handleApproveObligation={handleApproveObligation}
+                        getFundClusterDescription={getFundClusterDescription}
+                        getProgramProjectDescription={getProgramProjectDescription}
+                        getUacsDescription={getUacsDescription}
+                        canMoveToFinal={canMoveToFinal}
+                        canApproveFinal={canApproveFinal}
+                        canReturnForVerification={canReturnForVerification}
+                    />
+                )}
 
                 {selectedJev && <JevDetailsModal selectedJev={selectedJev} setSelectedJev={setSelectedJev} activeTab={activeTab} handleReturnForVerification={handleReturnForVerification} handleMoveToFinal={handleMoveToFinal} handleApproveJev={handleApproveJev} handleRejectJev={handleRejectJev} canMoveToFinal={canMoveToFinal} canApproveFinal={canApproveFinal} canReject={canReject} canReturnForVerification={canReturnForVerification} />}
             </div>

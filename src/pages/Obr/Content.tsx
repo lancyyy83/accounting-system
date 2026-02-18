@@ -265,9 +265,15 @@ function Content() {
         return rule?.is_enabled && rule.error_message ? rule.error_message : fallback
     }
 
+    const getRuleValue = (ruleKey: string, defaultValue: number): number => {
+        const rule = validationSettings.find((s) => s.rule_key === ruleKey)
+        return rule && rule.rule_value !== null ? Number(rule.rule_value) : defaultValue
+    }
+
     const totalAmount = lineItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
     const baseRemainingBudget = budgetUsage ? budgetUsage.remaining : selectedAllocation?.allocated_amount || 0
-    const isBudgetExceeded = selectedAllocation ? totalAmount > baseRemainingBudget : false
+    const budgetTolerance = getRuleValue('budget_sufficiency', 0)
+    const isBudgetExceeded = selectedAllocation ? totalAmount > (baseRemainingBudget + budgetTolerance) : false
     const remainingBudget = selectedAllocation ? baseRemainingBudget - totalAmount : 0
 
     useEffect(() => {
@@ -343,10 +349,13 @@ function Content() {
 
         // Check min_items rule
         if (isRuleEnabled('min_items')) {
-            if (lineItems.length === 0 || (lineItems.length === 1 && !lineItems[0].uacsCode && lineItems[0].amount === 0)) {
+            const minRequired = getRuleValue('min_items', 1)
+            const validItemsCount = lineItems.filter((item) => item.uacsCode && item.amount > 0).length
+
+            if (validItemsCount < minRequired) {
                 setFailedModalContent({
                     title: 'Validation Error',
-                    message: getRuleMessage('min_items', 'The OBR must contain at least one line item.'),
+                    message: getRuleMessage('min_items', `The OBR must contain at least ${minRequired} valid line item(s).`),
                 })
                 setShowFailedModal(true)
                 return

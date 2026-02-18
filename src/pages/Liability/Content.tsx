@@ -193,7 +193,7 @@ function Content() {
                 </div>
             </div>
 
-            <div className="d-flex align-items-end gap-3 mb-3 flex-wrap px-4">
+            <div className="d-flex align-items-end gap-3 mb-3 flex-wrap">
                 <div className="filter-group">
                     <label className="filter-label">
                         <i className="bi bi-wallet2 me-1"></i> Fund
