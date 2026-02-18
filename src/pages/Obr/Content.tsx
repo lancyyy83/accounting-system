@@ -273,7 +273,7 @@ function Content() {
     const totalAmount = lineItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
     const baseRemainingBudget = budgetUsage ? budgetUsage.remaining : selectedAllocation?.allocated_amount || 0
     const budgetTolerance = getRuleValue('budget_sufficiency', 0)
-    const isBudgetExceeded = selectedAllocation ? totalAmount > (baseRemainingBudget + budgetTolerance) : false
+    const isBudgetExceeded = selectedAllocation ? totalAmount > baseRemainingBudget + budgetTolerance : false
     const remainingBudget = selectedAllocation ? baseRemainingBudget - totalAmount : 0
 
     useEffect(() => {
