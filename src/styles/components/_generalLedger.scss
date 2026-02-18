@@ -1,31 +1,115 @@
 .general-ledger-content {
-    .filter-box-modern {
-        background-color: $white;
+    .ledger-filter-modern {
+        background: $white;
+        border-radius: 14px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
         border: 1px solid $christmas-silver;
-        transition: all 0.3s ease;
+        transition: all 0.25s ease;
 
         &:hover {
-            box-shadow: $shadow-main;
+            box-shadow: 0 6px 22px rgba(0, 0, 0, 0.06);
         }
+    }
 
-        .form-label {
+    .ledger-filter-grid {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 1.2rem;
+        align-items: end;
+    }
+
+    .ledger-filter-item {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+
+        label {
+            font-size: 0.75rem;
             font-weight: 600;
             color: $gray;
-            font-size: 0.75rem;
-            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 6px;
             letter-spacing: 0.5px;
+
+            i {
+                font-size: 0.8rem;
+                color: $green;
+            }
         }
 
-        .form-select,
-        .form-control {
-            border: 1px solid $muted-gray;
-            border-radius: 6px;
-            font-size: 0.85rem;
+        select,
+        input {
+            height: 44px;
+            border-radius: 12px;
+            border: 1.5px solid #d6d9dc;
+            padding: 0 14px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            background: $white;
+            color: #2c2c2c;
+            transition: all 0.2s ease;
+
+            &::placeholder {
+                color: #9aa0a6;
+                font-weight: 400;
+            }
 
             &:focus {
+                outline: none;
                 border-color: $green;
-                box-shadow: 0 0 0 0.2rem rgba($green, 0.15);
+                box-shadow: 0 0 0 3px rgba($green, 0.15);
+                background: #ffffff;
             }
+        }
+    }
+
+    .ledger-filter-actions {
+        display: flex;
+        align-items: end;
+
+        button {
+            height: 44px;
+            width: 100%;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, $green 0%, $apple-green 100%);
+            color: $white;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 14px rgba($green, 0.25);
+            transition: all 0.2s ease;
+
+            i {
+                font-size: 0.9rem;
+            }
+
+            &:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 18px rgba($green, 0.35);
+            }
+
+            &:active {
+                transform: translateY(0);
+                box-shadow: 0 3px 10px rgba($green, 0.2);
+            }
+        }
+    }
+
+    @media (max-width: 1200px) {
+        .ledger-filter-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .ledger-filter-grid {
+            grid-template-columns: repeat(2, 1fr);
         }
     }
 
@@ -124,6 +208,7 @@
     }
 
     @media print {
+
         .filter-box-modern,
         .btn-primary {
             display: none !important;

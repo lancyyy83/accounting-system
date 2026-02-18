@@ -133,11 +133,18 @@ function Content() {
                 </button>
             </div>
 
-            <div className="filter-box-modern mb-4 p-3 bg-white rounded shadow-sm me-2">
-                <div className="row g-3 align-items-end">
-                    <div className="col-md-2">
-                        <label className="form-label small text-muted mb-1">Fund</label>
-                        <select className="form-select form-select-sm" value={selectedFundId} onChange={(e) => setSelectedFundId(e.target.value)}>
+            <div className="ledger-filter-modern mb-4 me-2">
+                <div className="ledger-filter-grid">
+
+                    <div className="ledger-filter-item">
+                        <label>
+                            <i className="bi bi-folder2-open"></i>
+                            Fund
+                        </label>
+                        <select
+                            value={selectedFundId}
+                            onChange={(e) => setSelectedFundId(e.target.value)}
+                        >
                             <option value="">All Funds</option>
                             {funds.map((f) => (
                                 <option key={f.fund_id} value={f.fund_id}>
@@ -146,9 +153,16 @@ function Content() {
                             ))}
                         </select>
                     </div>
-                    <div className="col-md-2">
-                        <label className="form-label small text-muted mb-1">Department</label>
-                        <select className="form-select form-select-sm" value={selectedDeptId} onChange={(e) => setSelectedDeptId(e.target.value)}>
+
+                    <div className="ledger-filter-item">
+                        <label>
+                            <i className="bi bi-building"></i>
+                            Department
+                        </label>
+                        <select
+                            value={selectedDeptId}
+                            onChange={(e) => setSelectedDeptId(e.target.value)}
+                        >
                             <option value="">All Departments</option>
                             {departments.map((d) => (
                                 <option key={d.dept_id} value={d.dept_id}>
@@ -157,22 +171,46 @@ function Content() {
                             ))}
                         </select>
                     </div>
-                    <div className="col-md-2">
-                        <label className="form-label small text-muted mb-1">UACS Code</label>
-                        <input type="text" className="form-control form-control-sm" placeholder="Search code..." value={accountCode} onChange={(e) => setAccountCode(e.target.value)} />
+
+                    <div className="ledger-filter-item">
+                        <label>
+                            <i className="bi bi-upc-scan"></i>
+                            UACS Code
+                        </label>
+                        <input
+                            type="text"
+                            placeholder="Search code..."
+                            value={accountCode}
+                            onChange={(e) => setAccountCode(e.target.value)}
+                        />
                     </div>
-                    <div className="col-md-2">
-                        <label className="form-label small text-muted mb-1">Start Date</label>
-                        <input type="date" className="form-control form-control-sm" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+
+                    <div className="ledger-filter-item">
+                        <label>
+                            <i className="bi bi-calendar-date"></i>
+                            Start Date
+                        </label>
+                        <input
+                            type="date"
+                            value={startDate}
+                            onChange={(e) => setStartDate(e.target.value)}
+                        />
                     </div>
-                    <div className="col-md-2">
-                        <label className="form-label small text-muted mb-1">End Date</label>
-                        <input type="date" className="form-control form-control-sm" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+
+                    <div className="ledger-filter-item">
+                        <label>
+                            <i className="bi bi-calendar-date"></i>
+                            End Date
+                        </label>
+                        <input
+                            type="date"
+                            value={endDate}
+                            onChange={(e) => setEndDate(e.target.value)}
+                        />
                     </div>
-                    <div className="col-md-2 d-flex gap-1 justify-content-end">
+
+                    <div className="ledger-filter-actions">
                         <button
-                            className="btn btn-outline-secondary btn-sm w-100 d-flex align-items-center justify-content-center gap-2"
-                            title="Reset Filters"
                             onClick={() => {
                                 setSelectedFundId('')
                                 setSelectedDeptId('')
@@ -181,10 +219,11 @@ function Content() {
                                 setAccountCode('')
                             }}
                         >
-                            <i className="bi bi-arrow-counterclockwise ms-0"></i>
+                            <i className="bi bi-arrow-counterclockwise"></i>
                             Reset
                         </button>
                     </div>
+
                 </div>
             </div>
 
