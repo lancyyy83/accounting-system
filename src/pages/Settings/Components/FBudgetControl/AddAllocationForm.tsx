@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { API_BASE_URL } from '../../../../config/api'
 import SuccessModal from '../../../../components/SuccessModal'
 
 interface Department {
@@ -48,7 +49,7 @@ function AddAllocationForm({ fund, onSuccess, onCancel }: AddAllocationFormProps
 
     const fetchDepartments = async () => {
         try {
-            const response = await fetch('http://localhost:3001/api/departments')
+            const response = await fetch(`${API_BASE_URL}/departments`)
             if (!response.ok) throw new Error('Failed to fetch departments')
             const data = await response.json()
             setDepartments(data.filter((dept: Department) => dept.dept_id))
@@ -59,7 +60,7 @@ function AddAllocationForm({ fund, onSuccess, onCancel }: AddAllocationFormProps
 
     const fetchExistingAllocations = async () => {
         try {
-            const response = await fetch(`http://localhost:3001/api/budget-allocations/fund/${fund.fund_id}`)
+            const response = await fetch(`${API_BASE_URL}/budget-allocations/fund/${fund.fund_id}`)
             if (!response.ok) throw new Error('Failed to fetch allocations')
             const data = await response.json()
             setExistingAllocations(data)
@@ -136,7 +137,7 @@ function AddAllocationForm({ fund, onSuccess, onCancel }: AddAllocationFormProps
         setIsSubmitting(true)
 
         try {
-            const response = await fetch('http://localhost:3001/api/budget-allocations', {
+            const response = await fetch(`${API_BASE_URL}/budget-allocations`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

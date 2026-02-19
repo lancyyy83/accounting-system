@@ -9,6 +9,7 @@ export type BudgetItem = {
     statusValue: number
     deptName?: string
     fundName?: string
+    hasLiability?: boolean
 }
 
 export interface Department {

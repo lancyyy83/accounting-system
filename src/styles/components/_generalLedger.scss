@@ -1,0 +1,150 @@
+.general-ledger-content {
+    .filter-box-modern {
+        background-color: $white;
+        border: 1px solid $christmas-silver;
+        transition: all 0.3s ease;
+
+        &:hover {
+            box-shadow: $shadow-main;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: $gray;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-select,
+        .form-control {
+            border: 1px solid $muted-gray;
+            border-radius: 6px;
+            font-size: 0.85rem;
+
+            &:focus {
+                border-color: $green;
+                box-shadow: 0 0 0 0.2rem rgba($green, 0.15);
+            }
+        }
+    }
+
+    .account-ledger-section {
+        border-radius: 12px !important;
+        border: none !important;
+        margin-bottom: 2rem !important;
+
+        .account-header {
+            background-color: $silver-lining !important;
+            padding: 1.25rem 1.5rem !important;
+            border-bottom: 2px solid rgba($green, 0.1) !important;
+
+            .account-title {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+
+                .badge {
+                    font-size: 0.9rem;
+                    padding: 0.6rem 1.2rem;
+                    border-radius: 8px;
+                    background: linear-gradient(135deg, $green 0%, $apple-green 100%) !important;
+                }
+
+                h5 {
+                    margin: 0;
+                    color: $dark;
+                    font-weight: 700;
+                    font-size: 1.1rem;
+                }
+            }
+        }
+
+        .table {
+            thead {
+                th {
+                    background-color: $green;
+                    color: $white;
+                    font-weight: 600;
+                    font-size: 0.8rem;
+                    text-transform: uppercase;
+                    letter-spacing: 0.5px;
+                    padding: 1rem;
+                    border: none;
+                }
+            }
+
+            tbody {
+                tr {
+                    &:hover {
+                        background-color: rgba($green, 0.03);
+                    }
+
+                    td {
+                        padding: 1rem;
+                        font-size: 0.9rem;
+                        color: $gray;
+                        border-bottom: 1px solid $light-gray;
+                    }
+                }
+            }
+
+            tfoot {
+                tr {
+                    td {
+                        background-color: $silver-lining;
+                        font-weight: 700;
+                        color: $green;
+                        padding: 1rem;
+                        border-top: 2px solid $green;
+                    }
+                }
+            }
+        }
+    }
+
+    .status-badge {
+        padding: 0.4rem 0.8rem;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+
+        &.paid {
+            background-color: rgba($money-green, 0.1);
+            color: $money-green;
+            border: 1px solid rgba($money-green, 0.2);
+        }
+
+        &.unpaid {
+            background-color: rgba($red, 0.1);
+            color: $red;
+            border: 1px solid rgba($red, 0.2);
+        }
+    }
+
+    @media print {
+        .filter-box-modern,
+        .btn-primary {
+            display: none !important;
+        }
+
+        .account-ledger-section {
+            box-shadow: none !important;
+            border: 1px solid #dee2e6 !important;
+            break-inside: avoid;
+            margin-bottom: 30px !important;
+        }
+
+        .account-header {
+            -webkit-print-color-adjust: exact;
+            background-color: #f8f9fa !important;
+        }
+
+        .table thead th {
+            -webkit-print-color-adjust: exact;
+            background-color: #6fab23 !important;
+            color: white !important;
+        }
+    }
+}

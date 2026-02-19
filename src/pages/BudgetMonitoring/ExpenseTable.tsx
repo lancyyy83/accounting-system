@@ -23,6 +23,10 @@ function ExpenseTable({
     handleCheckboxChange,
     handleViewDetails
 }: ExpenseTableProps) {
+    const showLiabilityColumn = selectedStatus === '3' || selectedStatus === '4'
+    const baseColSpan = selectedStatus === '0' ? 8 : 7
+    const colSpan = showLiabilityColumn ? baseColSpan + 1 : baseColSpan
+
     return (
         <div className="rounded-4">
             <div className="table-responsive">
@@ -45,6 +49,7 @@ function ExpenseTable({
                             <th>Procurement Type</th>
                             <th className="text-end">Amount</th>
                             <th className="text-end">Remaining Balance</th>
+                            {showLiabilityColumn && <th className="text-center">Liability</th>}
                             <th className="text-center">Action</th>
                         </tr>
                     </thead>
@@ -53,7 +58,7 @@ function ExpenseTable({
                         {loading ? (
                             <tr>
                                 <td
-                                    colSpan={selectedStatus === '0' ? 8 : 7}
+                                    colSpan={colSpan}
                                     className="text-center text-muted py-4"
                                 >
                                     Loading...
@@ -82,6 +87,11 @@ function ExpenseTable({
                                     <td className="text-end fw-semibold">
                                         ₱ {item.remainingBalance.toLocaleString()}
                                     </td>
+                                    {showLiabilityColumn && (
+                                        <td className="text-center">
+                                            {item.hasLiability ? 'With Liability' : 'No Liability'}
+                                        </td>
+                                    )}
                                     <td className="text-center">
                                         <button
                                             className="btn btn-sm edit-btn px-3"
@@ -96,7 +106,7 @@ function ExpenseTable({
                         ) : (
                             <tr>
                                 <td
-                                    colSpan={selectedStatus === '0' ? 8 : 7}
+                                    colSpan={colSpan}
                                     className="text-center text-muted py-4"
                                 >
                                     {selectedFundId || selectedDeptId

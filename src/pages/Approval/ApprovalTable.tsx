@@ -9,9 +9,11 @@ interface ApprovalTableProps {
     handleSelectAll: (e: React.ChangeEvent<HTMLInputElement>) => void
     showSummaryButton?: boolean
     handleViewSelected?: () => void
+    canSelect: boolean
+    canProcessSelection: boolean
 }
 
-const ApprovalTable: React.FC<ApprovalTableProps> = ({ currentData, handleViewObligation, selectedRows, handleRowSelect, handleSelectAll, showSummaryButton, handleViewSelected }) => {
+const ApprovalTable: React.FC<ApprovalTableProps> = ({ currentData, handleViewObligation, selectedRows, handleRowSelect, handleSelectAll, showSummaryButton, handleViewSelected, canSelect, canProcessSelection }) => {
     return (
         <div className="rounded-4 overflow-hidden">
             <div className="table-responsive">
@@ -20,7 +22,7 @@ const ApprovalTable: React.FC<ApprovalTableProps> = ({ currentData, handleViewOb
                         <tr>
                             <th style={{ width: '40px' }}>
                                 <div className="form-check">
-                                    <input className="form-check-input" type="checkbox" onChange={handleSelectAll} checked={currentData.length > 0 && selectedRows.length === currentData.length} />
+                                    <input className="form-check-input" type="checkbox" onChange={handleSelectAll} checked={currentData.length > 0 && selectedRows.length === currentData.length} disabled={!canSelect} />
                                 </div>
                             </th>
                             <th>Transaction ID</th>
@@ -37,7 +39,7 @@ const ApprovalTable: React.FC<ApprovalTableProps> = ({ currentData, handleViewOb
                             <tr key={item.id}>
                                 <td>
                                     <div className="form-check">
-                                        <input className="form-check-input" type="checkbox" checked={selectedRows.includes(item.id)} onChange={() => handleRowSelect(item.id)} />
+                                        <input className="form-check-input" type="checkbox" checked={selectedRows.includes(item.id)} onChange={() => handleRowSelect(item.id)} disabled={!canSelect} />
                                     </div>
                                 </td>
                                 <td className="fw-semibold">{item.jevNo}</td>
@@ -72,7 +74,7 @@ const ApprovalTable: React.FC<ApprovalTableProps> = ({ currentData, handleViewOb
                 </table>
             </div>
 
-            {selectedRows.length > 0 && showSummaryButton && (
+            {selectedRows.length > 0 && showSummaryButton && canProcessSelection && (
                 <div className="approval-actions-bar p-3 d-flex justify-content-between align-items-center animate__animated animate__fadeInUp">
                     <div className="d-flex align-items-center gap-3">
                         <span className="selected-count">

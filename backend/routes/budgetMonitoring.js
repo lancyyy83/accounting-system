@@ -50,7 +50,18 @@ router.get('/expenses', async (req, res) => {
                 ba.fund_id,
                 d.dept_name,
                 f.fund_name,
-                o.status
+                o.status,
+                CASE
+                    WHEN EXISTS (
+                        SELECT 1
+                        FROM jev_lines jl
+                        INNER JOIN jev_headers jh ON jl.jev_id = jh.jev_id
+                        WHERE jh.obr_id = o.obr_id
+                        AND jl.credit_status = false
+                        AND jh.status IN (3, 4)
+                    ) THEN true
+                    ELSE false
+                END AS has_liability
             FROM obligations o
             LEFT JOIN budget_alotments ba ON o.budget_alotment_id = ba.id
             LEFT JOIN departments d ON o.dept_id = d.dept_id
@@ -77,9 +88,17 @@ router.get('/expenses', async (req, res) => {
 
         // Apply status filter
         if (status && status !== '') {
-            query += ` AND o.status = $${paramIndex}`
-            params.push(parseInt(status))
-            paramIndex++
+            if (status === '0') {
+                // Pending filter includes both status 0 (Pending) and status 1 (Final Approval)
+                query += ` AND o.status IN (0, 1)`
+            } else {
+                query += ` AND o.status = $${paramIndex}`
+                params.push(parseInt(status))
+                paramIndex++
+            }
+        } else {
+            // Exclude rejected (status = 2) from All Status view
+            query += ` AND o.status != 2`
         }
 
         // Apply search filter
@@ -106,6 +125,12 @@ router.get('/expenses', async (req, res) => {
                 case 0:
                     statusText = 'Pending'
                     break
+                case 1:
+                    statusText = 'Final Approval'
+                    break
+                case 2:
+                    statusText = 'Rejected'
+                    break
                 case 3:
                     statusText = 'Approved'
                     break
@@ -131,6 +156,7 @@ router.get('/expenses', async (req, res) => {
                 statusValue: statusNum,
                 deptName: row.dept_name,
                 fundName: row.fund_name,
+                hasLiability: row.has_liability === true,
             }
         })
 
@@ -353,91 +379,91 @@ router.get('/budget-usage', async (req, res) => {
             const allocatedResult = await pool.query(allocatedQuery, [parseInt(fundId), deptId])
             allocatedBudget = parseFloat(allocatedResult.rows[0].total_allocated) || 0
 
-            // Calculate used amount for this department
+            // Calculate used amount for this department (only approved and paid)
             const usedQuery = `
                 SELECT COALESCE(SUM(o.amount), 0) as total_used
                 FROM obligations o
-                LEFT JOIN budget_alotments ba ON o.id = ba.id
-                WHERE ba.fund_id = $1 AND o.dept_id = $2
+                LEFT JOIN budget_alotments ba ON o.budget_alotment_id = ba.id
+                WHERE ba.fund_id = $1 AND o.dept_id = $2 AND o.status IN (3, 4)
             `
             const usedResult = await pool.query(usedQuery, [parseInt(fundId), deptId])
             usedAmount = parseFloat(usedResult.rows[0].total_used) || 0
 
-            // Get approved amount (all non-pending: status != 0)
+            // Get approved amount (only approved and paid: status 3 and 4)
             const approvedQuery = `
                 SELECT COALESCE(SUM(o.amount), 0) as total_approved
                 FROM obligations o
-                LEFT JOIN budget_alotments ba ON o.id = ba.id
-                WHERE ba.fund_id = $1 AND o.dept_id = $2 AND o.status != 0
+                LEFT JOIN budget_alotments ba ON o.budget_alotment_id = ba.id
+                WHERE ba.fund_id = $1 AND o.dept_id = $2 AND o.status IN (3, 4)
             `
             const approvedResult = await pool.query(approvedQuery, [parseInt(fundId), deptId])
             approvedAmount = parseFloat(approvedResult.rows[0].total_approved) || 0
 
-            // Get paid via debit (credit_status = true)
+            // Get paid via debit (credit_status = true, only approved and paid)
             const paidDebitQuery = `
                 SELECT COALESCE(SUM(jl.debit), 0) as total_debit
                 FROM jev_lines jl
                 INNER JOIN jev_headers jh ON jl.jev_id = jh.jev_id
                 INNER JOIN obligations o ON jh.obr_id = o.obr_id
-                LEFT JOIN budget_alotments ba ON o.id = ba.id
-                WHERE ba.fund_id = $1 AND o.dept_id = $2 AND jl.credit_status = true
+                LEFT JOIN budget_alotments ba ON o.budget_alotment_id = ba.id
+                WHERE ba.fund_id = $1 AND o.dept_id = $2 AND o.status IN (3, 4) AND jl.credit_status = true
             `
             const paidDebitResult = await pool.query(paidDebitQuery, [parseInt(fundId), deptId])
             paidViaDebit = parseFloat(paidDebitResult.rows[0].total_debit) || 0
 
-            // Get paid via credit (credit_status = false, has liabilities)
+            // Get paid via credit (credit_status = false, has liabilities, only approved and paid)
             const paidCreditQuery = `
                 SELECT COALESCE(SUM(jl.credit), 0) as total_credit
                 FROM jev_lines jl
                 INNER JOIN jev_headers jh ON jl.jev_id = jh.jev_id
                 INNER JOIN obligations o ON jh.obr_id = o.obr_id
-                LEFT JOIN budget_alotments ba ON o.id = ba.id
-                WHERE ba.fund_id = $1 AND o.dept_id = $2 AND jl.credit_status = false
+                LEFT JOIN budget_alotments ba ON o.budget_alotment_id = ba.id
+                WHERE ba.fund_id = $1 AND o.dept_id = $2 AND o.status IN (3, 4) AND jl.credit_status = false
             `
             const paidCreditResult = await pool.query(paidCreditQuery, [parseInt(fundId), deptId])
             paidViaCredit = parseFloat(paidCreditResult.rows[0].total_credit) || 0
         } else {
-            // No department selected, show fund totals
+            // No department selected, show fund totals (only approved and paid)
             const usedQuery = `
                 SELECT COALESCE(SUM(o.amount), 0) as total_used
                 FROM obligations o
-                LEFT JOIN budget_alotments ba ON o.id = ba.id
-                WHERE ba.fund_id = $1
+                LEFT JOIN budget_alotments ba ON o.budget_alotment_id = ba.id
+                WHERE ba.fund_id = $1 AND o.status IN (3, 4)
             `
             const usedResult = await pool.query(usedQuery, [parseInt(fundId)])
             usedAmount = parseFloat(usedResult.rows[0].total_used) || 0
             allocatedBudget = totalBudget
 
-            // Get approved amount (all non-pending: status != 0)
+            // Get approved amount (only approved and paid: status 3 and 4)
             const approvedQuery = `
                 SELECT COALESCE(SUM(o.amount), 0) as total_approved
                 FROM obligations o
-                LEFT JOIN budget_alotments ba ON o.id = ba.id
-                WHERE ba.fund_id = $1 AND o.status != 0
+                LEFT JOIN budget_alotments ba ON o.budget_alotment_id = ba.id
+                WHERE ba.fund_id = $1 AND o.status IN (3, 4)
             `
             const approvedResult = await pool.query(approvedQuery, [parseInt(fundId)])
             approvedAmount = parseFloat(approvedResult.rows[0].total_approved) || 0
 
-            // Get paid via debit (credit_status = true)
+            // Get paid via debit (credit_status = true, only approved and paid)
             const paidDebitQuery = `
                 SELECT COALESCE(SUM(jl.debit), 0) as total_debit
                 FROM jev_lines jl
                 INNER JOIN jev_headers jh ON jl.jev_id = jh.jev_id
                 INNER JOIN obligations o ON jh.obr_id = o.obr_id
-                LEFT JOIN budget_alotments ba ON o.id = ba.id
-                WHERE ba.fund_id = $1 AND jl.credit_status = true
+                LEFT JOIN budget_alotments ba ON o.budget_alotment_id = ba.id
+                WHERE ba.fund_id = $1 AND o.status IN (3, 4) AND jl.credit_status = true
             `
             const paidDebitResult = await pool.query(paidDebitQuery, [parseInt(fundId)])
             paidViaDebit = parseFloat(paidDebitResult.rows[0].total_debit) || 0
 
-            // Get paid via credit (credit_status = false, has liabilities)
+            // Get paid via credit (credit_status = false, has liabilities, only approved and paid)
             const paidCreditQuery = `
                 SELECT COALESCE(SUM(jl.credit), 0) as total_credit
                 FROM jev_lines jl
                 INNER JOIN jev_headers jh ON jl.jev_id = jh.jev_id
                 INNER JOIN obligations o ON jh.obr_id = o.obr_id
-                LEFT JOIN budget_alotments ba ON o.id = ba.id
-                WHERE ba.fund_id = $1 AND jl.credit_status = false
+                LEFT JOIN budget_alotments ba ON o.budget_alotment_id = ba.id
+                WHERE ba.fund_id = $1 AND o.status IN (3, 4) AND jl.credit_status = false
             `
             const paidCreditResult = await pool.query(paidCreditQuery, [parseInt(fundId)])
             paidViaCredit = parseFloat(paidCreditResult.rows[0].total_credit) || 0

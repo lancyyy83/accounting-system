@@ -12,9 +12,12 @@ interface ObligationDetailsModalProps {
     handleMoveToFinal: (id: string, type: 'OBR' | 'JEV') => void
     handleApproveObligation: (id: string) => void
     handleRejectObligation: (id: string, rejectMsg: string) => void
+    canMoveToFinal: boolean
+    canApproveFinal: boolean
+    canReturnForVerification: boolean
 }
 
-const ObligationDetailsModal: React.FC<ObligationDetailsModalProps> = ({ selectedObligation, setSelectedObligation, getFundClusterDescription, getProgramProjectDescription, getUacsDescription, activeTab, handleReturnForVerification, handleMoveToFinal, handleApproveObligation, handleRejectObligation }) => {
+const ObligationDetailsModal: React.FC<ObligationDetailsModalProps> = ({ selectedObligation, setSelectedObligation, getFundClusterDescription, getProgramProjectDescription, getUacsDescription, activeTab, handleReturnForVerification, handleMoveToFinal, handleApproveObligation, handleRejectObligation, canMoveToFinal, canApproveFinal, canReturnForVerification }) => {
     const [isRejecting, setIsRejecting] = useState(false)
     const [rejectMsg, setRejectMsg] = useState('')
 
@@ -58,11 +61,7 @@ const ObligationDetailsModal: React.FC<ObligationDetailsModalProps> = ({ selecte
                                                 </div>
                                                 <div className="col-md-6">
                                                     <label className="form-label text-muted small">Created By</label>
-                                                    <div className="fw-medium">
-                                                        {selectedObligation.created_by || '—'}
-                                                        <div className="text-muted smaller">
-                                                         </div>        
-                                                    </div>
+                                                    <div className="fw-medium">{selectedObligation.created_by || '—'}</div>
                                                 </div>
                                                 <div className="col-md-6">
                                                     <label className="form-label text-muted small">Fund</label>
@@ -91,18 +90,14 @@ const ObligationDetailsModal: React.FC<ObligationDetailsModalProps> = ({ selecte
                                             <div className="mb-4">
                                                 <label className="form-label text-muted small">Verified By</label>
                                                 <div className="fw-medium text-success">{selectedObligation.verified_by || '—'}</div>
-                                                <div className="text-muted smaller">
-                                                    {selectedObligation.verified_at ? new Date(selectedObligation.verified_at).toLocaleString() : ''}
-                                                </div>
+                                                <div className="text-muted smaller">{selectedObligation.verified_at ? new Date(selectedObligation.verified_at).toLocaleString() : ''}</div>
                                             </div>
 
                                             {selectedObligation.rejected_by && (
                                                 <div className="mb-4">
                                                     <label className="form-label text-muted small text-danger">Rejected By</label>
                                                     <div className="fw-medium text-danger">{selectedObligation.rejected_by}</div>
-                                                    <div className="text-muted smaller">
-                                                        {selectedObligation.rejected_at ? new Date(selectedObligation.rejected_at).toLocaleString() : ''}
-                                                    </div>
+                                                    <div className="text-muted smaller">{selectedObligation.rejected_at ? new Date(selectedObligation.rejected_at).toLocaleString() : ''}</div>
                                                     {selectedObligation.reject_msg && (
                                                         <div className="mt-2 p-2 bg-danger bg-opacity-10 border border-danger border-opacity-25 rounded small text-danger">
                                                             <strong>Reason:</strong> {selectedObligation.reject_msg}
@@ -116,7 +111,7 @@ const ObligationDetailsModal: React.FC<ObligationDetailsModalProps> = ({ selecte
 
                                 {/* Classification */}
                                 <div className="form-section mb-4">
-                                    <hr></hr>
+                                    <hr />
                                     <h6 className="section-title mb-3">
                                         <i className="bi bi-diagram-3 me-2"></i>
                                         Classification & Details
@@ -135,7 +130,7 @@ const ObligationDetailsModal: React.FC<ObligationDetailsModalProps> = ({ selecte
                                             <div className="fw-medium">{selectedObligation.purpose}</div>
                                         </div>
                                     </div>
-                                    <hr></hr>
+                                    <hr />
                                 </div>
 
                                 {/* Line Items */}
@@ -202,19 +197,31 @@ const ObligationDetailsModal: React.FC<ObligationDetailsModalProps> = ({ selecte
                                     <button className="btn btn-outline-primary" onClick={() => setSelectedObligation(null)}>
                                         <i className="bi bi-x-circle me-1"></i> Close
                                     </button>
-                                    {activeTab === 'final' && (
+
+                                    {activeTab === 'final' && canReturnForVerification && (
                                         <button className="btn btn-outline-primary" onClick={() => handleReturnForVerification(selectedObligation.obr_id, 'OBR')}>
                                             <i className="bi bi-arrow-left-circle me-1"></i>
                                             Return for Verification
                                         </button>
                                     )}
+
                                     <button className="btn btn-outline-danger" onClick={() => setIsRejecting(true)}>
                                         <i className="bi bi-x-circle me-1"></i> Reject
                                     </button>
-                                    <button className="btn btn-primary" onClick={() => (activeTab === 'pending' ? handleMoveToFinal(selectedObligation.obr_id, 'OBR') : handleApproveObligation(selectedObligation.obr_id))}>
-                                        <i className="bi bi-check-circle me-1"></i>
-                                        {activeTab === 'pending' ? 'Move to Final Approval' : 'Approve'}
-                                    </button>
+
+                                    {activeTab === 'pending' && canMoveToFinal && (
+                                        <button className="btn btn-primary" onClick={() => handleMoveToFinal(selectedObligation.obr_id, 'OBR')}>
+                                            <i className="bi bi-check-circle me-1"></i>
+                                            Move to Final Approval
+                                        </button>
+                                    )}
+
+                                    {activeTab === 'final' && canApproveFinal && (
+                                        <button className="btn btn-primary" onClick={() => handleApproveObligation(selectedObligation.obr_id)}>
+                                            <i className="bi bi-check-circle me-1"></i>
+                                            Approve
+                                        </button>
+                                    )}
                                 </>
                             )}
                         </div>

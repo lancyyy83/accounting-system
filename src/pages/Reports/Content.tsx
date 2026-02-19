@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import SuccessModal from '../../components/SuccessModal'
 import { generateReportFile } from './ReportGenerator'
+import { getCurrentUserActionPermissions } from '../../config/routeAccess'
+import { API_BASE_URL } from '../../config/api'
 
 type BudgetItem = {
     obr_id: string
@@ -30,9 +32,9 @@ type CashFlowData = {
     netCashFlow: number
 }
 
-const API_BASE_URL = 'http://localhost:3001/api'
-
 function Content() {
+    const permissions = getCurrentUserActionPermissions()
+    const canGenerateReports = permissions?.reports?.canGenerate ?? false
     const [reportType, setReportType] = useState<'income' | 'balance' | 'cash'>('income')
     const [generated, setGenerated] = useState(false)
     const [showDownloadModal, setShowDownloadModal] = useState(false)
@@ -59,6 +61,10 @@ function Content() {
     const totalAssets = balanceData.reduce((sum, a) => sum + Number(a.book_value || 0), 0)
 
     async function handleGeneratePreview() {
+        if (!canGenerateReports) {
+            setError('You do not have permission to generate reports')
+            return
+        }
         if (!startDate || !endDate) {
             setError('Please select both start and end dates')
             return
@@ -117,6 +123,10 @@ function Content() {
     }
 
     async function handleDownload() {
+        if (!canGenerateReports) {
+            setError('You do not have permission to generate reports')
+            return
+        }
         if (!generated) return
 
         setLoading(true)
@@ -196,7 +206,7 @@ function Content() {
                             </div>
 
                             <div className="generate-preview-row mt-4">
-                                <button className="btn btn-primary w-100" onClick={handleGeneratePreview} disabled={!startDate || !endDate || loading}>
+                                <button className="btn btn-primary w-100" onClick={handleGeneratePreview} disabled={!startDate || !endDate || loading || !canGenerateReports}>
                                     {loading ? 'Generating...' : 'Generate Preview'}
                                 </button>
                             </div>
@@ -359,7 +369,7 @@ function Content() {
                             <input type="text" className="form-control" placeholder="Enter Report Name" value={reportName} onChange={(e) => setReportName(e.target.value)} />
 
                             <div className="export-download">
-                                <button className="btn btn-primary" onClick={handleDownload} disabled={!generated || loading}>
+                                <button className="btn btn-primary" onClick={handleDownload} disabled={!generated || loading || !canGenerateReports}>
                                     {loading ? 'Downloading...' : 'Download File'}
                                 </button>
                             </div>

@@ -41,6 +41,47 @@ router.get('/next-obr-number', async (req, res) => {
     }
 })
 
+// Get OBR-specific budget usage (includes pending status 0)
+router.get('/budget-usage', async (req, res) => {
+    try {
+        const { fundId, deptId } = req.query
+
+        if (!fundId || !deptId) {
+            return res.status(400).json({ error: 'Fund ID and Department ID are required' })
+        }
+
+        // 1. Get allocated budget for this dept/fund
+        const allocatedQuery = `
+            SELECT COALESCE(SUM(allocated_amount), 0) as total_allocated
+            FROM budget_alotments
+            WHERE fund_id = $1 AND dept_id = $2
+        `
+        const allocatedResult = await pool.query(allocatedQuery, [fundId, deptId])
+        const allocated = parseFloat(allocatedResult.rows[0].total_allocated) || 0
+
+        // 2. Get used amount (Status 0, 1, 3, 4)
+        // 0 = Pending, 1 = Verified/Final Queue, 3 = Approved, 4 = Paid
+        // 2 = Rejected is excluded
+        const usedQuery = `
+            SELECT COALESCE(SUM(o.amount), 0) as total_used
+            FROM obligations o
+            JOIN budget_alotments ba ON o.budget_alotment_id = ba.id
+            WHERE ba.fund_id = $1 AND ba.dept_id = $2 AND o.status IN (0, 1, 3, 4)
+        `
+        const usedResult = await pool.query(usedQuery, [fundId, deptId])
+        const used = parseFloat(usedResult.rows[0].total_used) || 0
+
+        res.json({
+            allocated,
+            used,
+            remaining: allocated - used,
+        })
+    } catch (error) {
+        console.error('Error fetching OBR budget usage:', error)
+        res.status(500).json({ error: error.message })
+    }
+})
+
 // Create new obligation with line items
 router.post('/', async (req, res) => {
     const client = await pool.connect()

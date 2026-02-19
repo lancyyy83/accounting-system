@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../../../config/api'
 import { useState, useEffect } from 'react'
 import SuccessModal from '../../../../components/SuccessModal'
 
@@ -94,7 +95,7 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
         setIsSubmitting(true)
 
         try {
-            const response = await fetch(`http://localhost:3001/api/users/${user.user_id}`, {
+            const response = await fetch(`${API_BASE_URL}/users/${user.user_id}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
@@ -209,9 +210,10 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
                         <div className="form-group">
                             <label htmlFor="access_level">Access Level *</label>
                             <select id="access_level" name="access_level" className="form-control" value={formData.access_level} onChange={handleChange}>
-                                <option value="0">Level 0 - Approver</option>
-                                <option value="1">Level 1 - Verifier</option>
-                                <option value="2">Level 2 - Encoder</option>
+                                <option value="0">Level 0 - Admin</option>
+                                <option value="1">Level 1 - Approver</option>
+                                <option value="2">Level 2 - Verifier</option>
+                                <option value="3">Level 3 - Encoder</option>
                             </select>
                         </div>
                     </div>

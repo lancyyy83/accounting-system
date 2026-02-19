@@ -12,6 +12,7 @@ import bugetMonitoringRouter from './routes/budgetMonitoring.js'
 import jevRouter from './routes/jev.js'
 import assetsRouter from './routes/assets.js'
 import reportsRouter from './routes/reports.js'
+import obrValidationRouter from './routes/obrValidation.js'
 
 dotenv.config()
 
@@ -31,7 +32,10 @@ app.use('/api/budget-monitoring', bugetMonitoringRouter)
 app.use('/api/jev', jevRouter)
 app.use('/api/assets', assetsRouter)
 app.use('/api/reports', reportsRouter)
+app.use('/api/obr-validation', obrValidationRouter)
 
 app.listen(3001, '0.0.0.0', () => {
+    const API_BASE_URL = 'http://localhost:3001/api'
     console.log('Server running on port 3001')
+    console.log('API_BASE_URL:', API_BASE_URL)
 })

@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../../../config/api'
 import { useState, useEffect } from 'react'
 
 interface User {
@@ -27,7 +28,7 @@ function UsersList({ onEdit, onRefresh }: UsersListProps) {
     const fetchUsers = async () => {
         try {
             setLoading(true)
-            const response = await fetch('http://localhost:3001/api/users')
+            const response = await fetch(`${API_BASE_URL}/users`)
             if (!response.ok) throw new Error('Failed to fetch users')
             const data = await response.json()
             setUsers(data)
@@ -46,9 +47,10 @@ function UsersList({ onEdit, onRefresh }: UsersListProps) {
 
     const getAccessLevelText = (level: number) => {
         const levels: Record<number, string> = {
-            0: 'Approver',
-            1: 'Verifier',
-            2: 'Encoder',
+            0: 'Admin',
+            1: 'Approver',
+            2: 'Verifier',
+            3: 'Encoder',
         }
         return levels[level] || 'Unknown'
     }
