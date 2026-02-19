@@ -1,5 +1,6 @@
 import './styles/style.css'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { SidebarProvider } from './context/SidebarContext'
 import ProtectedRoute from './components/ProtectedRoute'
 import Login from './pages/Login'
 import Dashboard from './pages/Dashboard/Dashboard'
@@ -26,180 +27,182 @@ import Ledger from './pages/GeneralLedger/Ledger'
 function App() {
     return (
         <BrowserRouter>
-            <Routes>
-                <Route path="/" element={<Navigate to="/login" replace />} />
-                <Route path="/login" element={<Login />} />
-                <Route
-                    path="/dashboard"
-                    element={
-                        <ProtectedRoute>
-                            <Dashboard />
-                        </ProtectedRoute>
-                    }
-                />
-                <Route
-                    path="/budget-monitoring"
-                    element={
-                        <ProtectedRoute>
-                            <BudgetMonitoring />
-                        </ProtectedRoute>
-                    }
-                />
-                <Route
-                    path="/transaction-entry"
-                    element={
-                        <ProtectedRoute>
-                            <TransactionEntry />
-                        </ProtectedRoute>
-                    }
-                />
-                <Route
-                    path="/approval-queue"
-                    element={
-                        <ProtectedRoute>
-                            <Approval />
-                        </ProtectedRoute>
-                    }
-                />
-                <Route
-                    path="/asset-registry"
-                    element={
-                        <ProtectedRoute>
-                            <AssetRegistry />
-                        </ProtectedRoute>
-                    }
-                />
-                <Route
-                    path="/obligation-requests"
-                    element={
-                        <ProtectedRoute>
-                            <Obligation />
-                        </ProtectedRoute>
-                    }
-                />
-                <Route
-                    path="/reports-gallery"
-                    element={
-                        <ProtectedRoute>
-                            <Reports />
-                        </ProtectedRoute>
-                    }
-                />
-                <Route
-                    path="/liabilities"
-                    element={
-                        <ProtectedRoute>
-                            <Liability />
-                        </ProtectedRoute>
-                    }
-                />
-                <Route
-                    path="/general-ledger"
-                    element={
-                        <ProtectedRoute>
-                            <Ledger />
-                        </ProtectedRoute>
-                    }
-                />
-                <Route
-                    path="/settings"
-                    element={
-                        <ProtectedRoute>
-                            <Settings />
-                        </ProtectedRoute>
-                    }
-                />
-                <Route
-                    path="/settings/budget-control"
-                    element={
-                        <ProtectedRoute>
-                            <BudgetControl />
-                        </ProtectedRoute>
-                    }
-                />
+            <SidebarProvider>
+                <Routes>
+                    <Route path="/" element={<Navigate to="/login" replace />} />
+                    <Route path="/login" element={<Login />} />
+                    <Route
+                        path="/dashboard"
+                        element={
+                            <ProtectedRoute>
+                                <Dashboard />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/budget-monitoring"
+                        element={
+                            <ProtectedRoute>
+                                <BudgetMonitoring />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/transaction-entry"
+                        element={
+                            <ProtectedRoute>
+                                <TransactionEntry />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/approval-queue"
+                        element={
+                            <ProtectedRoute>
+                                <Approval />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/asset-registry"
+                        element={
+                            <ProtectedRoute>
+                                <AssetRegistry />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/obligation-requests"
+                        element={
+                            <ProtectedRoute>
+                                <Obligation />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/reports-gallery"
+                        element={
+                            <ProtectedRoute>
+                                <Reports />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/liabilities"
+                        element={
+                            <ProtectedRoute>
+                                <Liability />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/general-ledger"
+                        element={
+                            <ProtectedRoute>
+                                <Ledger />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/settings"
+                        element={
+                            <ProtectedRoute>
+                                <Settings />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/settings/budget-control"
+                        element={
+                            <ProtectedRoute>
+                                <BudgetControl />
+                            </ProtectedRoute>
+                        }
+                    />
 
-                {/* Setting */}
-                <Route
-                    path="/settings/general"
-                    element={
-                        <ProtectedRoute>
-                            <General />
-                        </ProtectedRoute>
-                    }
-                />
-                <Route
-                    path="/settings/charts"
-                    element={
-                        <ProtectedRoute>
-                            <Charts />
-                        </ProtectedRoute>
-                    }
-                />
-                <Route
-                    path="/settings/assets-depreciation"
-                    element={
-                        <ProtectedRoute>
-                            <AssetsDepreciation />
-                        </ProtectedRoute>
-                    }
-                />
-                <Route
-                    path="/settings/budget-control"
-                    element={
-                        <ProtectedRoute>
-                            <BudgetControl />
-                        </ProtectedRoute>
-                    }
-                />
-                <Route
-                    path="/settings/work-flow"
-                    element={
-                        <ProtectedRoute>
-                            <WorkFlow />
-                        </ProtectedRoute>
-                    }
-                />
-                <Route
-                    path="/settings/transaction-rules"
-                    element={
-                        <ProtectedRoute>
-                            <TransactionRules />
-                        </ProtectedRoute>
-                    }
-                />
-                <Route
-                    path="/settings/user-management"
-                    element={
-                        <ProtectedRoute>
-                            <UserRole />
-                        </ProtectedRoute>
-                    }
-                />
-                <Route
-                    path="/settings/audit-trail"
-                    element={
-                        <ProtectedRoute>
-                            <AuditTrail />
-                        </ProtectedRoute>
-                    }
-                />
-                <Route
-                    path="/settings/user-logs"
-                    element={
-                        <ProtectedRoute>
-                            <UserLogs />
-                        </ProtectedRoute>
-                    }
-                />
-                <Route
-                    path="/settings/departments"
-                    element={
-                        <ProtectedRoute>
-                            <Departments />
-                        </ProtectedRoute>
-                    }
-                />
-            </Routes>
+                    {/* Setting */}
+                    <Route
+                        path="/settings/general"
+                        element={
+                            <ProtectedRoute>
+                                <General />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/settings/charts"
+                        element={
+                            <ProtectedRoute>
+                                <Charts />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/settings/assets-depreciation"
+                        element={
+                            <ProtectedRoute>
+                                <AssetsDepreciation />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/settings/budget-control"
+                        element={
+                            <ProtectedRoute>
+                                <BudgetControl />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/settings/work-flow"
+                        element={
+                            <ProtectedRoute>
+                                <WorkFlow />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/settings/transaction-rules"
+                        element={
+                            <ProtectedRoute>
+                                <TransactionRules />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/settings/user-management"
+                        element={
+                            <ProtectedRoute>
+                                <UserRole />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/settings/audit-trail"
+                        element={
+                            <ProtectedRoute>
+                                <AuditTrail />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/settings/user-logs"
+                        element={
+                            <ProtectedRoute>
+                                <UserLogs />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/settings/departments"
+                        element={
+                            <ProtectedRoute>
+                                <Departments />
+                            </ProtectedRoute>
+                        }
+                    />
+                </Routes>
+            </SidebarProvider>
         </BrowserRouter>
     )
 }

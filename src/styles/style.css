@@ -397,8 +397,80 @@
   box-shadow: rgba(0, 0, 0, 0.15) 0px 15px 25px, rgba(0, 0, 0, 0.05) 0px 5px 10px !important;
 }
 
+.sidebar-main-container {
+  transition: all 0.3s ease;
+  width: 260px;
+  height: 100vh;
+  background-color: #ffffff;
+  border-right: solid 1px #f2f2f2;
+}
+.sidebar-main-container.collapsed {
+  width: 80px;
+}
+.sidebar-main-container.collapsed .logo {
+  display: none;
+}
+.sidebar-main-container.collapsed .toggle-btn {
+  width: 100%;
+  text-align: center;
+  margin-bottom: 1rem;
+}
+.sidebar-main-container.collapsed .buttons-container {
+  padding: 0 10px;
+}
 .sidebar-main-container .logo {
-  height: 58px;
+  height: 52px;
+  transition: opacity 0.3s ease;
+  padding-left: 15px;
+}
+.sidebar-main-container .toggle-btn {
+  padding: 0.5rem;
+  height: 40px;
+  width: 40px;
+  border-radius: 50%;
+  color: #495057;
+  background: #f2f2f2;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 15px;
+}
+.sidebar-main-container .toggle-btn:hover {
+  color: #ffffff;
+  background: #6fab23;
+}
+.sidebar-main-container .toggle-btn i {
+  font-size: 1rem;
+  margin: 0;
+}
+.sidebar-main-container .buttons-container {
+  padding: 0 15px;
+}
+.sidebar-main-container .buttons-container .btn.sidebar {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  border: none;
+  margin-bottom: 5px;
+}
+.sidebar-main-container .buttons-container .btn.sidebar.collapsed {
+  justify-content: center;
+  padding: 0.6rem;
+}
+.sidebar-main-container .buttons-container .btn.sidebar.collapsed span {
+  margin: 0;
+}
+.sidebar-main-container .buttons-container .btn.sidebar.collapsed i {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.sidebar-main-container .buttons-container .btn.sidebar i {
+  font-size: 1.1rem;
 }
 
 .login-main-container {
@@ -541,7 +613,6 @@
 
 .approval-queue {
   position: relative;
-  max-width: calc(100vw - 280px);
   padding: 24px;
   background-color: #ffffff;
   border-radius: 20px;

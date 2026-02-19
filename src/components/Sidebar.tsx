@@ -2,8 +2,10 @@ import { Link } from 'react-router-dom'
 import { useMemo } from 'react'
 import logo from '../assets/logo.png'
 import { hasAccess, getUserAccessLevel } from '../config/routeAccess'
+import { useSidebar } from '../context/SidebarContext'
 
 function Sidebar({ activeButton }: { activeButton: string }) {
+    const { isCollapsed, toggleSidebar } = useSidebar()
     const userAccessLevel = getUserAccessLevel()
 
     const menuItems = [
@@ -65,18 +67,21 @@ function Sidebar({ activeButton }: { activeButton: string }) {
     }, [userAccessLevel])
 
     return (
-        <div className="sidebar-main-container pt-3">
-            <div className="row">
-                <div className="col-12">
-                    <img className="logo" src={logo} alt="Sidebar Logo" />
+        <div className={`sidebar-main-container pt-3 ${isCollapsed ? 'collapsed' : ''}`}>
+            <div className="row align-items-center mb-4">
+                <div className="col-12 d-flex justify-content-between align-items-center px-4">
+                    {!isCollapsed && <img className="logo" src={logo} alt="Sidebar Logo" />}
+                    <button className="btn toggle-btn" onClick={toggleSidebar}>
+                        <i className={`bi ${isCollapsed ? 'bi-list' : 'bi-chevron-left'}`}></i>
+                    </button>
                 </div>
 
-                <div className="col-12 mt-5">
-                    <div className="buttons-container">
+                <div className="col-12 mt-4">
+                    <div className="buttons-container px-2">
                         {visibleMenuItems.map((item) => (
-                            <Link to={item.path} className={`btn sidebar text-start pt-2 mb-2 ${activeButton === item.label ? 'active' : ''}`} key={item.label}>
-                                <span className="me-2">{item.icon}</span>
-                                {item.label}
+                            <Link to={item.path} className={`btn sidebar text-start pt-2 mb-2 ${activeButton === item.label ? 'active' : ''} ${isCollapsed ? 'collapsed' : ''}`} key={item.label} title={isCollapsed ? item.label : ''}>
+                                <span className={isCollapsed ? '' : 'me-2'}>{item.icon}</span>
+                                {!isCollapsed && <span>{item.label}</span>}
                             </Link>
                         ))}
                     </div>
