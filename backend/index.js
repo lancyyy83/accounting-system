@@ -14,6 +14,7 @@ import assetsRouter from './routes/assets.js'
 import reportsRouter from './routes/reports.js'
 import obrValidationRouter from './routes/obrValidation.js'
 import auditTrailRouter from './routes/auditTrail.js'
+import vendorRouter from './routes/vendor.js'
 
 dotenv.config()
 
@@ -35,7 +36,7 @@ app.use('/api/assets', assetsRouter)
 app.use('/api/reports', reportsRouter)
 app.use('/api/obr-validation', obrValidationRouter)
 app.use('/api/audit-trail', auditTrailRouter)
-
+app.use('/api/vendors', vendorRouter)
 app.listen(3001, '0.0.0.0', () => {
     const API_BASE_URL = 'http://localhost:3001/api'
     console.log('Server running on port 3001')
