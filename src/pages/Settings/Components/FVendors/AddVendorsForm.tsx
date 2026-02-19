@@ -1,8 +1,18 @@
 import { useState } from 'react'
 import SuccessModal from '../../../../components/SuccessModal'
 
+import type {
+    AccountGroupType,
+    VendorStatus,
+    PaymentTermType,
+} from './vendorTypes'
+import {
+    accountGroupOptions,
+    vendorStatusOptions,
+    paymentTermOptions,
+} from './vendorTypes'
+
 interface VendorFormData {
-    supplier_code: string
     company_name: string
     address: string
     tin: string
@@ -10,9 +20,9 @@ interface VendorFormData {
     phone_number: string
     fax_number: string
     email: string
-    terms: string
-    account_group: string
-    status: string
+    terms: PaymentTermType
+    account_group: AccountGroupType
+    status: VendorStatus
     tax_category: string
     is_active: boolean
 }
@@ -24,7 +34,6 @@ interface AddVendorFormProps {
 
 function AddVendorForm({ onSuccess, onCancel }: AddVendorFormProps) {
     const [formData, setFormData] = useState<VendorFormData>({
-        supplier_code: '',
         company_name: '',
         address: '',
         tin: '',
@@ -32,14 +41,14 @@ function AddVendorForm({ onSuccess, onCancel }: AddVendorFormProps) {
         phone_number: '',
         fax_number: '',
         email: '',
-        terms: '',
-        account_group: 'regular',
-        status: 'active',
+        terms: 'Net 30',
+        account_group: 'Regular',
+        status: 'Active',
         tax_category: '',
         is_active: true,
     })
 
-    const [errors, setErrors] = useState<Partial<VendorFormData>>({})
+    const [errors, setErrors] = useState<Partial<Record<keyof VendorFormData, string>>>({})
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [showSuccessModal, setShowSuccessModal] = useState(false)
 
@@ -54,7 +63,7 @@ function AddVendorForm({ onSuccess, onCancel }: AddVendorFormProps) {
     }
 
     const validateForm = (): boolean => {
-        const newErrors: Partial<VendorFormData> = {}
+        const newErrors: Partial<Record<keyof VendorFormData, string>> = {}
 
         if (!formData.company_name.trim()) newErrors.company_name = 'Company name is required'
         if (!formData.address.trim()) newErrors.address = 'Address is required'
@@ -64,7 +73,7 @@ function AddVendorForm({ onSuccess, onCancel }: AddVendorFormProps) {
         if (!formData.email.trim()) newErrors.email = 'Email address is required'
         else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email))
             newErrors.email = 'Please enter a valid email address'
-        if (!formData.terms.trim()) newErrors.terms = 'Terms is required'
+        if (!formData.terms) newErrors.terms = 'Terms is required'
         if (!formData.account_group) newErrors.account_group = 'Account group is required'
         if (!formData.tax_category) newErrors.tax_category = 'Tax category is required'
 
@@ -80,10 +89,13 @@ function AddVendorForm({ onSuccess, onCancel }: AddVendorFormProps) {
         setIsSubmitting(true)
 
         try {
-            console.log('Form data:', formData)
+            // TODO: call API to create vendor using formData
+            // const response = await fetch('/api/vendors', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(formData) })
+            // const data = await response.json()
+
+            // simulate success until API is ready
             setShowSuccessModal(true)
             setFormData({
-                supplier_code: '',
                 company_name: '',
                 address: '',
                 tin: '',
@@ -91,9 +103,9 @@ function AddVendorForm({ onSuccess, onCancel }: AddVendorFormProps) {
                 phone_number: '',
                 fax_number: '',
                 email: '',
-                terms: '',
-                account_group: 'regular',
-                status: 'active',
+                terms: 'Net 30',
+                account_group: 'Regular',
+                status: 'Active',
                 tax_category: '',
                 is_active: true,
             })
@@ -120,23 +132,7 @@ function AddVendorForm({ onSuccess, onCancel }: AddVendorFormProps) {
 
                             <form onSubmit={handleSubmit}>
                                 <div className="row">
-                                    {/* Supplier Code */}
-                                    <div className="col-md-6">
-                                        <div className="form-group">
-                                            <label htmlFor="supplier_code">Supplier Code</label>
-                                            <input
-                                                type="text"
-                                                id="supplier_code"
-                                                name="supplier_code"
-                                                className={`form-control ${errors.supplier_code ? 'error' : ''}`}
-                                                value={formData.supplier_code}
-                                                onChange={handleChange}
-                                                placeholder="Auto-generated"
-                                            />
-                                            {errors.supplier_code && <span className="error-message">{errors.supplier_code}</span>}
-                                        </div>
-                                    </div>
-
+                        
                                     {/* Company Name */}
                                     <div className="col-md-6">
                                         <div className="form-group">
@@ -299,8 +295,11 @@ function AddVendorForm({ onSuccess, onCancel }: AddVendorFormProps) {
                                                 value={formData.account_group}
                                                 onChange={handleChange}
                                             >
-                                                <option value="regular">Regular Supplier</option>
-                                                <option value="onetime">One-Time Supplier</option>
+                                                {accountGroupOptions.map((opt) => (
+                                                    <option key={opt} value={opt}>
+                                                        {opt === 'Regular' ? 'Regular Supplier' : 'One-Time Supplier'}
+                                                    </option>
+                                                ))}
                                             </select>
                                             {errors.account_group && <span className="error-message">{errors.account_group}</span>}
                                         </div>
@@ -318,12 +317,11 @@ function AddVendorForm({ onSuccess, onCancel }: AddVendorFormProps) {
                                                 onChange={handleChange}
                                             >
                                                 <option value="">Select terms</option>
-                                                <option value="cod">Cash on Delivery</option>
-                                                <option value="net15">Net 15</option>
-                                                <option value="net30">Net 30</option>
-                                                <option value="net60">Net 60</option>
-                                                <option value="net90">Net 90</option>
-                                                <option value="2/10net30">2/10 Net 30</option>
+                                                {paymentTermOptions.map((opt) => (
+                                                    <option key={opt} value={opt}>
+                                                        {opt}
+                                                    </option>
+                                                ))}
                                             </select>
                                             {errors.terms && <span className="error-message">{errors.terms}</span>}
                                         </div>
@@ -343,9 +341,11 @@ function AddVendorForm({ onSuccess, onCancel }: AddVendorFormProps) {
                                                 value={formData.status}
                                                 onChange={handleChange}
                                             >
-                                                <option value="active">Active</option>
-                                                <option value="block">Block</option>
-                                                <option value="onhold">On-Hold</option>
+                                                {vendorStatusOptions.map((opt) => (
+                                                    <option key={opt} value={opt}>
+                                                        {opt}
+                                                    </option>
+                                                ))}
                                             </select>
                                         </div>
                                     </div>

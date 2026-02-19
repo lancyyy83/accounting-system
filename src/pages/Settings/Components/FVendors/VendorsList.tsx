@@ -1,5 +1,11 @@
 import { useState, useEffect, useCallback } from 'react'
 
+import type {
+    AccountGroupType,
+    VendorStatus,
+    PaymentTermType,
+} from './vendorTypes'
+
 interface Vendor {
     vendor_id: number
     supplier_code: string
@@ -10,9 +16,9 @@ interface Vendor {
     phone_number: string
     fax_number: string
     email: string
-    terms: string
-    account_group: string
-    status: string
+    terms: PaymentTermType
+    account_group: AccountGroupType
+    status: VendorStatus
     tax_category: string
     is_active: boolean
     created_at: string
@@ -23,76 +29,6 @@ interface VendorsListProps {
     onRefresh?: boolean
 }
 
-const dummyVendors: Vendor[] = [
-    {
-        vendor_id: 1,
-        supplier_code: 'SUP001',
-        company_name: 'ABC Supplies Inc.',
-        address: '123 Business Street, Commerce City',
-        tin: '123-456-789-012',
-        contact_person: 'John Smith',
-        phone_number: '555-0101',
-        fax_number: '555-0102',
-        email: 'contact@abcsupplies.com',
-        terms: 'net30',
-        account_group: 'regular',
-        status: 'active',
-        tax_category: 'standard',
-        is_active: true,
-        created_at: '2024-01-15',
-    },
-    {
-        vendor_id: 2,
-        supplier_code: 'SUP002',
-        company_name: 'Global Trade Ltd.',
-        address: '456 Trade Avenue, Market Town',
-        tin: '234-567-890-123',
-        contact_person: 'Maria Garcia',
-        phone_number: '555-0201',
-        fax_number: '555-0202',
-        email: 'sales@globaltrade.com',
-        terms: 'net60',
-        account_group: 'regular',
-        status: 'active',
-        tax_category: 'standard',
-        is_active: true,
-        created_at: '2024-02-10',
-    },
-    {
-        vendor_id: 3,
-        supplier_code: 'SUP003',
-        company_name: 'Premium Materials Co.',
-        address: '789 Industrial Road, Tech Park',
-        tin: '345-678-901-234',
-        contact_person: 'Robert Chen',
-        phone_number: '555-0301',
-        fax_number: '555-0302',
-        email: 'info@premiummat.com',
-        terms: 'cod',
-        account_group: 'onetime',
-        status: 'onhold',
-        tax_category: 'reduced',
-        is_active: false,
-        created_at: '2024-01-20',
-    },
-    {
-        vendor_id: 4,
-        supplier_code: 'SUP004',
-        company_name: 'Express Logistics',
-        address: '321 Logistics Way, Shipping Hub',
-        tin: '456-789-012-345',
-        contact_person: 'Sarah Johnson',
-        phone_number: '555-0401',
-        fax_number: '555-0402',
-        email: 'orders@expresslog.com',
-        terms: 'net15',
-        account_group: 'regular',
-        status: 'block',
-        tax_category: 'standard',
-        is_active: false,
-        created_at: '2023-12-05',
-    },
-]
 
 function VendorsList({ onEdit, onRefresh }: VendorsListProps) {
     const [vendors, setVendors] = useState<Vendor[]>([])
@@ -102,9 +38,11 @@ function VendorsList({ onEdit, onRefresh }: VendorsListProps) {
     const fetchVendors = useCallback(async () => {
         try {
             setLoading(true)
-            // Simulate API delay
-            await new Promise((resolve) => setTimeout(resolve, 500))
-            setVendors(dummyVendors)
+            // TODO: replace with real API call
+            // const response = await fetch('/api/vendors')
+            // const data: Vendor[] = await response.json()
+            // setVendors(data)
+            setVendors([]) // placeholder until API implementation
             setError('')
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Failed to load vendors')
@@ -130,7 +68,7 @@ function VendorsList({ onEdit, onRefresh }: VendorsListProps) {
     }
 
     const getAccountGroupText = (group: string) => {
-        return group === 'regular' ? 'Regular Supplier' : 'One-Time Supplier'
+        return group === 'Regular' ? 'Regular Supplier' : 'One-Time Supplier'
     }
 
     if (loading) {

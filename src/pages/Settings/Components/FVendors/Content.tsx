@@ -1,6 +1,13 @@
 import { useState } from 'react'
 import AddVendorForm from './AddVendorsForm'
+import EditVendorsForm from './EditVendorsForm'
 import VendorsList from './VendorsList'
+
+import type {
+    AccountGroupType,
+    VendorStatus,
+    PaymentTermType,
+} from './vendorTypes'
 
 interface Vendor {
     vendor_id: number
@@ -12,9 +19,9 @@ interface Vendor {
     phone_number: string
     fax_number: string
     email: string
-    terms: string
-    account_group: string
-    status: string
+    terms: PaymentTermType
+    account_group: AccountGroupType
+    status: VendorStatus
     tax_category: string
     is_active: boolean
     created_at: string
@@ -26,7 +33,7 @@ function Content() {
     // PLEASE DON'T REMOVE THE FIRST TWO PARENT CONTAINERS. THEY ARE NEEDED FOR THE SCROLLING AND PADDING TO WORK PROPERLY. THANK YOU!
 
     const [viewMode, setViewMode] = useState<ViewMode>('list')
-    // const [selectedVendor, setSelectedVendor] = useState<Vendor | null>(null)
+    const [selectedVendor, setSelectedVendor] = useState<Vendor | null>(null)
     const [refreshList, setRefreshList] = useState(false)
 
     const handleAddVendor = () => {
@@ -34,7 +41,7 @@ function Content() {
     }
 
     const handleEditVendor = (_vendor?: Vendor) => {
-        // setSelectedVendor(_vendor)
+        if (_vendor) setSelectedVendor(_vendor)
         setViewMode('edit')
     }
 
@@ -63,6 +70,14 @@ function Content() {
             )}
 
             {viewMode === 'add' && <AddVendorForm onSuccess={handleSuccess} onCancel={handleCancel} />}
+
+            {viewMode === 'edit' && selectedVendor && (
+                <EditVendorsForm
+                    vendor={selectedVendor}
+                    onSuccess={handleSuccess}
+                    onCancel={handleCancel}
+                />
+            )}
         </div>
     )
 }
