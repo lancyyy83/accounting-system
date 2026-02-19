@@ -379,14 +379,19 @@ router.put('/:id/return-verification', async (req, res) => {
     const client = await pool.connect()
     try {
         const { id } = req.params
+        const { userId } = req.body
         await client.query('BEGIN')
         const updateQuery = `
             UPDATE jev_headers
-            SET status = 0, verified_by_id = NULL, verified_at = NULL
+            SET status = 0,
+                verified_by_id = NULL,
+                verified_at = NULL,
+                returned_by_id = $2,
+                returned_at = CURRENT_TIMESTAMP
             WHERE jev_id = $1
             RETURNING *
         `
-        const result = await client.query(updateQuery, [id])
+        const result = await client.query(updateQuery, [id, userId || null])
         await client.query('COMMIT')
         res.json({ success: true, message: 'JEV returned for verification', data: result.rows[0] })
     } catch (error) {

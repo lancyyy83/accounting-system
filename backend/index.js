@@ -13,6 +13,7 @@ import jevRouter from './routes/jev.js'
 import assetsRouter from './routes/assets.js'
 import reportsRouter from './routes/reports.js'
 import obrValidationRouter from './routes/obrValidation.js'
+import auditTrailRouter from './routes/auditTrail.js'
 
 dotenv.config()
 
@@ -33,6 +34,7 @@ app.use('/api/jev', jevRouter)
 app.use('/api/assets', assetsRouter)
 app.use('/api/reports', reportsRouter)
 app.use('/api/obr-validation', obrValidationRouter)
+app.use('/api/audit-trail', auditTrailRouter)
 
 app.listen(3001, '0.0.0.0', () => {
     const API_BASE_URL = 'http://localhost:3001/api'
