@@ -2615,14 +2615,15 @@ button:disabled {
 }
 .general-ledger-content .ledger-filter-grid {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 1.2rem;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
   align-items: end;
 }
 .general-ledger-content .ledger-filter-item {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
 }
 .general-ledger-content .ledger-filter-item label {
   font-size: 0.75rem;
@@ -2698,12 +2699,12 @@ button:disabled {
 }
 @media (max-width: 1200px) {
   .general-ledger-content .ledger-filter-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
   }
 }
-@media (max-width: 768px) {
+@media (max-width: 650px) {
   .general-ledger-content .ledger-filter-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: 1fr;
   }
 }
 .general-ledger-content .account-ledger-section {
