@@ -28,6 +28,7 @@ export const routeAccessConfig: RouteAccess[] = [
     { path: '/settings/audit-trail', allowedLevels: [0] },
     { path: '/settings/user-logs', allowedLevels: [0] },
     { path: '/settings/departments', allowedLevels: [0] },
+    { path: '/settings/vendors', allowedLevels: [0] },
 ]
 
 export const hasAccess = (path: string, userAccessLevel: number): boolean => {

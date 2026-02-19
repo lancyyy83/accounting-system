@@ -64,6 +64,12 @@ function Content() {
             action: 'Manage Departments',
             path: '/settings/departments',
         },
+                {
+            title: 'Vendors',
+            description: 'Manage vendor information and supplier details',
+            action: 'Manage Vendors',
+            path: '/settings/vendors',
+        },
     ]
 
     return (

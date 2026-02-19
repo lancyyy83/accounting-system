@@ -21,6 +21,7 @@ import AuditTrail from './pages/Settings/Components/FAuditTrail/AuditTrail'
 import UserLogs from './pages/Settings/Components/FUserLogs/UserLogs'
 import Departments from './pages/Settings/Components/FDepartments/Departments'
 import Liability from './pages/Liability/Liability'
+import Vendors from './pages/Settings/Components/FVendors/Vendors'
 
 function App() {
     return (
@@ -187,6 +188,14 @@ function App() {
                     element={
                         <ProtectedRoute>
                             <Departments />
+                        </ProtectedRoute>
+                    }
+                />
+                                <Route
+                    path="/settings/Vendors"
+                    element={
+                        <ProtectedRoute>
+                            <Vendors />
                         </ProtectedRoute>
                     }
                 />
