@@ -14,6 +14,7 @@ import assetsRouter from './routes/assets.js'
 import reportsRouter from './routes/reports.js'
 import obrValidationRouter from './routes/obrValidation.js'
 import auditTrailRouter from './routes/auditTrail.js'
+import exchangeRatesRouter from './routes/exchangeRates.js'
 import orgStructureRouter from './routes/orgStructure.js'
 import branchesRouter from './routes/branches.js'
 
@@ -37,6 +38,7 @@ app.use('/api/assets', assetsRouter)
 app.use('/api/reports', reportsRouter)
 app.use('/api/obr-validation', obrValidationRouter)
 app.use('/api/audit-trail', auditTrailRouter)
+app.use('/api/exchange-rates', exchangeRatesRouter)
 app.use('/api/org-structure', orgStructureRouter)
 app.use('/api/branches', branchesRouter)
 
