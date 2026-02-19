@@ -31,27 +31,7 @@ export const defaultAccessPolicy: AccessPolicy = {
     roles: {
         0: {
             label: 'Admin',
-            routes: [
-                '/dashboard',
-                '/budget-monitoring',
-                '/obligation-requests',
-                '/transaction-entry',
-                '/approval-queue',
-                '/asset-registry',
-                '/reports-gallery',
-                '/liabilities',
-                '/settings',
-                '/settings/general',
-                '/settings/charts',
-                '/settings/assets-depreciation',
-                '/settings/budget-control',
-                '/settings/work-flow',
-                '/settings/transaction-rules',
-                '/settings/user-management',
-                '/settings/audit-trail',
-                '/settings/user-logs',
-                '/settings/departments',
-            ],
+            routes: ['/dashboard', '/budget-monitoring', '/obligation-requests', '/transaction-entry', '/approval-queue', '/asset-registry', '/reports-gallery', '/liabilities', '/general-ledger', '/settings', '/settings/general', '/settings/charts', '/settings/assets-depreciation', '/settings/budget-control', '/settings/work-flow', '/settings/transaction-rules', '/settings/user-management', '/settings/audit-trail', '/settings/user-logs', '/settings/departments'],
             actions: {
                 approvalQueue: {
                     canMoveToFinal: true,
@@ -68,25 +48,7 @@ export const defaultAccessPolicy: AccessPolicy = {
         },
         1: {
             label: 'Approver',
-            routes: [
-                '/dashboard',
-                '/budget-monitoring',
-                '/approval-queue',
-                '/asset-registry',
-                '/reports-gallery',
-                '/liabilities',
-                '/settings',
-                '/settings/general',
-                '/settings/charts',
-                '/settings/assets-depreciation',
-                '/settings/budget-control',
-                '/settings/work-flow',
-                '/settings/transaction-rules',
-                '/settings/user-management',
-                '/settings/audit-trail',
-                '/settings/user-logs',
-                '/settings/departments',
-            ],
+            routes: ['/dashboard', '/budget-monitoring', '/approval-queue', '/asset-registry', '/reports-gallery', '/liabilities', '/settings', '/settings/general', '/settings/charts', '/settings/assets-depreciation', '/settings/budget-control', '/settings/work-flow', '/settings/transaction-rules', '/settings/user-management', '/settings/audit-trail', '/settings/user-logs', '/settings/departments', '/general-ledger'],
             actions: {
                 approvalQueue: {
                     canMoveToFinal: false,
@@ -103,14 +65,7 @@ export const defaultAccessPolicy: AccessPolicy = {
         },
         2: {
             label: 'Verifier',
-            routes: [
-                '/dashboard',
-                '/budget-monitoring',
-                '/approval-queue',
-                '/asset-registry',
-                '/reports-gallery',
-                '/liabilities',
-            ],
+            routes: ['/dashboard', '/budget-monitoring', '/approval-queue', '/asset-registry', '/reports-gallery', '/liabilities', '/general-ledger'],
             actions: {
                 approvalQueue: {
                     canMoveToFinal: true,
@@ -127,13 +82,7 @@ export const defaultAccessPolicy: AccessPolicy = {
         },
         3: {
             label: 'Encoder',
-            routes: [
-                '/dashboard',
-                '/asset-registry',
-                '/obligation-requests',
-                '/transaction-entry',
-                '/reports-gallery',
-            ],
+            routes: ['/dashboard', '/asset-registry', '/obligation-requests', '/transaction-entry', '/reports-gallery', '/general-ledger'],
             actions: {
                 approvalQueue: {
                     canMoveToFinal: false,
@@ -177,8 +126,16 @@ export const getAccessPolicy = (): AccessPolicy => {
 export const hasAccess = (path: string, userAccessLevel: number): boolean => {
     const policy = getAccessPolicy()
     const role = policy.roles?.[userAccessLevel]
-    if (role?.routes) {
-        return role.routes.includes(path)
+
+    // Check stored policy first
+    if (role?.routes && role.routes.includes(path)) {
+        return true
+    }
+
+    // Fallback to default policy (helpful when new routes are added before logout)
+    const defaultRole = defaultAccessPolicy.roles?.[userAccessLevel]
+    if (defaultRole?.routes && defaultRole.routes.includes(path)) {
+        return true
     }
 
     const route = routeAccessConfig.find((r) => r.path === path)

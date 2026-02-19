@@ -328,7 +328,7 @@ function Content() {
         }
     }
 
-    const handleRejectJev = async (jevId: string) => {
+    const handleRejectJev = async (jevId: string, rejectMsg: string) => {
         try {
             const userStr = localStorage.getItem('user')
             const user = userStr ? JSON.parse(userStr) : null
@@ -336,7 +336,7 @@ function Content() {
             await fetch(`${API_BASE_URL}/jev/${jevId}/reject`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ userId: user?.user_id }),
+                body: JSON.stringify({ userId: user?.user_id, rejectMsg }),
             })
 
             setSelectedJev(null)
@@ -348,12 +348,35 @@ function Content() {
         }
     }
 
+    const handleRejectObligation = async (obrId: string, rejectMsg: string) => {
+        try {
+            const userStr = localStorage.getItem('user')
+            const user = userStr ? JSON.parse(userStr) : null
+
+            await fetch(`${API_BASE_URL}/obligations/${obrId}/reject`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userId: user?.user_id, rejectMsg }),
+            })
+
+            setSelectedObligation(null)
+            await fetchObligations()
+            setShowSuccess(true)
+            setTimeout(() => setShowSuccess(false), 2500)
+        } catch (err) {
+            console.error('Obligation Rejection failed', err)
+        }
+    }
+
     const handleReturnForVerification = async (id: string, type: 'OBR' | 'JEV') => {
         try {
+            const userStr = localStorage.getItem('user')
+            const user = userStr ? JSON.parse(userStr) : null
             const endpoint = type === 'OBR' ? 'obligations' : 'jev'
             await fetch(`${API_BASE_URL}/${endpoint}/${id}/return-verification`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userId: user?.user_id }),
             })
 
             setSelectedObligation(null)
@@ -392,7 +415,7 @@ function Content() {
 
     return (
         <div className="approval-surface p-4">
-            <div className="approval-queue shadow-main p-4">
+            <div className="approval-queue shadow-main">
                 <div className="d-flex justify-content-between align-items-start mb-4">
                     <div>
                         <h5 className="mb-0 fw-bold">Approval Queue</h5>
@@ -410,7 +433,23 @@ function Content() {
 
                 {showSuccess && <SuccessModal isOpen={showSuccess} title="Success!" message={activeTab === 'pending' ? 'Items moved for final approval successfully' : 'Items approved successfully'} onClose={() => setShowSuccess(false)} />}
 
-                {selectedObligation && <ObligationDetailsModal selectedObligation={selectedObligation} setSelectedObligation={setSelectedObligation} activeTab={activeTab} handleReturnForVerification={handleReturnForVerification} handleMoveToFinal={handleMoveToFinal} handleApproveObligation={handleApproveObligation} getFundClusterDescription={getFundClusterDescription} getProgramProjectDescription={getProgramProjectDescription} getUacsDescription={getUacsDescription} canMoveToFinal={canMoveToFinal} canApproveFinal={canApproveFinal} canReturnForVerification={canReturnForVerification} />}
+                {selectedObligation && (
+                    <ObligationDetailsModal
+                        selectedObligation={selectedObligation}
+                        setSelectedObligation={setSelectedObligation}
+                        activeTab={activeTab}
+                        handleReturnForVerification={handleReturnForVerification}
+                        handleMoveToFinal={handleMoveToFinal}
+                        handleApproveObligation={handleApproveObligation}
+                        handleRejectObligation={handleRejectObligation}
+                        getFundClusterDescription={getFundClusterDescription}
+                        getProgramProjectDescription={getProgramProjectDescription}
+                        getUacsDescription={getUacsDescription}
+                        canMoveToFinal={canMoveToFinal}
+                        canApproveFinal={canApproveFinal}
+                        canReturnForVerification={canReturnForVerification}
+                    />
+                )}
 
                 {selectedJev && <JevDetailsModal selectedJev={selectedJev} setSelectedJev={setSelectedJev} activeTab={activeTab} handleReturnForVerification={handleReturnForVerification} handleMoveToFinal={handleMoveToFinal} handleApproveJev={handleApproveJev} handleRejectJev={handleRejectJev} canMoveToFinal={canMoveToFinal} canApproveFinal={canApproveFinal} canReject={canReject} canReturnForVerification={canReturnForVerification} />}
             </div>

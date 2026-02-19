@@ -147,10 +147,16 @@ router.get('/', async (req, res) => {
                 o.obr_id,
                 o.payee,
                 o.amount as obr_amount,
-                u.username as created_by
+                u1.username as created_by,
+                u2.username as verified_by,
+                u3.username as approved_by,
+                u4.username as rejected_by
             FROM jev_headers jh
             LEFT JOIN obligations o ON jh.obr_id = o.obr_id
-            LEFT JOIN users u ON jh.created_by_id = u.user_id
+            LEFT JOIN users u1 ON jh.created_by_id = u1.user_id
+            LEFT JOIN users u2 ON jh.verified_by_id = u2.user_id
+            LEFT JOIN users u3 ON jh.approved_by_id = u3.user_id
+            LEFT JOIN users u4 ON jh.rejected_by_id = u4.user_id
             ORDER BY jh.created_at DESC
         `
 
@@ -174,10 +180,16 @@ router.get('/:jevId', async (req, res) => {
                 o.obr_id,
                 o.payee,
                 o.amount as obr_amount,
-                u.username as created_by
+                u1.username as created_by,
+                u2.username as verified_by,
+                u3.username as approved_by,
+                u4.username as rejected_by
             FROM jev_headers jh
             LEFT JOIN obligations o ON jh.obr_id = o.obr_id
-            LEFT JOIN users u ON jh.created_by_id = u.user_id
+            LEFT JOIN users u1 ON jh.created_by_id = u1.user_id
+            LEFT JOIN users u2 ON jh.verified_by_id = u2.user_id
+            LEFT JOIN users u3 ON jh.approved_by_id = u3.user_id
+            LEFT JOIN users u4 ON jh.rejected_by_id = u4.user_id
             WHERE jh.jev_id = $1
         `
 
@@ -217,7 +229,7 @@ router.put('/:id/move-final', async (req, res) => {
         await client.query('BEGIN')
         const updateQuery = `
             UPDATE jev_headers
-            SET status = 1, verified_by_id = $2
+            SET status = 1, verified_by_id = $2, verified_at = CURRENT_TIMESTAMP
             WHERE jev_id = $1
             RETURNING *
         `
@@ -287,7 +299,7 @@ router.put('/:id/approve', async (req, res) => {
         // 3. Update JEV status to 3
         const updateQuery = `
             UPDATE jev_headers
-            SET status = 3, approved_by_id = $2
+            SET status = 3, approved_by_id = $2, approved_at = CURRENT_TIMESTAMP
             WHERE jev_id = $1
             RETURNING *
         `
@@ -309,7 +321,7 @@ router.put('/:id/reject', async (req, res) => {
     const client = await pool.connect()
     try {
         const { id } = req.params
-        const { userId } = req.body
+        const { userId, rejectMsg } = req.body
         await client.query('BEGIN')
 
         // 1. Get JEV info to check status and find OBR
@@ -345,11 +357,11 @@ router.put('/:id/reject', async (req, res) => {
         // 3. Update JEV status to 2 (Rejected)
         const updateJevQuery = `
             UPDATE jev_headers
-            SET status = 2, rejected_by_id = $2
+            SET status = 2, rejected_by_id = $2, rejected_at = CURRENT_TIMESTAMP, reject_msg = $3
             WHERE jev_id = $1
             RETURNING *
         `
-        const result = await client.query(updateJevQuery, [id, userId || null])
+        const result = await client.query(updateJevQuery, [id, userId || null, rejectMsg || null])
 
         await client.query('COMMIT')
         res.json({ success: true, message: 'JEV rejected successfully', data: result.rows[0] })
@@ -367,14 +379,19 @@ router.put('/:id/return-verification', async (req, res) => {
     const client = await pool.connect()
     try {
         const { id } = req.params
+        const { userId } = req.body
         await client.query('BEGIN')
         const updateQuery = `
             UPDATE jev_headers
-            SET status = 0, verified_by_id = NULL
+            SET status = 0,
+                verified_by_id = NULL,
+                verified_at = NULL,
+                returned_by_id = $2,
+                returned_at = CURRENT_TIMESTAMP
             WHERE jev_id = $1
             RETURNING *
         `
-        const result = await client.query(updateQuery, [id])
+        const result = await client.query(updateQuery, [id, userId || null])
         await client.query('COMMIT')
         res.json({ success: true, message: 'JEV returned for verification', data: result.rows[0] })
     } catch (error) {

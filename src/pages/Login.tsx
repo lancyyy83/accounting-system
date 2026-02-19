@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { API_BASE_URL } from '../config/api'
 
 function Login() {
@@ -69,7 +69,7 @@ function Login() {
             localStorage.setItem('isAuthenticated', 'true')
 
             try {
-                const accessResponse = await fetch('http://localhost:3001/api/users/access-policy')
+                const accessResponse = await fetch(`${API_BASE_URL}/users/access-policy`)
                 if (accessResponse.ok) {
                     const accessPolicy = await accessResponse.json()
                     localStorage.setItem('accessPolicy', JSON.stringify(accessPolicy))
@@ -120,6 +120,12 @@ function Login() {
                                         Login
                                     </button>
                                 </form>
+                                <div className="text-center mt-3">
+                                    <span className="text-muted small">Don't have an account? </span>
+                                    <Link to="/signup" className="text-decoration-none small fw-bold" style={{ color: '#6fab23' }}>
+                                        Sign up here
+                                    </Link>
+                                </div>
                             </div>
                         </div>
                     </div>

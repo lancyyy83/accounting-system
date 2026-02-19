@@ -1,7 +1,196 @@
+import { useEffect, useState } from 'react'
+import ObligationDetailsModal from './ObligationDetailsModal'
+import JevDetailsModal from './JevDetailsModal'
+import type { ObligationDetail } from '../../../Approval/types'
+import { parseUacsExcel, parseFundClusterExcel, parseProgramProjectExcel } from '../../../../utils/excelParser'
+import type { UacsOption, FundClusterOption, ProgramProjectOption } from '../../../../utils/excelParser'
+import uacsFile from '../../../../assets/List of Sub-Object Code - 20260208.xlsx'
+import fundClusterFile from '../../../../assets/List of Fund Cluster - 20260208.xlsx'
+import programProjectFile from '../../../../assets/List of Program_Project - 20260208.xlsx'
+import { API_BASE_URL } from '../../../../config/api'
+
+interface AuditLog {
+    id: number
+    timestamp: string
+    actor: string
+    transactionId: string
+    action: string
+}
+
 function Content() {
     // PLEASE DON'T REMOVE THE FIRST TWO PARENT CONTAINERS. THEY ARE NEEDED FOR THE SCROLLING AND PADDING TO WORK PROPERLY. THANK YOU!
+    const [logs, setLogs] = useState<AuditLog[]>([])
+    const [loading, setLoading] = useState(true)
+    const [error, setError] = useState('')
 
-    return <div></div>
+    // Excel data states
+    const [uacsOptions, setUacsOptions] = useState<UacsOption[]>([])
+    const [fundClusterOptions, setFundClusterOptions] = useState<FundClusterOption[]>([])
+    const [programProjectOptions, setProgramProjectOptions] = useState<ProgramProjectOption[]>([])
+
+    // States for modals
+    const [selectedObligation, setSelectedObligation] = useState<ObligationDetail | null>(null)
+    const [selectedJev, setSelectedJev] = useState<any | null>(null)
+    const [isFetchingDetail, setIsFetchingDetail] = useState(false)
+
+    useEffect(() => {
+        fetchLogs()
+        loadExcelData()
+    }, [])
+
+    const loadExcelData = async () => {
+        try {
+            const [uacsData, fundClusterData, programProjectData] = await Promise.all([
+                parseUacsExcel(uacsFile),
+                parseFundClusterExcel(fundClusterFile),
+                parseProgramProjectExcel(programProjectFile)
+            ])
+            setUacsOptions(uacsData)
+            setFundClusterOptions(fundClusterData)
+            setProgramProjectOptions(programProjectData)
+        } catch (err) {
+            console.error('Error loading excel data:', err)
+        }
+    }
+
+    const getUacsDescription = (uacsCode: string): string => {
+        const option = uacsOptions.find(o => o.value === uacsCode)
+        return option ? `${uacsCode} - ${option.label}` : uacsCode
+    }
+
+    const getFundClusterDescription = (code: string): string => {
+        const option = fundClusterOptions.find(o => o.value === code)
+        return option ? `${code} - ${option.label}` : code
+    }
+
+    const getProgramProjectDescription = (code: string): string => {
+        const option = programProjectOptions.find(o => o.value === code)
+        return option ? `${code} - ${option.label}` : code
+    }
+
+    const fetchLogs = async () => {
+        try {
+            setLoading(true)
+            const response = await fetch(`${API_BASE_URL}/audit-trail`)
+            if (!response.ok) throw new Error('Failed to fetch audit trail logs')
+            const data = await response.json()
+            setLogs(data)
+            setError('')
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'Failed to load audit trail logs')
+            console.error('Error fetching audit trail logs:', err)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const handleViewDetails = async (log: AuditLog) => {
+        try {
+            setIsFetchingDetail(true)
+            const isObr = log.action.toUpperCase().includes('OBR')
+            const endpoint = isObr ? `obligations/${log.transactionId}` : `jev/${log.transactionId}`
+            
+            const response = await fetch(`${API_BASE_URL}/${endpoint}`)
+            if (!response.ok) throw new Error('Failed to fetch details')
+            
+            const data = await response.json()
+            
+            if (isObr) {
+                setSelectedObligation(data)
+            } else {
+                setSelectedJev(data)
+            }
+        } catch (err) {
+            alert('Error fetching details: ' + (err instanceof Error ? err.message : 'Unknown error'))
+        } finally {
+            setIsFetchingDetail(false)
+        }
+    }
+
+    const formatTimestamp = (value: string) => {
+        if (!value) return ''
+        const date = new Date(value)
+        return Number.isNaN(date.getTime()) ? value : date.toLocaleString()
+    }
+
+    return (
+        <div className="settings-content-container p-4 bg-white">
+            <div className="settings-card p-4">
+                <div className="d-flex justify-content-between align-items-center mb-4">
+                    <h4 className="text bold mb-0">Audit Trail</h4>
+                    <button className="btn btn-outline-primary btn-sm" style={{ width: 'auto' }} onClick={fetchLogs}>
+                        <i className="bi bi-arrow-clockwise"></i> Refresh
+                    </button>
+                </div>
+
+                {loading ? (
+                    <div className="text-center py-5">
+                        <div className="spinner-border text-primary" role="status">
+                            <span className="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+                ) : error ? (
+                    <div className="alert alert-danger">{error}</div>
+                ) : logs.length === 0 ? (
+                    <div className="text-center py-5 text-muted">
+                        <p>No audit trail logs found</p>
+                    </div>
+                ) : (
+                    <div className="table-responsive">
+                        <table className="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>Actor</th>
+                                    <th>Transaction ID</th>
+                                    <th>Action</th>
+                                    <th className="text-center">Details</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {logs.map((log) => (
+                                    <tr key={log.id}>
+                                        <td>{formatTimestamp(log.timestamp)}</td>
+                                        <td>{log.actor}</td>
+                                        <td>{log.transactionId}</td>
+                                        <td>{log.action}</td>
+                                        <td className="text-center">
+                                            <button 
+                                                className="btn btn-outline-primary btn-sm rounded-circle d-inline-flex align-items-center justify-content-center" 
+                                                style={{ width: '32px', height: '32px' }}
+                                                onClick={() => handleViewDetails(log)}
+                                                disabled={isFetchingDetail}
+                                            >
+                                                <i className="bi bi-eye"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
+            </div>
+
+            {selectedObligation && (
+                <ObligationDetailsModal 
+                    selectedObligation={selectedObligation}
+                    setSelectedObligation={setSelectedObligation}
+                    getFundClusterDescription={getFundClusterDescription}
+                    getProgramProjectDescription={getProgramProjectDescription}
+                    getUacsDescription={getUacsDescription}
+                />
+            )}
+
+            {selectedJev && (
+                <JevDetailsModal 
+                    selectedJev={selectedJev}
+                    setSelectedJev={setSelectedJev}
+                    getUacsDescription={getUacsDescription}
+                />
+            )}
+        </div>
+    )
 }
 
 export default Content

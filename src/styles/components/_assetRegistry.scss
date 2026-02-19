@@ -189,3 +189,95 @@
         box-shadow: none;
     }
 }
+
+/* ============================= */
+/* ASSET REGISTRY ERROR MODAL */
+/* ============================= */
+
+.asset-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(2px);
+    z-index: 2000;
+}
+
+.asset-modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    width: 560px;
+    max-width: 90vw;
+
+    background: $white;
+    border-radius: 20px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.25);
+
+    z-index: 2100;
+    overflow: hidden;
+    animation: modalFadeIn 0.2s ease-out;
+}
+
+.asset-modal .modal-header-modern {
+    padding: 24px 28px 16px 28px;
+}
+
+.asset-modal .asset-modal-body {
+    padding: 0 28px 20px 28px;
+}
+
+.asset-modal .asset-modal-footer {
+    padding: 0 28px 24px 28px;
+}
+
+@keyframes modalFadeIn {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -45%);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%);
+    }
+}
+
+.error-message-box {
+    background: #fff5f5;
+    border: 1px solid #f5c2c7;
+    color: #842029;
+
+    padding: 16px 18px;
+    border-radius: 14px;
+
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    font-size: 15px;
+}
+
+.success-message-box {
+    background: #f0fff4;
+    border: 1px solid #badbcc;
+    color: #0f5132;
+
+    padding: 16px 18px;
+    border-radius: 14px;
+
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    font-size: 15px;
+}
+
+.asset-modal-footer .btn-primary-green {
+    height: 48px;
+    border-radius: 14px;
+    font-size: 15px;
+}

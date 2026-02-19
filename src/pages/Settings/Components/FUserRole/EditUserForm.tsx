@@ -14,6 +14,8 @@ interface User {
     designation: string
     status: number
     sex: string
+    company_id: string
+    phone_number: string
 }
 
 interface EditUserFormProps {
@@ -34,6 +36,8 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
         designation: user.designation,
         status: user.status.toString(),
         sex: user.sex,
+        company_id: user.company_id || '',
+        phone_number: user.phone_number || '',
         password: '',
         confirmPassword: '',
     })
@@ -54,6 +58,8 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
             designation: user.designation,
             status: user.status.toString(),
             sex: user.sex,
+            company_id: user.company_id || '',
+            phone_number: user.phone_number || '',
             password: '',
             confirmPassword: '',
         })
@@ -88,6 +94,8 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
         if (!formData.first_name.trim()) newErrors.first_name = 'First name is required'
         if (!formData.last_name.trim()) newErrors.last_name = 'Last name is required'
         if (!formData.birthdate) newErrors.birthdate = 'Birthdate is required'
+        if (!formData.company_id.trim()) newErrors.company_id = 'Company ID is required'
+        if (!formData.phone_number.trim()) newErrors.phone_number = 'Phone number is required'
         if (!formData.designation.trim()) newErrors.designation = 'Designation is required'
 
         // Validate password only if provided
@@ -229,6 +237,24 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
                         </div>
                     </div>
 
+                    {/* Company ID */}
+                    <div className="col-md-6">
+                        <div className="form-group">
+                            <label htmlFor="company_id">Company ID *</label>
+                            <input type="text" id="company_id" name="company_id" className={`form-control ${errors.company_id ? 'error' : ''}`} value={formData.company_id} onChange={handleChange} placeholder="Enter company ID" />
+                            {errors.company_id && <span className="error-message">{errors.company_id}</span>}
+                        </div>
+                    </div>
+
+                    {/* Phone Number */}
+                    <div className="col-md-6">
+                        <div className="form-group">
+                            <label htmlFor="phone_number">Phone Number *</label>
+                            <input type="text" id="phone_number" name="phone_number" className={`form-control ${errors.phone_number ? 'error' : ''}`} value={formData.phone_number} onChange={handleChange} placeholder="Enter phone number" />
+                            {errors.phone_number && <span className="error-message">{errors.phone_number}</span>}
+                        </div>
+                    </div>
+
                     {/* Designation */}
                     <div className="col-md-6">
                         <div className="form-group">
@@ -257,6 +283,7 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
                             <label htmlFor="status">Status *</label>
                             <select id="status" name="status" className="form-control" value={formData.status} onChange={handleChange}>
                                 <option value="1">Active</option>
+                                <option value="2">Pending Approval</option>
                                 <option value="0">Inactive</option>
                             </select>
                         </div>

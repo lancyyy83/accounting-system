@@ -10,26 +10,39 @@ function SuccessModal({ isOpen, onClose, title, message }: SuccessModalProps) {
 
     return (
         <>
-            <div className="modal-backdrop fade show" onClick={onClose}></div>
-            <div className="modal fade show d-block" tabIndex={-1}>
-                <div className="modal-dialog modal-dialog-centered">
-                    <div className="modal-content">
-                        <div className="modal-header border-0">
-                            <h5 className="modal-title text bold">{title}</h5>
-                            <button type="button" className="btn-close" onClick={onClose}></button>
-                        </div>
-                        <div className="modal-body text-center py-4">
-                            <div className="success-icon mb-3">
-                                <i className="bi bi-check-circle-fill text-success" style={{ fontSize: '4rem' }}></i>
-                            </div>
-                            <p className="mb-0">{message}</p>
-                        </div>
-                        <div className="modal-footer border-0">
-                            <button type="button" className="btn btn-primary" onClick={onClose}>
-                                OK
-                            </button>
+            <div className="asset-modal-backdrop" onClick={onClose}></div>
+
+            <div className="asset-modal">
+                <div className="modal-header-modern">
+                    <div>
+                        <div className="modal-title text-success">{title}</div>
+                        <div className="modal-subtitle">
+                            Operation completed successfully.
                         </div>
                     </div>
+
+                    <button
+                        className="btn-close-modern"
+                        onClick={onClose}
+                    >
+                        ✕
+                    </button>
+                </div>
+
+                <div className="asset-modal-body">
+                    <div className="success-message-box">
+                        <i className="bi bi-check-circle-fill text-success"></i>
+                        {message}
+                    </div>
+                </div>
+
+                <div className="asset-modal-footer">
+                    <button
+                        className="btn-primary-green w-100"
+                        onClick={onClose}
+                    >
+                        Close
+                    </button>
                 </div>
             </div>
         </>

@@ -223,5 +223,64 @@ router.post('/generate', async (req, res) => {
         res.status(500).json({ error: error.message })
     }
 })
+// Get General Ledger data
+router.get('/general-ledger', async (req, res) => {
+    try {
+        const { fundId, deptId, accountCode, startDate, endDate } = req.query
 
+        let query = `
+            SELECT 
+                jh.jev_id,
+                jh.jev_date,
+                o.payee,
+                o.purpose,
+                f.fund_name,
+                d.dept_name,
+                op.uacs_code,
+                op.particulars as account_name,
+                jl.debit,
+                jl.credit,
+                jl.credit_status
+            FROM jev_headers jh
+            JOIN jev_lines jl ON jh.jev_id = jl.jev_id
+            JOIN obligations o ON jh.obr_id = o.obr_id
+            JOIN obligation_particulars op ON o.obr_id = op.obr_id
+            JOIN departments d ON o.dept_id = d.dept_id
+            LEFT JOIN budget_alotments ba ON o.budget_alotment_id = ba.id
+            LEFT JOIN funds f ON ba.fund_id = f.fund_id
+            WHERE jh.status = 3
+        `
+
+        const params = []
+        let paramCount = 1
+
+        if (fundId) {
+            query += ` AND ba.fund_id = $${paramCount++}`
+            params.push(fundId)
+        }
+
+        if (deptId) {
+            query += ` AND o.dept_id = $${paramCount++}`
+            params.push(deptId)
+        }
+
+        if (accountCode) {
+            query += ` AND op.uacs_code = $${paramCount++}`
+            params.push(accountCode)
+        }
+
+        if (startDate && endDate) {
+            query += ` AND jh.jev_date BETWEEN $${paramCount++} AND $${paramCount++}`
+            params.push(startDate, endDate)
+        }
+
+        query += ` ORDER BY op.uacs_code ASC, jh.jev_date ASC, jh.jev_id ASC`
+
+        const result = await pool.query(query, params)
+        res.json(result.rows)
+    } catch (error) {
+        console.error('Error fetching general ledger:', error)
+        res.status(500).json({ error: error.message })
+    }
+})
 export default router

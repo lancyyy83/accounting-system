@@ -39,6 +39,7 @@ initDb()
 // Get registered assets for Master List
 router.get('/', async (req, res) => {
     try {
+        const { fundId, deptId } = req.query
         const query = `
             SELECT 
                 a.*, 
@@ -51,14 +52,21 @@ router.get('/', async (req, res) => {
                 o.amount as obr_amount,
                 o.status as obr_status,
                 ad.salvage_value,
-                ad.year as depreciation_year
+                ad.year as depreciation_year,
+                f.fund_name,
+                d.dept_name
             FROM assets a
             LEFT JOIN jev_headers jh ON a.jev_id = jh.jev_id
             LEFT JOIN obligations o ON jh.obr_id = o.obr_id
+            LEFT JOIN departments d ON o.dept_id = d.dept_id
+            LEFT JOIN budget_alotments ba ON o.id = ba.id
+            LEFT JOIN funds f ON ba.fund_id = f.fund_id
             LEFT JOIN asset_depreciation ad ON a.depreciation_id = ad.depreciation_id
+            WHERE ($1::INT IS NULL OR ba.fund_id = $1)
+              AND ($2::VARCHAR IS NULL OR o.dept_id = $2)
             ORDER BY a.asset_id DESC
         `
-        const result = await pool.query(query)
+        const result = await pool.query(query, [fundId || null, deptId || null])
         res.json(result.rows)
     } catch (error) {
         console.error('Error fetching assets:', error)
