@@ -12,6 +12,8 @@ interface User {
     designation: string
     status: number
     sex: string
+    company_id: string
+    phone_number: string
     created_at: string
 }
 

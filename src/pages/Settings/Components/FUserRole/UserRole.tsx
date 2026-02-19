@@ -12,7 +12,7 @@ function UserRole() {
                     <div className="col-auto p-0">
                         <Sidebar activeButton="Settings"></Sidebar>
                     </div>
-                    <div className="col-10 h-100">
+                    <div className="col h-100">
                         <div className="scroller h-100">
                             <Nav></Nav>
                             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.3 }}>
