@@ -48,6 +48,10 @@ function ObligationDetailsModal({ viewingItem, onClose, onViewJev }: ObligationD
                                                     <div className="fw-medium">{viewingItem.fund_name || '—'}</div>
                                                 </div>
                                                 <div className="col-md-6">
+                                                    <label className="form-label text-muted small">Branch</label>
+                                                    <div className="fw-medium">{viewingItem.branch_name || '—'}</div>
+                                                </div>
+                                                <div className="col-md-6">
                                                     <label className="form-label text-muted small">Department</label>
                                                     <div className="fw-medium">{viewingItem.dept_name || '—'}</div>
                                                 </div>

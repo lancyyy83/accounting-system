@@ -32,6 +32,11 @@ interface Fund {
     budget: number
 }
 
+interface Branch {
+    branch_id: string
+    branch_name: string
+}
+
 interface BudgetAllocation {
     id: number
     fund_id: number
@@ -51,6 +56,8 @@ function Content() {
     const canCreateObr = permissions?.obligationRequest?.canCreate ?? false
     const [departments, setDepartments] = useState<Department[]>([])
     const [funds, setFunds] = useState<Fund[]>([])
+    const [branches, setBranches] = useState<Branch[]>([])
+    const [selectedBranchId, setSelectedBranchId] = useState('')
     const [selectedAllocation, setSelectedAllocation] = useState<BudgetAllocation | null>(null)
     const [budgetUsage, setBudgetUsage] = useState<BudgetUsage | null>(null)
     const [uacsOptions, setUacsOptions] = useState<UacsOption[]>([])
@@ -96,13 +103,43 @@ function Content() {
     const [errors, setErrors] = useState<any>({})
 
     useEffect(() => {
-        fetchFunds()
+        fetchBranches()
         fetchDepartments()
         loadExcelData()
         fetchNextObrNumber()
         fetchValidationSettings()
         fetchSignatories()
     }, [])
+
+    useEffect(() => {
+        if (selectedBranchId) {
+            fetchFundsByBranch()
+            setFormData((prev) => ({ ...prev, fund_id: '' }))
+        } else {
+            setFunds([])
+            setFormData((prev) => ({ ...prev, fund_id: '' }))
+        }
+    }, [selectedBranchId])
+
+    const fetchBranches = async () => {
+        try {
+            const response = await fetch(`${API_BASE_URL}/branches`)
+            const data = await response.json()
+            setBranches(data)
+        } catch (error) {
+            console.error('Error fetching branches:', error)
+        }
+    }
+
+    const fetchFundsByBranch = async () => {
+        try {
+            const response = await fetch(`${API_BASE_URL}/branches/${selectedBranchId}/funds`)
+            const data = await response.json()
+            setFunds(data)
+        } catch (error) {
+            console.error('Error fetching funds by branch:', error)
+        }
+    }
 
     const fetchSignatories = async () => {
         try {
@@ -136,6 +173,9 @@ function Content() {
         // Fetch departments filtered by selected fund
         if (formData.fund_id) {
             fetchDepartmentsByFund()
+        } else {
+            setDepartments([])
+            setFormData((prev) => ({ ...prev, dept_id: '' }))
         }
     }, [formData.fund_id])
 
@@ -186,16 +226,6 @@ function Content() {
             setDepartments(data)
         } catch (error) {
             console.error('Error fetching departments by fund:', error)
-        }
-    }
-
-    const fetchFunds = async () => {
-        try {
-            const response = await fetch(`${API_BASE_URL}/funds`)
-            const data = await response.json()
-            setFunds(data)
-        } catch (error) {
-            console.error('Error fetching funds:', error)
         }
     }
 
@@ -308,6 +338,7 @@ function Content() {
 
     const resetForm = () => {
         setFormData(initialFormData)
+        setSelectedBranchId('')
         setLineItems([{ id: 1, particulars: '', uacsCode: '', description: '', amount: 0 }])
         setSelectedAllocation(null)
         fetchNextObrNumber()
@@ -316,6 +347,7 @@ function Content() {
     const handleGeneratePdf = () => {
         const selectedFund = funds.find((f) => f.fund_id === Number(formData.fund_id))
         const selectedDept = departments.find((d) => d.dept_id === formData.dept_id)
+        const selectedBranch = branches.find((b) => b.branch_id === selectedBranchId)
 
         const pdfData = {
             obrId: formData.obrNumber,
@@ -323,6 +355,7 @@ function Content() {
             payee: formData.payee,
             address: formData.address,
             fundName: selectedFund?.fund_name || '',
+            branchName: selectedBranch?.branch_name || '',
             departmentName: selectedDept?.dept_name || '',
             fundClusterCode: formData.fundClusterCode,
             mfoPayCode: formData.mfoPayCode,
@@ -537,7 +570,7 @@ function Content() {
                         </h6>
 
                         <div className="row g-3">
-                            <div className="col-md-4">
+                            <div className="col-md-3">
                                 <div className="form-group-modern">
                                     <label className="form-label-modern">
                                         <i className="bi bi-calendar3 me-2"></i>
@@ -546,13 +579,29 @@ function Content() {
                                     <input type="date" name="date" className={`form-control ${errors.date ? 'is-invalid' : ''}`} value={formData.date} onChange={handleInputChange} required />
                                 </div>
                             </div>
-                            <div className="col-md-4">
+                            <div className="col-md-3">
+                                <div className="form-group-modern">
+                                    <label className="form-label-modern">
+                                        <i className="bi bi-geo me-2"></i>
+                                        Branch <span className="required-asterisk">*</span>
+                                    </label>
+                                    <select className="form-control" value={selectedBranchId} onChange={(e) => setSelectedBranchId(e.target.value)}>
+                                        <option value="">Select Branch</option>
+                                        {branches.map((branch) => (
+                                            <option key={branch.branch_id} value={branch.branch_id}>
+                                                {branch.branch_name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                            </div>
+                            <div className="col-md-3">
                                 <div className="form-group-modern">
                                     <label className="form-label-modern">
                                         <i className="bi bi-wallet2 me-2"></i>
                                         Fund {isRuleEnabled('fund_required', true) && <span className="required-asterisk">*</span>}
                                     </label>
-                                    <select name="fund_id" className={`form-control ${errors.fund_id ? 'is-invalid border border-danger' : ''}`} value={formData.fund_id} onChange={handleInputChange} required>
+                                    <select name="fund_id" className={`form-control ${errors.fund_id ? 'is-invalid border border-danger' : ''}`} value={formData.fund_id} onChange={handleInputChange} required disabled={!selectedBranchId}>
                                         <option value="">Select Fund</option>
                                         {funds.map((fund) => (
                                             <option key={fund.fund_id} value={fund.fund_id}>
@@ -562,13 +611,13 @@ function Content() {
                                     </select>
                                 </div>
                             </div>
-                            <div className="col-md-4">
+                            <div className="col-md-3">
                                 <div className="form-group-modern">
                                     <label className="form-label-modern">
                                         <i className="bi bi-building me-2"></i>
                                         Department {isRuleEnabled('dept_required', true) && <span className="required-asterisk">*</span>}
                                     </label>
-                                    <select name="dept_id" className={`form-control ${errors.dept_id ? 'is-invalid border border-danger' : ''}`} value={formData.dept_id} onChange={handleInputChange} required>
+                                    <select name="dept_id" className={`form-control ${errors.dept_id ? 'is-invalid border border-danger' : ''}`} value={formData.dept_id} onChange={handleInputChange} required disabled={!formData.fund_id}>
                                         <option value="">Select Department</option>
                                         {departments.map((dept) => (
                                             <option key={dept.dept_id} value={dept.dept_id}>

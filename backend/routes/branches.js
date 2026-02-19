@@ -81,4 +81,21 @@ router.delete('/:id', async (req, res) => {
     }
 })
 
+// Get funds by branch
+router.get('/:id/funds', async (req, res) => {
+    const { id } = req.params
+    try {
+        const query = `
+            SELECT * FROM public.funds 
+            WHERE branch_id = $1 
+            ORDER BY fund_name ASC
+        `
+        const result = await pool.query(query, [id])
+        res.json(result.rows)
+    } catch (err) {
+        console.error('Error fetching funds by branch:', err)
+        res.status(500).json({ error: 'Database error', details: err.message })
+    }
+})
+
 export default router

@@ -192,6 +192,7 @@ router.get('/expenses/:id', async (req, res) => {
                 ba.allocated_amount,
                 ba.fund_id,
                 f.fund_name,
+                b.branch_name,
                 u1.username as created_by,
                 u1.first_name,
                 u1.last_name,
@@ -205,6 +206,7 @@ router.get('/expenses/:id', async (req, res) => {
             LEFT JOIN departments d ON o.dept_id = d.dept_id
             LEFT JOIN budget_alotments ba ON o.budget_alotment_id = ba.id
             LEFT JOIN funds f ON ba.fund_id = f.fund_id
+            LEFT JOIN branches b ON f.branch_id = b.branch_id
             LEFT JOIN users u1 ON o.created_by_id = u1.user_id
             LEFT JOIN users u2 ON o.verified_by_id = u2.user_id
             LEFT JOIN users u3 ON o.approved_by_id = u3.user_id

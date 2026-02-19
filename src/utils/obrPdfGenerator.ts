@@ -15,6 +15,7 @@ interface ObrData {
     payee: string
     address: string
     fundName: string
+    branchName: string
     departmentName: string
     fundClusterCode: string
     mfoPayCode: string
@@ -92,6 +93,11 @@ export const generateObrPdf = (data: ObrData) => {
     doc.text('Department:', marginLeft, yPos)
     doc.setFont('helvetica', 'normal')
     doc.text(data.departmentName || '', marginLeft + 30, yPos)
+
+    doc.setFont('helvetica', 'bold')
+    doc.text('Branch:', pageWidth / 2, yPos)
+    doc.setFont('helvetica', 'normal')
+    doc.text(data.branchName || '', pageWidth / 2 + 15, yPos)
 
     yPos += 5
     doc.setFont('helvetica', 'bold')

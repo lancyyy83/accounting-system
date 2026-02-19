@@ -55,6 +55,10 @@ const ObligationDetailsModal: React.FC<ObligationDetailsModalProps> = ({
                                                     <div className="fw-medium">{selectedObligation.fund_name}</div>
                                                 </div>
                                                 <div className="col-md-6">
+                                                    <label className="form-label text-muted small">Branch</label>
+                                                    <div className="fw-medium">{selectedObligation.branch_name || '—'}</div>
+                                                </div>
+                                                <div className="col-md-6">
                                                     <label className="form-label text-muted small">Department</label>
                                                     <div className="fw-medium">{selectedObligation.dept_name}</div>
                                                 </div>
