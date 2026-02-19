@@ -353,7 +353,7 @@ function Content() {
             const userStr = localStorage.getItem('user')
             const user = userStr ? JSON.parse(userStr) : null
 
-            await fetch(`http://localhost:3001/api/obligations/${obrId}/reject`, {
+            await fetch(`${API_BASE_URL}/obligations/${obrId}/reject`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ userId: user?.user_id, rejectMsg }),

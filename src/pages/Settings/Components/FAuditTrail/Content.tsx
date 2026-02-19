@@ -7,6 +7,7 @@ import type { UacsOption, FundClusterOption, ProgramProjectOption } from '../../
 import uacsFile from '../../../../assets/List of Sub-Object Code - 20260208.xlsx'
 import fundClusterFile from '../../../../assets/List of Fund Cluster - 20260208.xlsx'
 import programProjectFile from '../../../../assets/List of Program_Project - 20260208.xlsx'
+import { API_BASE_URL } from '../../../../config/api'
 
 interface AuditLog {
     id: number
@@ -70,7 +71,7 @@ function Content() {
     const fetchLogs = async () => {
         try {
             setLoading(true)
-            const response = await fetch('http://localhost:3001/api/audit-trail')
+            const response = await fetch(`${API_BASE_URL}/audit-trail`)
             if (!response.ok) throw new Error('Failed to fetch audit trail logs')
             const data = await response.json()
             setLogs(data)
@@ -89,7 +90,7 @@ function Content() {
             const isObr = log.action.toUpperCase().includes('OBR')
             const endpoint = isObr ? `obligations/${log.transactionId}` : `jev/${log.transactionId}`
             
-            const response = await fetch(`http://localhost:3001/api/${endpoint}`)
+            const response = await fetch(`${API_BASE_URL}/${endpoint}`)
             if (!response.ok) throw new Error('Failed to fetch details')
             
             const data = await response.json()
