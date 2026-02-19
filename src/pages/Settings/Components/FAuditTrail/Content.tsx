@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import ObligationDetailsModal from './ObligationDetailsModal'
 import JevDetailsModal from './JevDetailsModal'
 import type { ObligationDetail } from '../../../Approval/types'
@@ -19,6 +20,7 @@ interface AuditLog {
 
 function Content() {
     // PLEASE DON'T REMOVE THE FIRST TWO PARENT CONTAINERS. THEY ARE NEEDED FOR THE SCROLLING AND PADDING TO WORK PROPERLY. THANK YOU!
+    const location = useLocation()
     const [logs, setLogs] = useState<AuditLog[]>([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
@@ -34,17 +36,28 @@ function Content() {
     const [isFetchingDetail, setIsFetchingDetail] = useState(false)
 
     useEffect(() => {
-        fetchLogs()
-        loadExcelData()
+        const initialize = async () => {
+            await Promise.all([fetchLogs(), loadExcelData()])
+        }
+        initialize()
     }, [])
+
+    useEffect(() => {
+        if (location.state?.auditId && !loading && uacsOptions.length > 0) {
+            const { auditId, action } = location.state
+            handleViewDetails({
+                transactionId: auditId,
+                action: action || '',
+            } as AuditLog)
+
+            // Clear location state to prevent modal from re-opening
+            window.history.replaceState({}, document.title)
+        }
+    }, [location.state, loading, uacsOptions])
 
     const loadExcelData = async () => {
         try {
-            const [uacsData, fundClusterData, programProjectData] = await Promise.all([
-                parseUacsExcel(uacsFile),
-                parseFundClusterExcel(fundClusterFile),
-                parseProgramProjectExcel(programProjectFile)
-            ])
+            const [uacsData, fundClusterData, programProjectData] = await Promise.all([parseUacsExcel(uacsFile), parseFundClusterExcel(fundClusterFile), parseProgramProjectExcel(programProjectFile)])
             setUacsOptions(uacsData)
             setFundClusterOptions(fundClusterData)
             setProgramProjectOptions(programProjectData)
@@ -54,17 +67,17 @@ function Content() {
     }
 
     const getUacsDescription = (uacsCode: string): string => {
-        const option = uacsOptions.find(o => o.value === uacsCode)
+        const option = uacsOptions.find((o) => o.value === uacsCode)
         return option ? `${uacsCode} - ${option.label}` : uacsCode
     }
 
     const getFundClusterDescription = (code: string): string => {
-        const option = fundClusterOptions.find(o => o.value === code)
+        const option = fundClusterOptions.find((o) => o.value === code)
         return option ? `${code} - ${option.label}` : code
     }
 
     const getProgramProjectDescription = (code: string): string => {
-        const option = programProjectOptions.find(o => o.value === code)
+        const option = programProjectOptions.find((o) => o.value === code)
         return option ? `${code} - ${option.label}` : code
     }
 
@@ -89,12 +102,12 @@ function Content() {
             setIsFetchingDetail(true)
             const isObr = log.action.toUpperCase().includes('OBR')
             const endpoint = isObr ? `obligations/${log.transactionId}` : `jev/${log.transactionId}`
-            
+
             const response = await fetch(`${API_BASE_URL}/${endpoint}`)
             if (!response.ok) throw new Error('Failed to fetch details')
-            
+
             const data = await response.json()
-            
+
             if (isObr) {
                 setSelectedObligation(data)
             } else {
@@ -155,12 +168,7 @@ function Content() {
                                         <td>{log.transactionId}</td>
                                         <td>{log.action}</td>
                                         <td className="text-center">
-                                            <button 
-                                                className="btn btn-outline-primary btn-sm rounded-circle d-inline-flex align-items-center justify-content-center" 
-                                                style={{ width: '32px', height: '32px' }}
-                                                onClick={() => handleViewDetails(log)}
-                                                disabled={isFetchingDetail}
-                                            >
+                                            <button className="btn btn-outline-primary btn-sm rounded-circle d-inline-flex align-items-center justify-content-center" style={{ width: '32px', height: '32px' }} onClick={() => handleViewDetails(log)} disabled={isFetchingDetail}>
                                                 <i className="bi bi-eye"></i>
                                             </button>
                                         </td>
@@ -172,23 +180,9 @@ function Content() {
                 )}
             </div>
 
-            {selectedObligation && (
-                <ObligationDetailsModal 
-                    selectedObligation={selectedObligation}
-                    setSelectedObligation={setSelectedObligation}
-                    getFundClusterDescription={getFundClusterDescription}
-                    getProgramProjectDescription={getProgramProjectDescription}
-                    getUacsDescription={getUacsDescription}
-                />
-            )}
+            {selectedObligation && <ObligationDetailsModal selectedObligation={selectedObligation} setSelectedObligation={setSelectedObligation} getFundClusterDescription={getFundClusterDescription} getProgramProjectDescription={getProgramProjectDescription} getUacsDescription={getUacsDescription} />}
 
-            {selectedJev && (
-                <JevDetailsModal 
-                    selectedJev={selectedJev}
-                    setSelectedJev={setSelectedJev}
-                    getUacsDescription={getUacsDescription}
-                />
-            )}
+            {selectedJev && <JevDetailsModal selectedJev={selectedJev} setSelectedJev={setSelectedJev} getUacsDescription={getUacsDescription} />}
         </div>
     )
 }

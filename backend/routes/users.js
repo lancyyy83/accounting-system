@@ -110,6 +110,9 @@ router.post('/login', async (req, res) => {
         }
 
         // Check if account is active (status must be 1)
+        if (Number(user.status) === 2) {
+            return res.status(403).json({ error: 'Account is pending approval. Please wait for an administrator to approve your request.' })
+        }
         if (Number(user.status) !== 1) {
             return res.status(403).json({ error: 'Account is inactive. Please contact your administrator.' })
         }

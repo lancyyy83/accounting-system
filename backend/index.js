@@ -15,6 +15,8 @@ import reportsRouter from './routes/reports.js'
 import obrValidationRouter from './routes/obrValidation.js'
 import auditTrailRouter from './routes/auditTrail.js'
 import exchangeRatesRouter from './routes/exchangeRates.js'
+import orgStructureRouter from './routes/orgStructure.js'
+import branchesRouter from './routes/branches.js'
 
 dotenv.config()
 
@@ -37,6 +39,8 @@ app.use('/api/reports', reportsRouter)
 app.use('/api/obr-validation', obrValidationRouter)
 app.use('/api/audit-trail', auditTrailRouter)
 app.use('/api/exchange-rates', exchangeRatesRouter)
+app.use('/api/org-structure', orgStructureRouter)
+app.use('/api/branches', branchesRouter)
 
 app.listen(3001, '0.0.0.0', () => {
     const API_BASE_URL = 'http://localhost:3001/api'

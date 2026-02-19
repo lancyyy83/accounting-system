@@ -42,7 +42,7 @@ function Content() {
         },
         {
             title: 'User & Role Management',
-            description: 'Agency profile, fiscal year, currency, and system behavior.',
+            description: 'Manage users, roles, and permissions within the system.',
             action: 'Manage Users',
             path: '/settings/user-management',
         },
@@ -59,9 +59,9 @@ function Content() {
             path: '/settings/user-logs',
         },
         {
-            title: 'Departments',
-            description: 'Manage agency departments and organizational units',
-            action: 'Manage Departments',
+            title: 'Organizational Management',
+            description: 'Manage agency departments, units, and hierarchical structure',
+            action: 'Manage Organization',
             path: '/settings/departments',
         },
     ]

@@ -64,6 +64,11 @@ function Content() {
     const [lineItemErrors, setLineItemErrors] = useState<{ [key: number]: boolean }>({})
     const [showValidationModal, setShowValidationModal] = useState(false)
     const [validationSettings, setValidationSettings] = useState<any[]>([])
+    const [signatories, setSignatories] = useState<{
+        requestingHead?: string
+        budgetOfficer?: string
+        accountant?: string
+    }>({})
 
     const formatCurrency = (value: number | string) => {
         return Number(value || 0).toLocaleString('en-PH', {
@@ -96,7 +101,26 @@ function Content() {
         loadExcelData()
         fetchNextObrNumber()
         fetchValidationSettings()
+        fetchSignatories()
     }, [])
+
+    const fetchSignatories = async () => {
+        try {
+            const response = await fetch(`${API_BASE_URL}/org-structure/members`)
+            if (response.ok) {
+                const members = await response.json()
+                const sigs: any = {}
+                members.forEach((m: any) => {
+                    if (m.signatory_role === 'requesting_head') sigs.requestingHead = m.full_name
+                    if (m.signatory_role === 'budget_officer') sigs.budgetOfficer = m.full_name
+                    if (m.signatory_role === 'accountant') sigs.accountant = m.full_name
+                })
+                setSignatories(sigs)
+            }
+        } catch (error) {
+            console.error('Error fetching signatories:', error)
+        }
+    }
 
     const fetchValidationSettings = async () => {
         try {
@@ -306,6 +330,7 @@ function Content() {
             purpose: formData.purpose,
             lineItems: lineItems,
             totalAmount: totalAmount,
+            signatories: signatories,
         }
 
         generateObrPdf(pdfData)

@@ -7,6 +7,12 @@ interface Fund {
     fund_name: string
     fund_type: string
     total_budget_amount: number
+    branch_id?: string
+}
+
+interface Branch {
+    branch_id: string
+    branch_name: string
 }
 
 interface EditFundFormProps {
@@ -20,8 +26,10 @@ function EditFundForm({ fund, onSuccess, onCancel }: EditFundFormProps) {
         fund_name: fund.fund_name,
         fund_type: fund.fund_type || 'Operation',
         total_budget_amount: fund.total_budget_amount.toString(),
+        branch_id: fund.branch_id || '',
     })
 
+    const [branches, setBranches] = useState<Branch[]>([])
     const [existingAllocations, setExistingAllocations] = useState<any[]>([])
     const [errors, setErrors] = useState<Partial<typeof formData>>({})
     const [isSubmitting, setIsSubmitting] = useState(false)
@@ -29,7 +37,20 @@ function EditFundForm({ fund, onSuccess, onCancel }: EditFundFormProps) {
 
     useEffect(() => {
         fetchExistingAllocations()
+        fetchBranches()
     }, [])
+
+    const fetchBranches = async () => {
+        try {
+            const response = await fetch(`${API_BASE_URL}/branches`)
+            if (response.ok) {
+                const data = await response.json()
+                setBranches(data)
+            }
+        } catch (error) {
+            console.error('Error fetching branches:', error)
+        }
+    }
 
     const fetchExistingAllocations = async () => {
         try {
@@ -72,6 +93,7 @@ function EditFundForm({ fund, onSuccess, onCancel }: EditFundFormProps) {
             fund_name: fund.fund_name,
             fund_type: fund.fund_type || 'Operation',
             total_budget_amount: formatNumberWithCommas(fund.total_budget_amount),
+            branch_id: fund.branch_id || '',
         })
     }, [fund])
 
@@ -125,6 +147,7 @@ function EditFundForm({ fund, onSuccess, onCancel }: EditFundFormProps) {
                     fund_name: formData.fund_name,
                     fund_type: formData.fund_type,
                     total_budget_amount: parseFloat(formData.total_budget_amount.replace(/,/g, '')),
+                    branch_id: formData.branch_id,
                 }),
             })
 
@@ -169,22 +192,38 @@ function EditFundForm({ fund, onSuccess, onCancel }: EditFundFormProps) {
             />
 
             <form onSubmit={handleSubmit}>
-                <div className="row">
-                    {/* Fund ID (Read-only) & Fund Type */}
-                    <div className="col-md-3">
+                <div className="row g-3">
+                    {/* Fund ID (Read-only) */}
+                    <div className="col-md-2">
                         <div className="form-group">
                             <label htmlFor="fund_id">Fund ID</label>
                             <input type="text" id="fund_id" className="form-control" value={fund.fund_id} disabled />
                         </div>
                     </div>
 
-                    <div className="col-md-3">
+                    {/* Fund Type */}
+                    <div className="col-md-2">
                         <div className="form-group">
                             <label htmlFor="fund_type">Fund Type *</label>
                             <select id="fund_type" name="fund_type" className="form-control" value={formData.fund_type} onChange={handleChange}>
                                 <option value="Charity">Charity</option>
                                 <option value="Operation">Operation</option>
                                 <option value="Price">Price</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    {/* Branch Select */}
+                    <div className="col-md-3">
+                        <div className="form-group">
+                            <label htmlFor="branch_id">Branch</label>
+                            <select id="branch_id" name="branch_id" className="form-control" value={formData.branch_id} onChange={handleChange}>
+                                <option value="">Select Branch...</option>
+                                {branches.map((b) => (
+                                    <option key={b.branch_id} value={b.branch_id}>
+                                        {b.branch_name}
+                                    </option>
+                                ))}
                             </select>
                         </div>
                     </div>
@@ -199,7 +238,7 @@ function EditFundForm({ fund, onSuccess, onCancel }: EditFundFormProps) {
                     </div>
 
                     {/* Total Budget Amount */}
-                    <div className="col-md-3">
+                    <div className="col-md-2">
                         <div className="form-group">
                             <label htmlFor="total_budget_amount">Total Budget Amount *</label>
                             <input type="text" id="total_budget_amount" name="total_budget_amount" className={`form-control ${errors.total_budget_amount ? 'error' : ''}`} value={formData.total_budget_amount} onChange={handleChange} placeholder="Enter total budget amount" />

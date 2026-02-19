@@ -26,6 +26,7 @@ function UsersList({ onEdit, onRefresh }: UsersListProps) {
     const [users, setUsers] = useState<User[]>([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
+    const [activeTab, setActiveTab] = useState<'all' | 'active' | 'inactive' | 'pending'>('all')
 
     const fetchUsers = async () => {
         try {
@@ -58,8 +59,47 @@ function UsersList({ onEdit, onRefresh }: UsersListProps) {
     }
 
     const getStatusBadge = (status: number) => {
-        return status === 1 ? <span className="badge badge-success">Active</span> : <span className="badge badge-secondary">Inactive</span>
+        if (status === 1) return <span className="badge badge-success">Active</span>
+        if (status === 2)
+            return (
+                <span className="badge badge-warning text-dark" style={{ backgroundColor: '#fff3cd', borderColor: '#ffeeba' }}>
+                    Pending Approval
+                </span>
+            )
+        return <span className="badge badge-secondary">Inactive</span>
     }
+
+    const handleApprove = async (user: User) => {
+        if (!window.confirm(`Are you sure you want to approve ${user.first_name} ${user.last_name}'s account?`)) return
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/users/${user.user_id}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    ...user,
+                    status: 1, // Change to Active
+                }),
+            })
+
+            if (!response.ok) throw new Error('Failed to approve user')
+
+            fetchUsers() // Refresh list
+        } catch (err) {
+            console.error('Error approving user:', err)
+            alert('Failed to approve user')
+        }
+    }
+
+    const filteredUsers = users.filter((user) => {
+        if (activeTab === 'all') return true
+        if (activeTab === 'active') return user.status === 1
+        if (activeTab === 'inactive') return user.status === 0
+        if (activeTab === 'pending') return user.status === 2
+        return true
+    })
 
     if (loading) {
         return (
@@ -85,14 +125,40 @@ function UsersList({ onEdit, onRefresh }: UsersListProps) {
         <div className="settings-card p-4">
             <div className="d-flex justify-content-between align-items-center mb-4">
                 <h4 className="text bold mb-0">Users List</h4>
-                <button className="btn btn-outline-primary btn-sm" onClick={fetchUsers}>
-                    <i className="bi bi-arrow-clockwise"></i> Refresh
-                </button>
+                <div className="d-flex gap-2">
+                    <button className="btn btn-outline-primary btn-sm" onClick={fetchUsers}>
+                        <i className="bi bi-arrow-clockwise"></i> Refresh
+                    </button>
+                </div>
             </div>
 
-            {users.length === 0 ? (
+            {/* Tabs */}
+            <ul className="nav nav-tabs mb-4">
+                <li className="nav-item">
+                    <button className={`nav-link ${activeTab === 'all' ? 'active text-success fw-bold' : 'text-muted'}`} onClick={() => setActiveTab('all')}>
+                        All ({users.length})
+                    </button>
+                </li>
+                <li className="nav-item">
+                    <button className={`nav-link ${activeTab === 'active' ? 'active text-success fw-bold' : 'text-muted'}`} onClick={() => setActiveTab('active')}>
+                        Active ({users.filter((u) => u.status === 1).length})
+                    </button>
+                </li>
+                <li className="nav-item">
+                    <button className={`nav-link ${activeTab === 'pending' ? 'active text-success fw-bold' : 'text-muted'}`} onClick={() => setActiveTab('pending')}>
+                        Pending ({users.filter((u) => u.status === 2).length})
+                    </button>
+                </li>
+                <li className="nav-item">
+                    <button className={`nav-link ${activeTab === 'inactive' ? 'active text-success fw-bold' : 'text-muted'}`} onClick={() => setActiveTab('inactive')}>
+                        Inactive ({users.filter((u) => u.status === 0).length})
+                    </button>
+                </li>
+            </ul>
+
+            {filteredUsers.length === 0 ? (
                 <div className="text-center py-5 text-muted">
-                    <p>No users found</p>
+                    <p>No users found in this category.</p>
                 </div>
             ) : (
                 <div className="table-responsive">
@@ -109,7 +175,7 @@ function UsersList({ onEdit, onRefresh }: UsersListProps) {
                             </tr>
                         </thead>
                         <tbody>
-                            {users.map((user) => (
+                            {filteredUsers.map((user) => (
                                 <tr key={user.user_id}>
                                     <td>{user.username}</td>
                                     <td>{`${user.first_name} ${user.last_name}`}</td>
@@ -118,9 +184,16 @@ function UsersList({ onEdit, onRefresh }: UsersListProps) {
                                     <td>{getAccessLevelText(user.access_level)}</td>
                                     <td>{getStatusBadge(user.status)}</td>
                                     <td>
-                                        <button className="btn btn-sm btn-outline-primary" onClick={() => onEdit(user)}>
-                                            <i className="bi bi-pencil"></i> Edit
-                                        </button>
+                                        <div className="d-flex gap-2">
+                                            {user.status === 2 && (
+                                                <button className="btn btn-sm btn-success text-white" onClick={() => handleApprove(user)}>
+                                                    <i className="bi bi-check-circle"></i> Approve
+                                                </button>
+                                            )}
+                                            <button className="btn btn-sm btn-outline-primary" onClick={() => onEdit(user)}>
+                                                <i className="bi bi-pencil"></i> Edit
+                                            </button>
+                                        </div>
                                     </td>
                                 </tr>
                             ))}
