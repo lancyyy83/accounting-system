@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { SidebarProvider } from './context/SidebarContext'
 import ProtectedRoute from './components/ProtectedRoute'
 import Login from './pages/Login'
+import Signup from './pages/Signup'
 import Dashboard from './pages/Dashboard/Dashboard'
 import BudgetMonitoring from './pages/BudgetMonitoring/BudgetMonitoring'
 import TransactionEntry from './pages/TransactionEntry/TransactionEntry'
@@ -31,6 +32,7 @@ function App() {
                 <Routes>
                     <Route path="/" element={<Navigate to="/login" replace />} />
                     <Route path="/login" element={<Login />} />
+                    <Route path="/signup" element={<Signup />} />
                     <Route
                         path="/dashboard"
                         element={

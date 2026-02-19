@@ -250,6 +250,7 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
                             <label htmlFor="status">Status *</label>
                             <select id="status" name="status" className="form-control" value={formData.status} onChange={handleChange}>
                                 <option value="1">Active</option>
+                                <option value="2">Pending Approval</option>
                                 <option value="0">Inactive</option>
                             </select>
                         </div>
