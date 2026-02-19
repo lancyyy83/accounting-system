@@ -9,9 +9,9 @@ function JevDetailsModal({ viewingJev, onClose }: JevDetailsModalProps) {
     return (
         <>
             <div className="modal fade show d-block" tabIndex={-1}>
-                <div className="modal-dialog modal-xl">
-                    <div className="modal-content">
-                        <div className="modal-header bg-primary text-white">
+                <div className="modal-dialog modal-dialog-centered modal-xl">
+                    <div className="modal-content rounded-4 border-0 shadow">
+                        <div className="modal-header modern-header">
                             <h5 className="modal-title">
                                 <i className="bi bi-journal-text me-2"></i>
                                 Journal Entry Voucher Details
@@ -21,15 +21,30 @@ function JevDetailsModal({ viewingJev, onClose }: JevDetailsModalProps) {
 
                         <div className="modal-body">
                             <div className="card-body">
-                                {/* Basic Information */}
+
                                 <div className="form-section mb-4">
-                                    <h6 className="section-title mb-3">
+                                    <h6 className="section-title-modern">
                                         <i className="bi bi-info-circle me-2"></i>
                                         Basic Information
                                     </h6>
-                                    <div className="row g-3">
+
+                                    <div className="status-row mb-3">
+                                        <span className="status-label">Status</span>
+                                        <span className={`status-pill ${viewingJev.status === 0 ? 'warning' :
+                                            viewingJev.status === 2 ? 'danger' :
+                                                viewingJev.status === 3 ? 'success' :
+                                                    viewingJev.status === 4 ? 'primary' : 'secondary'
+                                            }`}>
+                                            {viewingJev.status === 0 ? 'Pending' :
+                                                viewingJev.status === 2 ? 'Rejected' :
+                                                    viewingJev.status === 3 ? 'Approved' :
+                                                        viewingJev.status === 4 ? 'Paid' : 'Unknown'}
+                                        </span>
+                                    </div>
+
+                                    <div className="row g-2">
                                         <div className="col-md-8">
-                                            <div className="row g-3">
+                                            <div className="row g-2">
                                                 <div className="col-md-6">
                                                     <label className="form-label text-muted small">JEV ID</label>
                                                     <div className="fw-medium">{viewingJev.jev_id}</div>
@@ -68,37 +83,58 @@ function JevDetailsModal({ viewingJev, onClose }: JevDetailsModalProps) {
                                                 </div>
                                             </div>
                                         </div>
-                                        <div className="col-md-4 border-start ps-4">
-                                            <div className="mb-4">
-                                                <label className="form-label text-muted small">Verified By</label>
-                                                <div className="fw-medium text-success">{viewingJev.verified_by || '—'}</div>
-                                                <div className="text-muted smaller">{viewingJev.verified_at ? new Date(viewingJev.verified_at).toLocaleString() : ''}</div>
-                                            </div>
-                                            <div className="mb-4">
-                                                <label className="form-label text-muted small">Approved By</label>
-                                                <div className="fw-medium text-primary">{viewingJev.approved_by || '—'}</div>
-                                                <div className="text-muted smaller">{viewingJev.approved_at ? new Date(viewingJev.approved_at).toLocaleString() : ''}</div>
-                                            </div>
-                                        </div>
-                                        <div className="col-md-4">
-                                            <label className="form-label text-muted small">Status</label>
-                                            <div>
-                                                <span className={`badge ${viewingJev.status === 0 ? 'bg-warning' : viewingJev.status === 2 ? 'bg-danger' : viewingJev.status === 3 ? 'bg-success' : viewingJev.status === 4 ? 'bg-primary' : 'bg-secondary'}`}>{viewingJev.status === 0 ? 'Pending' : viewingJev.status === 2 ? 'Rejected' : viewingJev.status === 3 ? 'Approved' : viewingJev.status === 4 ? 'Paid' : 'Unknown'}</span>
+                                        <div className="col-md-4 ps-4">
+                                            <div className="col-md-13 ps-4">
+
+                                                <div className={`approval-card verified ${viewingJev.verified_by ? 'completed' : 'pending'}`}>
+                                                    <div className="approval-title">
+                                                        <i className="bi bi-shield-check me-2"></i>
+                                                        Verified
+                                                    </div>
+
+                                                    <div className="approval-name">
+                                                        {viewingJev.verified_by || 'Pending'}
+                                                    </div>
+
+                                                    {viewingJev.verified_at && (
+                                                        <div className="approval-date">
+                                                            {new Date(viewingJev.verified_at).toLocaleString()}
+                                                        </div>
+                                                    )}
+                                                </div>
+
+                                                <div className={`approval-card approved ${viewingJev.approved_by ? 'completed' : 'pending'}`}>
+                                                    <div className="approval-title">
+                                                        <i className="bi bi-patch-check me-2"></i>
+                                                        Approved
+                                                    </div>
+
+                                                    <div className="approval-name">
+                                                        {viewingJev.approved_by || 'Pending'}
+                                                    </div>
+
+                                                    {viewingJev.approved_at && (
+                                                        <div className="approval-date">
+                                                            {new Date(viewingJev.approved_at).toLocaleString()}
+                                                        </div>
+                                                    )}
+                                                </div>
+
                                             </div>
                                         </div>
                                     </div>
                                     <hr />
                                 </div>
 
-                                {/* Journal Entry Lines */}
                                 <div className="form-section mb-4">
-                                    <h6 className="section-title mb-3">
+                                    <h6 className="section-title-modern">
+
                                         <i className="bi bi-list-ul me-2"></i>
                                         Journal Entry Lines
                                     </h6>
                                     <div className="table-responsive">
-                                        <table className="table table-bordered">
-                                            <thead className="table-light">
+                                        <table className="table modern-table">
+                                            <thead>
                                                 <tr>
                                                     <th>Line</th>
                                                     <th>Account Code</th>
@@ -149,9 +185,8 @@ function JevDetailsModal({ viewingJev, onClose }: JevDetailsModalProps) {
                         </div>
 
                         <div className="modal-footer">
-                            <button className="btn btn-outline-primary" onClick={onClose}>
-                                <i className="bi bi-x-circle me-1"></i>
-                                Close
+                            <button className="btn btn-outline-secondary return-btn" onClick={onClose}>
+                                Return to List
                             </button>
                         </div>
                     </div>

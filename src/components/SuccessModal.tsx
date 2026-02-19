@@ -16,7 +16,7 @@ function SuccessModal({ isOpen, onClose, title, message }: SuccessModalProps) {
                 <div className="modal-header-modern">
                     <div>
                         <div className="modal-title text-success">{title}</div>
-                        <div className="modal-subtitle">
+                        <div className="modal-subtitle text-muted">
                             Operation completed successfully.
                         </div>
                     </div>

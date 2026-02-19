@@ -16,7 +16,7 @@ function FailedModal({ isOpen, onClose, title, message }: FailedModalProps) {
                 <div className="modal-header-modern">
                     <div>
                         <div className="modal-title text-danger">{title}</div>
-                        <div className="modal-subtitle">
+                        <div className="modal-subtitle text-muted">
                             Please review the information below.
                         </div>
                     </div>

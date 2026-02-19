@@ -966,27 +966,27 @@
   min-height: calc(100vh - 80px);
 }
 .budget-monitoring .mb-4 {
-  margin-bottom: 1rem;
+  margin-bottom: 0.6rem;
 }
 .budget-monitoring .mb-3 {
   margin-bottom: 0.75rem;
 }
-.budget-monitoring .table {
+.budget-monitoring .budget-monitoring .table:not(.modern-table) {
   margin-bottom: 0;
   background-color: transparent;
 }
-.budget-monitoring .table th,
-.budget-monitoring .table td {
-  padding: 14px 16px;
+.budget-monitoring .budget-monitoring .table:not(.modern-table) th,
+.budget-monitoring .budget-monitoring .table:not(.modern-table) td {
+  padding: 4px 8px;
   vertical-align: middle;
 }
-.budget-monitoring .table td {
-  font-size: 0.95rem;
+.budget-monitoring .budget-monitoring .table:not(.modern-table) td {
+  font-size: 0.7rem;
 }
-.budget-monitoring .table tbody tr {
+.budget-monitoring .budget-monitoring .table:not(.modern-table) tbody tr {
   background-color: #ffffff;
 }
-.budget-monitoring .table tbody tr:not(:last-child) {
+.budget-monitoring .budget-monitoring .table:not(.modern-table) tbody tr:not(:last-child) {
   border-bottom: 1px solid #eef2ec;
 }
 .budget-monitoring .table-header-green th {
@@ -1030,7 +1030,7 @@
   display: flex;
   align-items: center;
   font-weight: 700;
-  color: #6fab23;
+  color: #212529;
   font-size: 0.75rem;
   margin-bottom: 0;
   transition: all 0.2s ease;
@@ -1043,10 +1043,10 @@
 .budget-monitoring .filter-group .filter-select {
   min-width: 180px;
   height: 38px;
-  border: 1.5px solid #86bf00;
+  border: 1.5px solid #6c757d;
   border-radius: 8px;
   font-size: 0.875rem;
-  color: #86bf00;
+  color: #6c757d;
   background-color: transparent;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -1068,64 +1068,305 @@
 }
 .budget-monitoring .pagination-controls {
   position: sticky;
-  bottom: -24px;
-  background-color: #ffffff;
+  bottom: 0;
+  background-color: #f8f9fa;
+  border-top: none;
+  padding: 14px 20px;
+  margin: 16px 0 0 0;
+  border-radius: 12px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 16px 24px;
-  margin: 16px -24px -24px -24px;
-  border-top: 1px solid #eef2ec;
-  border-bottom-left-radius: 10px;
-  border-bottom-right-radius: 10px;
-  z-index: 10;
 }
 .budget-monitoring .pagination-controls .pagination-info {
   color: #86bf00;
-  font-size: 0.875rem;
+  font-size: 0.9rem;
   font-weight: 500;
 }
-.budget-monitoring .pagination-controls .pagination {
+.budget-monitoring .pagination-controls .pagination-modern {
   display: flex;
-  gap: 4px;
-  margin-bottom: 0;
+  gap: 6px;
 }
-.budget-monitoring .pagination-controls .pagination .page-item .page-link {
-  color: #86bf00;
-  background-color: #ffffff;
-  border: 1.5px solid #86bf00;
-  border-radius: 8px;
-  padding: 0.5rem 0.85rem;
-  min-height: 38px;
-  min-width: 38px;
+.budget-monitoring .pagination-controls .pagination-modern .page-item .page-link {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.875rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
   font-weight: 500;
+  background: #ffffff;
+  border: 1.5px solid #86bf00;
+  color: #86bf00;
   transition: all 0.2s ease;
 }
-.budget-monitoring .pagination-controls .pagination .page-item .page-link:hover {
+.budget-monitoring .pagination-controls .pagination-modern .page-item .page-link:hover {
   background-color: rgba(134, 191, 0, 0.08);
-  color: rgb(98.219895288, 140, 0);
-  border-color: #86bf00;
 }
-.budget-monitoring .pagination-controls .pagination .page-item .page-link:focus {
-  box-shadow: 0 0 0 0.15rem rgba(134, 191, 0, 0.15);
-  outline: 0;
+.budget-monitoring .pagination-controls .pagination-modern .page-item .page-link:focus {
+  box-shadow: none;
 }
-.budget-monitoring .pagination-controls .pagination .page-item.active .page-link {
+.budget-monitoring .pagination-controls .pagination-modern .page-item.active .page-link {
   background-color: #86bf00;
   border-color: #86bf00;
   color: #ffffff;
   font-weight: 600;
 }
-.budget-monitoring .pagination-controls .pagination .page-item.disabled .page-link {
-  color: #b0b0b0;
+.budget-monitoring .pagination-controls .pagination-modern .page-item.disabled .page-link {
+  background-color: #ececec;
+  border-color: #dcdcdc;
+  color: #b5b5b5;
   pointer-events: none;
-  background-color: #f8f9fa;
-  border-color: #d3d3d3;
-  opacity: 0.6;
+}
+
+.modal-content {
+  overflow: hidden;
+  border-radius: 20px;
+}
+
+.modal-body {
+  background: #f4f7fa;
+  padding: 10px 14px;
+}
+
+.modern-header {
+  background: linear-gradient(135deg, #9ad000, #86bf00);
+  color: #ffffff;
+  border-bottom: none;
+  padding: 14px 20px;
+}
+.modern-header .modal-title {
+  font-size: 1.1rem;
+  letter-spacing: 0.3px;
+}
+.modern-header .header-subtitle {
+  opacity: 0.85;
+  font-size: 0.8rem;
+}
+
+.form-section {
+  background: #f9fafb;
+  padding: 8px 10px;
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  border: 1px solid #eef1f4;
+}
+
+.obr-container .form-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  font-weight: 600;
+  color: #6c757d;
+  margin-bottom: 2px;
+}
+
+.obr-container .fw-medium {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #1e1e1e;
+}
+
+.section-title-modern {
+  font-weight: 600;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #2c3e50;
+  margin-bottom: 6px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid rgba(134, 191, 0, 0.25);
+  display: flex;
+  align-items: center;
+}
+.section-title-modern i {
+  color: #86bf00;
+  font-size: 14px;
+}
+
+.status-card {
+  background: #ffffff;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #e9ecef;
+  margin-bottom: 16px;
+}
+
+.status-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #6c757d;
+}
+
+.status-name {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.status-date {
+  font-size: 0.75rem;
+  color: #8c939a;
+}
+
+.approval-card {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #e5e9ef;
+  margin-bottom: 12px;
+}
+
+.approval-card.verified {
+  border-left: 4px solid #198754;
+}
+
+.approval-card.approved {
+  border-left: 4px solid #0d6efd;
+}
+
+.approval-title {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: #6c757d;
+  margin-bottom: 4px;
+}
+
+.approval-name {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.approval-date {
+  font-size: 0.75rem;
+  color: #8c939a;
+}
+
+.modern-table {
+  border-collapse: separate;
+  border-spacing: 0 8px;
+}
+.modern-table thead th {
+  background: transparent;
+  border: none;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #6c757d;
+}
+.modern-table tbody tr {
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  border-radius: 10px;
+}
+.modern-table tbody tr td {
+  border: none;
+  padding: 8px 12px;
+}
+.modern-table tfoot td {
+  border: none;
+  font-weight: 600;
+  padding-top: 14px;
+}
+
+.status-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.status-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #6c757d;
+}
+
+.status-pill {
+  padding: 6px 14px;
+  border-radius: 50px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.status-pill.warning {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.status-pill.danger {
+  background: #f8d7da;
+  color: #842029;
+}
+
+.status-pill.success {
+  background: #d1e7dd;
+  color: #0f5132;
+}
+
+.status-pill.primary {
+  background: #cfe2ff;
+  color: #084298;
+}
+
+.status-pill.secondary {
+  background: #e2e3e5;
+  color: #41464b;
+}
+
+.approval-column {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.approval-card {
+  width: 100%;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  transition: all 0.2s ease;
+}
+
+.approval-card.completed {
+  border-left: 4px solid #0d6efd;
+}
+
+.approval-card.pending {
+  opacity: 0.75;
+}
+
+.approval-title {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #6c757d;
+  margin-bottom: 6px;
+}
+
+.approval-name {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.approval-date {
+  font-size: 12px;
+  color: #6c757d;
+  margin-top: 4px;
+}
+
+.approval-reason {
+  margin-top: 10px;
+  padding: 8px;
+  border-radius: 8px;
+  font-size: 12px;
+  background: #fff5f5;
+  border: 1px solid #f8d7da;
+  color: #842029;
 }
 
 .content-wrapper {

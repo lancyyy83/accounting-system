@@ -145,9 +145,6 @@ function Content() {
 
     const handleViewJev = async (jevId: string) => {
         try {
-            // Close the OBR modal to avoid overlapping
-            setViewingItem(null)
-
             const response = await fetch(`${API_BASE_URL}/budget-monitoring/jev/${jevId}`)
 
             if (!response.ok) {
@@ -156,6 +153,7 @@ function Content() {
 
             const details = await response.json()
             setViewingJev(details)
+
         } catch (error) {
             console.error('Error fetching JEV details:', error)
             alert('Failed to load JEV details. Please try again.')
@@ -229,47 +227,73 @@ function Content() {
 
                     <BudgetFilters search={search} setSearch={setSearch} selectedFundId={selectedFundId} setSelectedFundId={setSelectedFundId} selectedDeptId={selectedDeptId} setSelectedDeptId={setSelectedDeptId} selectedStatus={selectedStatus} setSelectedStatus={setSelectedStatus} funds={funds} departments={departments} />
 
-                    <div className="flex-grow-1 overflow-auto">
+                    <div className="table-scroll-area flex-grow-1 overflow-auto">
                         <ExpenseTable loading={loading} data={currentData} selectedStatus={selectedStatus} selectedFundId={selectedFundId} selectedDeptId={selectedDeptId} checkedItems={checkedItems} handleCheckAll={handleCheckAll} handleCheckboxChange={handleCheckboxChange} handleViewDetails={handleViewDetails} />
                     </div>
 
-                    {/* Pagination Controls */}
                     {data.length > 0 && (
-                        <div className="pagination-controls">
+                        <div className="pagination-controls d-flex justify-content-between align-items-center px-3 py-2">
+
                             <div className="pagination-info">
                                 Showing {startIndex + 1} to {Math.min(endIndex, data.length)} of {data.length} entries
                             </div>
+
                             <nav aria-label="Page navigation">
-                                <ul className="pagination">
+                                <ul className="pagination pagination-modern mb-0">
+
                                     <li className={`page-item ${currentPage === 1 ? 'disabled' : ''}`}>
-                                        <button className="page-link" onClick={handlePreviousPage} disabled={currentPage === 1}>
-                                            <i className="bi bi-chevron-left me-1"></i>
+                                        <button
+                                            className="page-link rounded-pill"
+                                            onClick={handlePreviousPage}
+                                            disabled={currentPage === 1}
+                                        >
                                             Previous
                                         </button>
                                     </li>
 
                                     {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                                        <li key={page} className={`page-item ${currentPage === page ? 'active' : ''}`}>
-                                            <button className="page-link" onClick={() => handlePageChange(page)}>
+                                        <li
+                                            key={page}
+                                            className={`page-item ${currentPage === page ? 'active' : ''}`}
+                                        >
+                                            <button
+                                                className="page-link rounded-pill"
+                                                onClick={() => handlePageChange(page)}
+                                            >
                                                 {page}
                                             </button>
                                         </li>
                                     ))}
 
                                     <li className={`page-item ${currentPage === totalPages ? 'disabled' : ''}`}>
-                                        <button className="page-link" onClick={handleNextPage} disabled={currentPage === totalPages}>
+                                        <button
+                                            className="page-link rounded-pill"
+                                            onClick={handleNextPage}
+                                            disabled={currentPage === totalPages}
+                                        >
                                             Next
-                                            <i className="bi bi-chevron-right ms-1"></i>
                                         </button>
                                     </li>
+
                                 </ul>
                             </nav>
                         </div>
                     )}
 
-                    <ObligationDetailsModal viewingItem={viewingItem} onClose={() => setViewingItem(null)} onViewJev={handleViewJev} />
+                    {viewingItem && !viewingJev && (
+                        <ObligationDetailsModal
+                            viewingItem={viewingItem}
+                            onClose={() => setViewingItem(null)}
+                            onViewJev={handleViewJev}
+                        />
+                    )}
 
-                    <JevDetailsModal viewingJev={viewingJev} onClose={() => setViewingJev(null)} />
+                    {viewingJev && (
+                        <JevDetailsModal
+                            viewingJev={viewingJev}
+                            onClose={() => setViewingJev(null)}
+                        />
+                    )}
                 </div>
             </div>
         </div>
