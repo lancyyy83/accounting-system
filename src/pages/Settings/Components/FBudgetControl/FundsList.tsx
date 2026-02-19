@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 interface Fund {
     fund_id: number
     fund_name: string
+    fund_type: string
     total_budget_amount: number
     created_at: string
 }
@@ -95,6 +96,7 @@ function FundsList({ onEdit, onViewAllocations, onRefresh }: FundsListProps) {
                             <tr>
                                 <th>Fund ID</th>
                                 <th>Fund Name</th>
+                                <th>Type</th>
                                 <th>Total Budget Amount</th>
                                 <th>Created At</th>
                                 <th>Actions</th>
@@ -105,6 +107,9 @@ function FundsList({ onEdit, onViewAllocations, onRefresh }: FundsListProps) {
                                 <tr key={fund.fund_id}>
                                     <td>{fund.fund_id}</td>
                                     <td>{fund.fund_name}</td>
+                                    <td>
+                                        <span className={`badge ${fund.fund_type === 'Charity' ? 'bg-info' : fund.fund_type === 'Operation' ? 'bg-success' : 'bg-warning'}`}>{fund.fund_type || 'N/A'}</span>
+                                    </td>
                                     <td>{formatCurrency(fund.total_budget_amount)}</td>
                                     <td>{formatDate(fund.created_at)}</td>
                                     <td>
