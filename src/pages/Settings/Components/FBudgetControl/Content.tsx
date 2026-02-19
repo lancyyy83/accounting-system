@@ -9,6 +9,7 @@ import EditAllocationForm from './EditAllocationForm'
 interface Fund {
     fund_id: number
     fund_name: string
+    fund_type: string
     total_budget_amount: number
     created_at: string
 }

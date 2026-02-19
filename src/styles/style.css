@@ -2410,6 +2410,10 @@ button:disabled {
 .settings-content-container .settings-card .btn {
   width: 270px;
 }
+.settings-content-container .settings-card .btn-sm {
+  width: -moz-fit-content;
+  width: fit-content;
+}
 .settings-content-container .settings-card h4 {
   color: #000000;
   margin-bottom: 1.5rem;
