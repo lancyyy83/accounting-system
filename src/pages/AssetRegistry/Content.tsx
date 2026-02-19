@@ -482,7 +482,7 @@ export default function AssetRegistry() {
                         <div className="modal-header-modern">
                             <div>
                                 <div className="modal-title">Register New Assets</div>
-                                <div className="modal-subtitle">
+                                <div className="modal-subtitle text-muted">
                                     Select an OBR and complete asset details for registration
                                 </div>
                             </div>
@@ -827,7 +827,7 @@ export default function AssetRegistry() {
                         <div className="modal-header-modern">
                             <div>
                                 <div className="modal-title text-danger">Registration Error</div>
-                                <div className="modal-subtitle">Please correct the required fields before submitting.</div>
+                                <div className="modal-subtitle text-muted">Please correct the required fields before submitting.</div>
                             </div>
 
                             <button
