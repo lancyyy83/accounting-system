@@ -20,6 +20,8 @@ function Content() {
     const [loading, setLoading] = useState(false)
     const [checkedItems, setCheckedItems] = useState<Set<string>>(new Set())
     const [viewingJev, setViewingJev] = useState<any | null>(null)
+    const [currentPage, setCurrentPage] = useState(1)
+    const itemsPerPage = 10
 
     useEffect(() => {
         fetchFunds()
@@ -29,10 +31,6 @@ function Content() {
     useEffect(() => {
         // Fetch departments filtered by selected fund
         fetchDepartments()
-        // Reset department selection when fund changes
-        if (selectedFundId) {
-            setSelectedDeptId('')
-        }
     }, [selectedFundId])
 
     useEffect(() => {
@@ -45,12 +43,21 @@ function Content() {
     useEffect(() => {
         if (selectedFundId || selectedDeptId || search || selectedStatus) {
             fetchExpenses()
+        } else {
+            setData([])
         }
+    }, [selectedFundId, selectedDeptId, search, selectedStatus])
+
+    useEffect(() => {
+        // Reset to page 1 when filters change
+        setCurrentPage(1)
     }, [selectedFundId, selectedDeptId, search, selectedStatus])
 
     useEffect(() => {
         if (selectedFundId) {
             fetchBudgetUsage()
+        } else {
+            setBudgetUsage(null)
         }
     }, [selectedFundId, selectedDeptId])
 
@@ -181,15 +188,84 @@ function Content() {
         return sum + (item?.amount || 0)
     }, 0)
 
+    // Pagination calculations
+    const totalPages = Math.ceil(data.length / itemsPerPage)
+    const startIndex = (currentPage - 1) * itemsPerPage
+    const endIndex = startIndex + itemsPerPage
+    const currentData = data.slice(startIndex, endIndex)
+
+    const handlePageChange = (page: number) => {
+        setCurrentPage(page)
+    }
+
+    const handleNextPage = () => {
+        if (currentPage < totalPages) {
+            setCurrentPage(currentPage + 1)
+        }
+    }
+
+    const handlePreviousPage = () => {
+        if (currentPage > 1) {
+            setCurrentPage(currentPage - 1)
+        }
+    }
+
+    const handleRefresh = () => {
+        if (selectedFundId || selectedDeptId || search || selectedStatus) {
+            fetchExpenses()
+        }
+        if (selectedFundId) {
+            fetchBudgetUsage()
+        }
+        fetchFunds()
+        fetchDepartments()
+    }
+
     return (
-        <div className="page-surface">
-            <div className="content-wrapper">
-                <div className="budget-monitoring shadow-main">
-                    <BudgetHeader budgetUsage={budgetUsage} selectedDeptId={selectedDeptId} selectedStatus={selectedStatus} departments={departments} simulatedApprovedAmount={simulatedApprovedAmount} />
+        <div className="page-surface flex-grow-1 d-flex flex-column">
+            <div className="content-wrapper flex-grow-1 d-flex flex-column">
+                <div className="budget-monitoring shadow-main flex-grow-1 d-flex flex-column">
+                    <BudgetHeader budgetUsage={budgetUsage} selectedDeptId={selectedDeptId} selectedStatus={selectedStatus} departments={departments} simulatedApprovedAmount={simulatedApprovedAmount} onRefresh={handleRefresh} />
 
                     <BudgetFilters search={search} setSearch={setSearch} selectedFundId={selectedFundId} setSelectedFundId={setSelectedFundId} selectedDeptId={selectedDeptId} setSelectedDeptId={setSelectedDeptId} selectedStatus={selectedStatus} setSelectedStatus={setSelectedStatus} funds={funds} departments={departments} />
 
-                    <ExpenseTable loading={loading} data={data} selectedStatus={selectedStatus} selectedFundId={selectedFundId} selectedDeptId={selectedDeptId} checkedItems={checkedItems} handleCheckAll={handleCheckAll} handleCheckboxChange={handleCheckboxChange} handleViewDetails={handleViewDetails} />
+                    <div className="flex-grow-1 overflow-auto">
+                        <ExpenseTable loading={loading} data={currentData} selectedStatus={selectedStatus} selectedFundId={selectedFundId} selectedDeptId={selectedDeptId} checkedItems={checkedItems} handleCheckAll={handleCheckAll} handleCheckboxChange={handleCheckboxChange} handleViewDetails={handleViewDetails} />
+                    </div>
+
+                    {/* Pagination Controls */}
+                    {data.length > 0 && (
+                        <div className="pagination-controls">
+                            <div className="pagination-info">
+                                Showing {startIndex + 1} to {Math.min(endIndex, data.length)} of {data.length} entries
+                            </div>
+                            <nav aria-label="Page navigation">
+                                <ul className="pagination">
+                                    <li className={`page-item ${currentPage === 1 ? 'disabled' : ''}`}>
+                                        <button className="page-link" onClick={handlePreviousPage} disabled={currentPage === 1}>
+                                            <i className="bi bi-chevron-left me-1"></i>
+                                            Previous
+                                        </button>
+                                    </li>
+
+                                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                                        <li key={page} className={`page-item ${currentPage === page ? 'active' : ''}`}>
+                                            <button className="page-link" onClick={() => handlePageChange(page)}>
+                                                {page}
+                                            </button>
+                                        </li>
+                                    ))}
+
+                                    <li className={`page-item ${currentPage === totalPages ? 'disabled' : ''}`}>
+                                        <button className="page-link" onClick={handleNextPage} disabled={currentPage === totalPages}>
+                                            Next
+                                            <i className="bi bi-chevron-right ms-1"></i>
+                                        </button>
+                                    </li>
+                                </ul>
+                            </nav>
+                        </div>
+                    )}
 
                     <ObligationDetailsModal viewingItem={viewingItem} onClose={() => setViewingItem(null)} onViewJev={handleViewJev} />
 

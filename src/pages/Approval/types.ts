@@ -35,5 +35,12 @@ export interface ObligationDetail {
     procurement_type: string
     created_at: string
     created_by?: string
+    verified_by?: string
+    verified_at?: string
+    approved_by?: string
+    approved_at?: string
+    rejected_by?: string
+    rejected_at?: string
+    reject_msg?: string
     lineItems?: ObrLineItem[]
 }

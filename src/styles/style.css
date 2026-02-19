@@ -113,8 +113,8 @@
   cursor: not-allowed;
 }
 .btn.btn-sm {
-  width: -moz-fit-content !important;
-  width: fit-content !important;
+  width: -moz-fit-content;
+  width: fit-content;
   padding: 0.375rem 0.75rem;
   font-size: 0.85rem;
 }
@@ -145,6 +145,62 @@
 }
 .btn.edit-btn:focus {
   box-shadow: 0 0 0 0.15rem rgba(25, 135, 84, 0.25);
+}
+
+.pagination {
+  display: flex;
+  padding-left: 0;
+  list-style: none;
+  border-radius: 8px;
+  gap: 4px;
+  margin-bottom: 0;
+}
+.pagination .page-item.active .page-link {
+  background-color: #86bf00;
+  border-color: #86bf00;
+  color: #ffffff;
+  font-weight: 600;
+}
+.pagination .page-item.disabled .page-link {
+  color: #b0b0b0;
+  pointer-events: none;
+  background-color: #f8f9fa;
+  border-color: #d3d3d3;
+  opacity: 0.6;
+}
+.pagination .page-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 0.85rem;
+  min-height: 38px;
+  min-width: 38px;
+  line-height: 1.25;
+  color: #86bf00;
+  background-color: #ffffff;
+  border: 1.5px solid #86bf00;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.pagination .page-link:hover {
+  z-index: 2;
+  color: rgb(98.219895288, 140, 0);
+  background-color: rgba(134, 191, 0, 0.08);
+  border-color: #86bf00;
+}
+.pagination .page-link:focus {
+  z-index: 3;
+  outline: 0;
+  box-shadow: 0 0 0 0.15rem rgba(134, 191, 0, 0.15);
+}
+.pagination .page-link i {
+  margin: 0;
+  font-size: 0.75rem;
 }
 
 .icon-links {
@@ -210,7 +266,7 @@
 }
 
 .shadow-main {
-  box-shadow: rgba(0, 0, 0, 0.15) 0px 15px 25px, rgba(0, 0, 0, 0.05) 0px 5px 10px !important;
+  box-shadow: rgba(0, 0, 0, 0.15) 0px 15px 25px, rgba(0, 0, 0, 0.05) 0px 5px 10px;
 }
 
 .badge {
@@ -479,11 +535,6 @@
   cursor: pointer;
 }
 
-.page-surface {
-  background-color: #f2f2f2;
-  min-height: calc(100vh - 80px);
-}
-
 .content-wrapper {
   padding: 24px;
 }
@@ -491,7 +542,6 @@
 .approval-queue {
   position: relative;
   max-width: calc(100vw - 280px);
-  margin: 24px;
   padding: 24px;
   background-color: #ffffff;
   border-radius: 20px;
@@ -694,6 +744,9 @@
 
 .content-wrapper {
   padding: 24px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 .budget-monitoring {
@@ -702,12 +755,17 @@
   padding: 24px;
   background-color: #ffffff;
   border-radius: 10px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: calc(100vh - 80px);
 }
 .budget-monitoring .mb-4 {
-  margin-bottom: 1rem !important;
+  margin-bottom: 1rem;
 }
 .budget-monitoring .mb-3 {
-  margin-bottom: 0.75rem !important;
+  margin-bottom: 0.75rem;
 }
 .budget-monitoring .table {
   margin-bottom: 0;
@@ -771,6 +829,7 @@
   color: #6fab23;
   font-size: 0.75rem;
   margin-bottom: 0;
+  transition: all 0.2s ease;
 }
 .budget-monitoring .filter-label i {
   color: #6fab23;
@@ -796,32 +855,73 @@
 .budget-monitoring .filter-group .filter-select option {
   color: #212529;
 }
-
-.btn-cancel {
-  height: 44px;
-  padding: 0 20px;
-  line-height: 1;
-  background: #f2f2f2;
-  color: #495057;
-  border: none;
-  border-radius: 12px;
-  font-size: 14px;
+.budget-monitoring .filter-group .filter-select.disabled {
+  color: #b0b0b0;
+  opacity: 1;
+}
+.budget-monitoring .filter-group .filter-select.disabled i {
+  color: #b0b0b0;
+}
+.budget-monitoring .pagination-controls {
+  position: sticky;
+  bottom: -24px;
+  background-color: #ffffff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  margin: 16px -24px -24px -24px;
+  border-top: 1px solid #eef2ec;
+  border-bottom-left-radius: 10px;
+  border-bottom-right-radius: 10px;
+  z-index: 10;
+}
+.budget-monitoring .pagination-controls .pagination-info {
+  color: #86bf00;
+  font-size: 0.875rem;
   font-weight: 500;
-  cursor: pointer;
-  display: inline-flex;
+}
+.budget-monitoring .pagination-controls .pagination {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 0;
+}
+.budget-monitoring .pagination-controls .pagination .page-item .page-link {
+  color: #86bf00;
+  background-color: #ffffff;
+  border: 1.5px solid #86bf00;
+  border-radius: 8px;
+  padding: 0.5rem 0.85rem;
+  min-height: 38px;
+  min-width: 38px;
+  display: flex;
   align-items: center;
   justify-content: center;
-  transition: background-color 0.18s ease;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
 }
-.btn-cancel:hover {
-  background: #ffffff;
+.budget-monitoring .pagination-controls .pagination .page-item .page-link:hover {
+  background-color: rgba(134, 191, 0, 0.08);
+  color: rgb(98.219895288, 140, 0);
+  border-color: #86bf00;
 }
-.btn-cancel:active {
-  background: #f2f2f2;
+.budget-monitoring .pagination-controls .pagination .page-item .page-link:focus {
+  box-shadow: 0 0 0 0.15rem rgba(134, 191, 0, 0.15);
+  outline: 0;
 }
-.btn-cancel:focus, .btn-cancel:focus-visible {
-  outline: none;
-  box-shadow: none;
+.budget-monitoring .pagination-controls .pagination .page-item.active .page-link {
+  background-color: #86bf00;
+  border-color: #86bf00;
+  color: #ffffff;
+  font-weight: 600;
+}
+.budget-monitoring .pagination-controls .pagination .page-item.disabled .page-link {
+  color: #b0b0b0;
+  pointer-events: none;
+  background-color: #f8f9fa;
+  border-color: #d3d3d3;
+  opacity: 0.6;
 }
 
 .content-wrapper {

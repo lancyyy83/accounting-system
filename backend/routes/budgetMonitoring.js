@@ -50,7 +50,18 @@ router.get('/expenses', async (req, res) => {
                 ba.fund_id,
                 d.dept_name,
                 f.fund_name,
-                o.status
+                o.status,
+                CASE
+                    WHEN EXISTS (
+                        SELECT 1
+                        FROM jev_lines jl
+                        INNER JOIN jev_headers jh ON jl.jev_id = jh.jev_id
+                        WHERE jh.obr_id = o.obr_id
+                        AND jl.credit_status = false
+                        AND jh.status IN (3, 4)
+                    ) THEN true
+                    ELSE false
+                END AS has_liability
             FROM obligations o
             LEFT JOIN budget_alotments ba ON o.budget_alotment_id = ba.id
             LEFT JOIN departments d ON o.dept_id = d.dept_id
@@ -145,6 +156,7 @@ router.get('/expenses', async (req, res) => {
                 statusValue: statusNum,
                 deptName: row.dept_name,
                 fundName: row.fund_name,
+                hasLiability: row.has_liability === true,
             }
         })
 
@@ -180,14 +192,23 @@ router.get('/expenses/:id', async (req, res) => {
                 ba.allocated_amount,
                 ba.fund_id,
                 f.fund_name,
-                u.username as created_by,
-                u.first_name,
-                u.last_name
+                u1.username as created_by,
+                u1.first_name,
+                u1.last_name,
+                u2.username as verified_by,
+                o.verified_at,
+                u3.username as approved_by,
+                o.approved_at,
+                u4.username as rejected_by,
+                o.rejected_at
             FROM obligations o
             LEFT JOIN departments d ON o.dept_id = d.dept_id
             LEFT JOIN budget_alotments ba ON o.budget_alotment_id = ba.id
             LEFT JOIN funds f ON ba.fund_id = f.fund_id
-            LEFT JOIN users u ON o.created_by_id = u.user_id
+            LEFT JOIN users u1 ON o.created_by_id = u1.user_id
+            LEFT JOIN users u2 ON o.verified_by_id = u2.user_id
+            LEFT JOIN users u3 ON o.approved_by_id = u3.user_id
+            LEFT JOIN users u4 ON o.rejected_by_id = u4.user_id
             WHERE o.obr_id = $1
         `
 
@@ -270,15 +291,24 @@ router.get('/jev/:jevId', async (req, res) => {
                 d.dept_name,
                 ba.allocated_amount,
                 f.fund_name,
-                u.username as created_by,
-                u.first_name,
-                u.last_name
+                u1.username as created_by,
+                u1.first_name,
+                u1.last_name,
+                u2.username as verified_by,
+                jh.verified_at,
+                u3.username as approved_by,
+                jh.approved_at,
+                u4.username as rejected_by,
+                jh.rejected_at
             FROM jev_headers jh
             INNER JOIN obligations o ON jh.obr_id = o.obr_id
             LEFT JOIN departments d ON o.dept_id = d.dept_id
             LEFT JOIN budget_alotments ba ON o.budget_alotment_id = ba.id
             LEFT JOIN funds f ON ba.fund_id = f.fund_id
-            LEFT JOIN users u ON jh.created_by_id = u.user_id
+            LEFT JOIN users u1 ON jh.created_by_id = u1.user_id
+            LEFT JOIN users u2 ON jh.verified_by_id = u2.user_id
+            LEFT JOIN users u3 ON jh.approved_by_id = u3.user_id
+            LEFT JOIN users u4 ON jh.rejected_by_id = u4.user_id
             WHERE jh.jev_id = $1
         `
 
