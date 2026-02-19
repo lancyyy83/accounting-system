@@ -28,6 +28,11 @@ export interface ProgramProjectOption {
     value: string
 }
 
+export interface RegionOption {
+    name: string
+    uacs: string
+}
+
 export const parseUacsExcel = async (filePath: string): Promise<UacsOption[]> => {
     try {
         const response = await fetch(filePath)
@@ -104,6 +109,25 @@ export const parseProgramProjectExcel = async (filePath: string): Promise<Progra
             })
     } catch (error) {
         console.error('Error parsing Program/Project Excel file:', error)
+        return []
+    }
+}
+
+export const parseRegionExcel = async (filePath: string): Promise<RegionOption[]> => {
+    try {
+        const response = await fetch(filePath)
+        const arrayBuffer = await response.arrayBuffer()
+        const workbook = XLSX.read(arrayBuffer, { type: 'array' })
+        const sheetName = workbook.SheetNames[0]
+        const worksheet = workbook.Sheets[sheetName]
+        const jsonData = XLSX.utils.sheet_to_json(worksheet) as any[]
+
+        return jsonData.map((row) => ({
+            name: String(row['Region'] || ''),
+            uacs: String(row['UACS'] || ''),
+        }))
+    } catch (error) {
+        console.error('Error parsing Region Excel file:', error)
         return []
     }
 }

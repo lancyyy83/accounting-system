@@ -1,11 +1,17 @@
 import { API_BASE_URL } from '../../../../config/api'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import SuccessModal from '../../../../components/SuccessModal'
+
+interface Branch {
+    branch_id: string
+    branch_name: string
+}
 
 interface FundFormData {
     fund_name: string
     fund_type: string
     total_budget_amount: string
+    branch_id: string
 }
 
 interface AddFundFormProps {
@@ -18,11 +24,28 @@ function AddFundForm({ onSuccess, onCancel }: AddFundFormProps) {
         fund_name: '',
         fund_type: 'Operation',
         total_budget_amount: '',
+        branch_id: '',
     })
 
+    const [branches, setBranches] = useState<Branch[]>([])
     const [errors, setErrors] = useState<Partial<FundFormData>>({})
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [showSuccessModal, setShowSuccessModal] = useState(false)
+
+    useEffect(() => {
+        const fetchBranches = async () => {
+            try {
+                const response = await fetch(`${API_BASE_URL}/branches`)
+                if (response.ok) {
+                    const data = await response.json()
+                    setBranches(data)
+                }
+            } catch (error) {
+                console.error('Error fetching branches:', error)
+            }
+        }
+        fetchBranches()
+    }, [])
 
     const formatNumberWithCommas = (value: string): string => {
         // Remove all non-digit characters except decimal point
@@ -86,6 +109,7 @@ function AddFundForm({ onSuccess, onCancel }: AddFundFormProps) {
                     fund_name: formData.fund_name,
                     fund_type: formData.fund_type,
                     total_budget_amount: parseFloat(formData.total_budget_amount.replace(/,/g, '')),
+                    branch_id: formData.branch_id,
                 }),
             })
 
@@ -102,6 +126,7 @@ function AddFundForm({ onSuccess, onCancel }: AddFundFormProps) {
                 fund_name: '',
                 fund_type: 'Operation',
                 total_budget_amount: '',
+                branch_id: '',
             })
         } catch (error) {
             console.error('Error creating fund:', error)
@@ -137,7 +162,7 @@ function AddFundForm({ onSuccess, onCancel }: AddFundFormProps) {
                     </div>
 
                     {/* Fund Type */}
-                    <div className="col-md-4">
+                    <div className="col-md-3">
                         <div className="form-group">
                             <label htmlFor="fund_type">Fund Type *</label>
                             <select id="fund_type" name="fund_type" className="form-control" value={formData.fund_type} onChange={handleChange}>
@@ -148,8 +173,23 @@ function AddFundForm({ onSuccess, onCancel }: AddFundFormProps) {
                         </div>
                     </div>
 
+                    {/* Branch Select */}
+                    <div className="col-md-3">
+                        <div className="form-group">
+                            <label htmlFor="branch_id">Branch</label>
+                            <select id="branch_id" name="branch_id" className="form-control" value={formData.branch_id} onChange={handleChange}>
+                                <option value="">Select Branch...</option>
+                                {branches.map((b) => (
+                                    <option key={b.branch_id} value={b.branch_id}>
+                                        {b.branch_name}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                    </div>
+
                     {/* Total Budget Amount */}
-                    <div className="col-md-4">
+                    <div className="col-md-3">
                         <div className="form-group">
                             <label htmlFor="total_budget_amount">Total Budget Amount *</label>
                             <input type="text" id="total_budget_amount" name="total_budget_amount" className={`form-control ${errors.total_budget_amount ? 'error' : ''}`} value={formData.total_budget_amount} onChange={handleChange} placeholder="Enter total budget amount" />

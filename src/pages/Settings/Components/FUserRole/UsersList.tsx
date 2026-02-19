@@ -60,7 +60,12 @@ function UsersList({ onEdit, onRefresh }: UsersListProps) {
 
     const getStatusBadge = (status: number) => {
         if (status === 1) return <span className="badge badge-success">Active</span>
-        if (status === 2) return <span className="badge badge-warning text-dark" style={{ backgroundColor: '#fff3cd', borderColor: '#ffeeba' }}>Pending Approval</span>
+        if (status === 2)
+            return (
+                <span className="badge badge-warning text-dark" style={{ backgroundColor: '#fff3cd', borderColor: '#ffeeba' }}>
+                    Pending Approval
+                </span>
+            )
         return <span className="badge badge-secondary">Inactive</span>
     }
 
@@ -80,7 +85,7 @@ function UsersList({ onEdit, onRefresh }: UsersListProps) {
             })
 
             if (!response.ok) throw new Error('Failed to approve user')
-            
+
             fetchUsers() // Refresh list
         } catch (err) {
             console.error('Error approving user:', err)
