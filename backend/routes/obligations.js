@@ -386,6 +386,7 @@ router.put('/:id/return-verification', async (req, res) => {
 
     try {
         const { id } = req.params
+        const { userId } = req.body
 
         await client.query('BEGIN')
 
@@ -406,11 +407,15 @@ router.put('/:id/return-verification', async (req, res) => {
 
         const updateQuery = `
             UPDATE obligations
-            SET status = 0, verified_by_id = NULL, verified_at = NULL
+            SET status = 0,
+                verified_by_id = NULL,
+                verified_at = NULL,
+                returned_by_id = $2,
+                returned_at = CURRENT_TIMESTAMP
             WHERE obr_id = $1
             RETURNING *
         `
-        const updateResult = await client.query(updateQuery, [id])
+        const updateResult = await client.query(updateQuery, [id, userId || null])
 
         await client.query('COMMIT')
 
