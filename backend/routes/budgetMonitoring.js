@@ -35,8 +35,8 @@ router.get('/departments-by-fund', async (req, res) => {
 // Get filtered expenses from obligations table
 router.get('/expenses', async (req, res) => {
     try {
-        const { fundId, deptId, search, status } = req.query
-        console.log('Fetching expenses with filters:', { fundId, deptId, search, status })
+        const { fundId, deptId, search, status, branchId } = req.query
+        console.log('Fetching expenses with filters:', { fundId, deptId, search, status, branchId })
 
         let query = `
             SELECT 
@@ -71,6 +71,13 @@ router.get('/expenses', async (req, res) => {
 
         const params = []
         let paramIndex = 1
+
+        // Apply branch filter
+        if (branchId && branchId !== '') {
+            query += ` AND f.branch_id = $${paramIndex}`
+            params.push(branchId)
+            paramIndex++
+        }
 
         // Apply fund filter
         if (fundId && fundId !== '') {

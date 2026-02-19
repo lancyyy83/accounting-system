@@ -12,6 +12,8 @@ function Content() {
     const [viewingItem, setViewingItem] = useState<any | null>(null)
     const [departments, setDepartments] = useState<Department[]>([])
     const [funds, setFunds] = useState<Fund[]>([])
+    const [branches, setBranches] = useState<any[]>([])
+    const [selectedBranchId, setSelectedBranchId] = useState('')
     const [selectedFundId, setSelectedFundId] = useState('')
     const [selectedDeptId, setSelectedDeptId] = useState('')
     const [selectedStatus, setSelectedStatus] = useState('')
@@ -24,9 +26,18 @@ function Content() {
     const itemsPerPage = 10
 
     useEffect(() => {
-        fetchFunds()
+        fetchBranches()
         fetchDepartments()
     }, [])
+
+    useEffect(() => {
+        if (selectedBranchId) {
+            fetchFundsByBranch()
+        } else {
+            setFunds([])
+            setSelectedFundId('')
+        }
+    }, [selectedBranchId])
 
     useEffect(() => {
         // Fetch departments filtered by selected fund
@@ -41,17 +52,17 @@ function Content() {
     }, [selectedStatus])
 
     useEffect(() => {
-        if (selectedFundId || selectedDeptId || search || selectedStatus) {
+        if (selectedBranchId || selectedFundId || selectedDeptId || search || selectedStatus) {
             fetchExpenses()
         } else {
             setData([])
         }
-    }, [selectedFundId, selectedDeptId, search, selectedStatus])
+    }, [selectedBranchId, selectedFundId, selectedDeptId, search, selectedStatus])
 
     useEffect(() => {
         // Reset to page 1 when filters change
         setCurrentPage(1)
-    }, [selectedFundId, selectedDeptId, search, selectedStatus])
+    }, [selectedBranchId, selectedFundId, selectedDeptId, search, selectedStatus])
 
     useEffect(() => {
         if (selectedFundId) {
@@ -77,6 +88,26 @@ function Content() {
         }
     }
 
+    const fetchBranches = async () => {
+        try {
+            const response = await fetch(`${API_BASE_URL}/branches`)
+            const data = await response.json()
+            setBranches(data)
+        } catch (error) {
+            console.error('Error fetching branches:', error)
+        }
+    }
+
+    const fetchFundsByBranch = async () => {
+        try {
+            const response = await fetch(`${API_BASE_URL}/branches/${selectedBranchId}/funds`)
+            const data = await response.json()
+            setFunds(data)
+        } catch (error) {
+            console.error('Error fetching funds by branch:', error)
+        }
+    }
+
     const fetchFunds = async () => {
         try {
             const response = await fetch(`${API_BASE_URL}/funds`)
@@ -91,6 +122,7 @@ function Content() {
         try {
             setLoading(true)
             const params = new URLSearchParams()
+            if (selectedBranchId) params.append('branchId', selectedBranchId)
             if (selectedFundId) params.append('fundId', selectedFundId)
             if (selectedDeptId) params.append('deptId', selectedDeptId)
             if (search) params.append('search', search)
@@ -215,7 +247,10 @@ function Content() {
         if (selectedFundId) {
             fetchBudgetUsage()
         }
-        fetchFunds()
+        fetchBranches()
+        if (selectedBranchId) {
+            fetchFundsByBranch()
+        }
         fetchDepartments()
     }
 
@@ -225,7 +260,7 @@ function Content() {
                 <div className="budget-monitoring shadow-main flex-grow-1 d-flex flex-column">
                     <BudgetHeader budgetUsage={budgetUsage} selectedDeptId={selectedDeptId} selectedStatus={selectedStatus} departments={departments} simulatedApprovedAmount={simulatedApprovedAmount} onRefresh={handleRefresh} />
 
-                    <BudgetFilters search={search} setSearch={setSearch} selectedFundId={selectedFundId} setSelectedFundId={setSelectedFundId} selectedDeptId={selectedDeptId} setSelectedDeptId={setSelectedDeptId} selectedStatus={selectedStatus} setSelectedStatus={setSelectedStatus} funds={funds} departments={departments} />
+                    <BudgetFilters search={search} setSearch={setSearch} selectedBranchId={selectedBranchId} setSelectedBranchId={setSelectedBranchId} selectedFundId={selectedFundId} setSelectedFundId={setSelectedFundId} selectedDeptId={selectedDeptId} setSelectedDeptId={setSelectedDeptId} selectedStatus={selectedStatus} setSelectedStatus={setSelectedStatus} branches={branches} funds={funds} departments={departments} />
 
                     <div className="table-scroll-area flex-grow-1 overflow-auto">
                         <ExpenseTable loading={loading} data={currentData} selectedStatus={selectedStatus} selectedFundId={selectedFundId} selectedDeptId={selectedDeptId} checkedItems={checkedItems} handleCheckAll={handleCheckAll} handleCheckboxChange={handleCheckboxChange} handleViewDetails={handleViewDetails} />
