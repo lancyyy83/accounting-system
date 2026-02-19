@@ -16,7 +16,7 @@ router.get('/', async (req, res) => {
 
 // Create new fund
 router.post('/', async (req, res) => {
-    const { fund_name, total_budget_amount } = req.body
+    const { fund_name, total_budget_amount, fund_type } = req.body
     try {
         // Validate required fields
         if (!fund_name) {
@@ -26,7 +26,7 @@ router.post('/', async (req, res) => {
             return res.status(400).json({ error: 'Total budget amount is required' })
         }
 
-        const result = await pool.query('INSERT INTO public.funds (fund_name, total_budget_amount) VALUES ($1, $2) RETURNING *', [fund_name, total_budget_amount])
+        const result = await pool.query('INSERT INTO public.funds (fund_name, total_budget_amount, fund_type) VALUES ($1, $2, $3) RETURNING *', [fund_name, total_budget_amount, fund_type])
         res.status(201).json(result.rows[0])
     } catch (err) {
         console.error('Error creating fund:', err)
@@ -37,9 +37,9 @@ router.post('/', async (req, res) => {
 // Update fund
 router.put('/:id', async (req, res) => {
     const { id } = req.params
-    const { fund_name, total_budget_amount } = req.body
+    const { fund_name, total_budget_amount, fund_type } = req.body
     try {
-        const result = await pool.query('UPDATE public.funds SET fund_name = $1, total_budget_amount = $2 WHERE fund_id = $3 RETURNING *', [fund_name, total_budget_amount, id])
+        const result = await pool.query('UPDATE public.funds SET fund_name = $1, total_budget_amount = $2, fund_type = $3 WHERE fund_id = $4 RETURNING *', [fund_name, total_budget_amount, fund_type, id])
         if (result.rows.length === 0) {
             return res.status(404).json({ error: 'Fund not found' })
         }

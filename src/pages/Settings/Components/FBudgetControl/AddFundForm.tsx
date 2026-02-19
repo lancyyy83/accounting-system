@@ -1,8 +1,10 @@
+import { API_BASE_URL } from '../../../../config/api'
 import { useState } from 'react'
 import SuccessModal from '../../../../components/SuccessModal'
 
 interface FundFormData {
     fund_name: string
+    fund_type: string
     total_budget_amount: string
 }
 
@@ -14,6 +16,7 @@ interface AddFundFormProps {
 function AddFundForm({ onSuccess, onCancel }: AddFundFormProps) {
     const [formData, setFormData] = useState<FundFormData>({
         fund_name: '',
+        fund_type: 'Operation',
         total_budget_amount: '',
     })
 
@@ -35,7 +38,7 @@ function AddFundForm({ onSuccess, onCancel }: AddFundFormProps) {
         return parts.length > 1 ? parts[0] + '.' + parts[1].slice(0, 2) : parts[0]
     }
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         const { name, value } = e.target
 
         if (name === 'total_budget_amount') {
@@ -74,13 +77,14 @@ function AddFundForm({ onSuccess, onCancel }: AddFundFormProps) {
         setIsSubmitting(true)
 
         try {
-            const response = await fetch('http://localhost:3001/api/funds', {
+            const response = await fetch(`${API_BASE_URL}/funds`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({
                     fund_name: formData.fund_name,
+                    fund_type: formData.fund_type,
                     total_budget_amount: parseFloat(formData.total_budget_amount.replace(/,/g, '')),
                 }),
             })
@@ -96,6 +100,7 @@ function AddFundForm({ onSuccess, onCancel }: AddFundFormProps) {
             setShowSuccessModal(true)
             setFormData({
                 fund_name: '',
+                fund_type: 'Operation',
                 total_budget_amount: '',
             })
         } catch (error) {
@@ -123,7 +128,7 @@ function AddFundForm({ onSuccess, onCancel }: AddFundFormProps) {
             <form onSubmit={handleSubmit}>
                 <div className="row">
                     {/* Fund Name */}
-                    <div className="col-md-6">
+                    <div className="col-md-4">
                         <div className="form-group">
                             <label htmlFor="fund_name">Fund Name *</label>
                             <input type="text" id="fund_name" name="fund_name" className={`form-control ${errors.fund_name ? 'error' : ''}`} value={formData.fund_name} onChange={handleChange} placeholder="Enter fund name" />
@@ -131,11 +136,23 @@ function AddFundForm({ onSuccess, onCancel }: AddFundFormProps) {
                         </div>
                     </div>
 
+                    {/* Fund Type */}
+                    <div className="col-md-4">
+                        <div className="form-group">
+                            <label htmlFor="fund_type">Fund Type *</label>
+                            <select id="fund_type" name="fund_type" className="form-control" value={formData.fund_type} onChange={handleChange}>
+                                <option value="Charity">Charity</option>
+                                <option value="Operation">Operation</option>
+                                <option value="Price">Price</option>
+                            </select>
+                        </div>
+                    </div>
+
                     {/* Total Budget Amount */}
-                    <div className="col-md-6">
+                    <div className="col-md-4">
                         <div className="form-group">
                             <label htmlFor="total_budget_amount">Total Budget Amount *</label>
-                            <input type="text" id="total_budget_amount" name="total_budget_amount" className={`form-control ${errors.total_budget_amount ? 'error' : ''}`} value={formData.total_budget_amount} onChange={handleChange} placeholder="Enter total budget amount (e.g., 1,000,000)" />
+                            <input type="text" id="total_budget_amount" name="total_budget_amount" className={`form-control ${errors.total_budget_amount ? 'error' : ''}`} value={formData.total_budget_amount} onChange={handleChange} placeholder="Enter total budget amount" />
                             {errors.total_budget_amount && <span className="error-message">{errors.total_budget_amount}</span>}
                         </div>
                     </div>

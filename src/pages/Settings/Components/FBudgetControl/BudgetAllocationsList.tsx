@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { API_BASE_URL } from '../../../../config/api'
 
 interface BudgetAllocation {
     id: number
@@ -33,7 +34,7 @@ function BudgetAllocationsList({ fund, onEdit, onBack, onRefresh }: BudgetAlloca
     const fetchAllocations = async () => {
         try {
             setLoading(true)
-            const response = await fetch(`http://localhost:3001/api/budget-allocations/fund/${fund.fund_id}`)
+            const response = await fetch(`${API_BASE_URL}/budget-allocations/fund/${fund.fund_id}`)
             if (!response.ok) throw new Error('Failed to fetch budget allocations')
             const data = await response.json()
             setAllocations(data)

@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 
 interface JevDetailsModalProps {
     selectedJev: any
@@ -7,10 +7,26 @@ interface JevDetailsModalProps {
     handleReturnForVerification: (id: string, type: 'OBR' | 'JEV') => void
     handleMoveToFinal: (id: string, type: 'OBR' | 'JEV') => void
     handleApproveJev: (id: string) => void
-    handleRejectJev: (id: string) => void
+    handleRejectJev: (id: string, rejectMsg: string) => void
+    canMoveToFinal: boolean
+    canApproveFinal: boolean
+    canReject: boolean
+    canReturnForVerification: boolean
 }
 
-const JevDetailsModal: React.FC<JevDetailsModalProps> = ({ selectedJev, setSelectedJev, activeTab, handleReturnForVerification, handleMoveToFinal, handleApproveJev, handleRejectJev }) => {
+const JevDetailsModal: React.FC<JevDetailsModalProps> = ({ selectedJev, setSelectedJev, activeTab, handleReturnForVerification, handleMoveToFinal, handleApproveJev, handleRejectJev, canMoveToFinal, canApproveFinal, canReject, canReturnForVerification }) => {
+    const [isRejecting, setIsRejecting] = useState(false)
+    const [rejectMsg, setRejectMsg] = useState('')
+
+    const onConfirmReject = () => {
+        if (!rejectMsg.trim()) {
+            alert('Please provide a reason for rejection.')
+            return
+        }
+        if (window.confirm('Are you sure you want to reject this JEV?')) {
+            handleRejectJev(selectedJev.jev_id, rejectMsg)
+        }
+    }
     return (
         <>
             <div className="modal fade show d-block" tabIndex={-1}>
@@ -25,23 +41,54 @@ const JevDetailsModal: React.FC<JevDetailsModalProps> = ({ selectedJev, setSelec
                         </div>
 
                         <div className="modal-body">
-                            <div className="row mb-4">
-                                <div className="col-md-6">
-                                    <label className="text-muted small">Date</label>
-                                    <div className="fw-medium">{selectedJev.jev_date?.split('T')[0]}</div>
+                            <div className="row">
+                                <div className="col-md-8">
+                                    <div className="row g-3">
+                                        <div className="col-md-6">
+                                            <label className="text-muted small">Date</label>
+                                            <div className="fw-medium">{selectedJev.jev_date?.split('T')[0]}</div>
+                                        </div>
+                                        <div className="col-md-6">
+                                            <label className="text-muted small">Created By</label>
+                                            <div className="fw-medium">
+                                                {selectedJev.created_by || '—'}
+                                                <div className="text-muted smaller fw-normal"></div>
+                                            </div>
+                                        </div>
+                                        <div className="col-md-6">
+                                            <label className="text-muted small">Reference OBR</label>
+                                            <div className="fw-medium text-primary">{selectedJev.obr_id}</div>
+                                        </div>
+                                        <div className="col-md-6">
+                                            <label className="text-muted small">Payee</label>
+                                            <div className="fw-medium">{selectedJev.payee}</div>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div className="col-md-6">
-                                    <label className="text-muted small">Reference OBR</label>
-                                    <div className="fw-medium text-primary">{selectedJev.obr_id}</div>
+
+                                <div className="col-md-4 border-start ps-4">
+                                    <div className="mb-4">
+                                        <label className="text-muted small">Verified By</label>
+                                        <div className="fw-medium text-success">{selectedJev.verified_by || '—'}</div>
+                                        <div className="text-muted smaller">{selectedJev.verified_at ? new Date(selectedJev.verified_at).toLocaleString() : ''}</div>
+                                    </div>
+
+                                    {selectedJev.rejected_by && (
+                                        <div className="mb-4">
+                                            <label className="text-muted small text-danger">Rejected By</label>
+                                            <div className="fw-medium text-danger">{selectedJev.rejected_by}</div>
+                                            <div className="text-muted smaller">{selectedJev.rejected_at ? new Date(selectedJev.rejected_at).toLocaleString() : ''}</div>
+                                            {selectedJev.reject_msg && (
+                                                <div className="mt-2 p-2 bg-danger bg-opacity-10 border border-danger border-opacity-25 rounded small text-danger">
+                                                    <strong>Reason:</strong> {selectedJev.reject_msg}
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
                                 </div>
                             </div>
 
-                            <div className="mb-4">
-                                <label className="text-muted small">Payee</label>
-                                <div className="fw-medium">{selectedJev.payee}</div>
-                            </div>
-
-                            <div className="mb-4">
+                            <div className="mt-4 mb-4">
                                 <label className="text-muted small">Comments / Remarks</label>
                                 <div className="p-3 bg-light rounded">{selectedJev.comments || 'No comments'}</div>
                             </div>
@@ -64,25 +111,59 @@ const JevDetailsModal: React.FC<JevDetailsModalProps> = ({ selectedJev, setSelec
                                     ))}
                                 </tbody>
                             </table>
+
+                            {isRejecting && (
+                                <div className="mt-4 p-3 bg-danger bg-opacity-10 border border-danger rounded">
+                                    <label className="form-label fw-bold text-danger">Reason for Rejection</label>
+                                    <textarea className="form-control" rows={3} placeholder="Please explain why this JEV is being rejected..." value={rejectMsg} onChange={(e) => setRejectMsg(e.target.value)}></textarea>
+                                </div>
+                            )}
                         </div>
 
                         <div className="modal-footer">
-                            <button className="btn btn-outline-primary" onClick={() => setSelectedJev(null)}>
-                                <i className="bi bi-x-circle me-1"></i> Close
-                            </button>
-                            {activeTab === 'final' && (
-                                <button className="btn btn-outline-primary" onClick={() => handleReturnForVerification(selectedJev.jev_id, 'JEV')}>
-                                    <i className="bi bi-arrow-left-circle me-1"></i>
-                                    Return for Verification
-                                </button>
+                            {isRejecting ? (
+                                <>
+                                    <button className="btn btn-outline-secondary" onClick={() => setIsRejecting(false)}>
+                                        Cancel
+                                    </button>
+                                    <button className="btn btn-danger" onClick={onConfirmReject}>
+                                        Confirm Rejection
+                                    </button>
+                                </>
+                            ) : (
+                                <>
+                                    <button className="btn btn-outline-primary" onClick={() => setSelectedJev(null)}>
+                                        <i className="bi bi-x-circle me-1"></i> Close
+                                    </button>
+
+                                    {activeTab === 'final' && canReturnForVerification && (
+                                        <button className="btn btn-outline-primary" onClick={() => handleReturnForVerification(selectedJev.jev_id, 'JEV')}>
+                                            <i className="bi bi-arrow-left-circle me-1"></i>
+                                            Return for Verification
+                                        </button>
+                                    )}
+
+                                    {canReject && (
+                                        <button className="btn btn-outline-danger" onClick={() => setIsRejecting(true)}>
+                                            <i className="bi bi-x-circle me-1"></i> Reject
+                                        </button>
+                                    )}
+
+                                    {activeTab === 'pending' && canMoveToFinal && (
+                                        <button className="btn btn-primary" onClick={() => handleMoveToFinal(selectedJev.jev_id, 'JEV')}>
+                                            <i className="bi bi-check-circle me-1"></i>
+                                            Move to Final Approval
+                                        </button>
+                                    )}
+
+                                    {activeTab === 'final' && canApproveFinal && (
+                                        <button className="btn btn-primary" onClick={() => handleApproveJev(selectedJev.jev_id)}>
+                                            <i className="bi bi-check-circle me-1"></i>
+                                            Approve
+                                        </button>
+                                    )}
+                                </>
                             )}
-                            <button className="btn btn-outline-danger" onClick={() => handleRejectJev(selectedJev.jev_id)}>
-                                <i className="bi bi-x-circle me-1"></i> Reject
-                            </button>
-                            <button className="btn btn-primary" onClick={() => (activeTab === 'pending' ? handleMoveToFinal(selectedJev.jev_id, 'JEV') : handleApproveJev(selectedJev.jev_id))}>
-                                <i className="bi bi-check-circle me-1"></i>
-                                {activeTab === 'pending' ? 'Move to Final Approval' : 'Approve'}
-                            </button>
                         </div>
                     </div>
                 </div>

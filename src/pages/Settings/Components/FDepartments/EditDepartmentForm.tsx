@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../../../config/api'
 import { useState, useEffect } from 'react'
 import SuccessModal from '../../../../components/SuccessModal'
 
@@ -55,7 +56,7 @@ function EditDepartmentForm({ department, onSuccess, onCancel }: EditDepartmentF
         setIsSubmitting(true)
 
         try {
-            const response = await fetch(`http://localhost:3001/api/departments/${department.dept_id}`, {
+            const response = await fetch(`${API_BASE_URL}/departments/${department.dept_id}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',

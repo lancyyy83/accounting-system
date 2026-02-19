@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { API_BASE_URL } from '../../config/api'
 import { parseUacsExcel, parseFundClusterExcel, parseProgramProjectExcel } from '../../utils/excelParser'
 import type { UacsOption, FundClusterOption, ProgramProjectOption } from '../../utils/excelParser'
 import uacsFile from '../../assets/List of Sub-Object Code - 20260208.xlsx'
@@ -13,9 +14,19 @@ import SummaryModal from './SummaryModal'
 import ObligationDetailsModal from './ObligationDetailsModal'
 import JevDetailsModal from './JevDetailsModal'
 import SuccessModal from '../../components/SuccessModal'
+import { getCurrentUserActionPermissions } from '../../config/routeAccess'
 
 function Content() {
-    const [activeTab, setActiveTab] = useState<'pending' | 'final'>('pending')
+    const permissions = getCurrentUserActionPermissions()
+    const approvalPermissions = permissions?.approvalQueue
+    const canMoveToFinal = approvalPermissions?.canMoveToFinal ?? false
+    const canApproveFinal = approvalPermissions?.canApproveFinal ?? false
+    const canReject = approvalPermissions?.canReject ?? false
+    const canReturnForVerification = approvalPermissions?.canReturnForVerification ?? false
+    const canViewPending = canMoveToFinal
+    const canViewFinal = canApproveFinal || canReturnForVerification || canReject
+
+    const [activeTab, setActiveTab] = useState<'pending' | 'final'>(() => (canViewPending ? 'pending' : 'final'))
     const [typeFilter, setTypeFilter] = useState<'All' | 'OBR' | 'JEV'>('All')
     const [selectedRows, setSelectedRows] = useState<(number | string)[]>([])
     const [editingItem, setEditingItem] = useState<DataItem | null>(null)
@@ -40,6 +51,15 @@ function Content() {
         loadExcelData()
     }, [])
 
+    useEffect(() => {
+        if (activeTab === 'pending' && !canViewPending && canViewFinal) {
+            setActiveTab('final')
+        }
+        if (activeTab === 'final' && !canViewFinal && canViewPending) {
+            setActiveTab('pending')
+        }
+    }, [activeTab, canViewPending, canViewFinal])
+
     const loadExcelData = async () => {
         const uacsData = await parseUacsExcel(uacsFile)
         const fundClusterData = await parseFundClusterExcel(fundClusterFile)
@@ -51,7 +71,7 @@ function Content() {
 
     const fetchObligationDetails = async (obrId: string) => {
         try {
-            const response = await fetch(`http://localhost:3001/api/obligations/${obrId}`)
+            const response = await fetch(`${API_BASE_URL}/obligations/${obrId}`)
             return await response.json()
         } catch (error) {
             console.error('Error fetching obligation details:', error)
@@ -76,7 +96,7 @@ function Content() {
 
     const fetchObligations = async () => {
         try {
-            const [obrRes, jevRes] = await Promise.all([fetch('http://localhost:3001/api/obligations'), fetch('http://localhost:3001/api/jev')])
+            const [obrRes, jevRes] = await Promise.all([fetch(`${API_BASE_URL}/obligations`), fetch(`${API_BASE_URL}/jev`)])
 
             const obrData = await obrRes.json()
             const jevData = await jevRes.json()
@@ -177,6 +197,8 @@ function Content() {
     }
 
     const handleSaveChanges = async () => {
+        const canProcess = activeTab === 'pending' ? canMoveToFinal : canApproveFinal
+        if (!canProcess) return
         try {
             const isMovingToFinal = activeTab === 'pending'
 
@@ -188,7 +210,7 @@ function Content() {
                 selectedRows.map((id) => {
                     const item = baseData.find((i) => i.id === id)
                     const endpoint = item?.type === 'OBR' ? 'obligations' : 'jev'
-                    return fetch(isMovingToFinal ? `http://localhost:3001/api/${endpoint}/${id}/move-final` : `http://localhost:3001/api/${endpoint}/${id}/approve`, {
+                    return fetch(isMovingToFinal ? `${API_BASE_URL}/${endpoint}/${id}/move-final` : `${API_BASE_URL}/${endpoint}/${id}/approve`, {
                         method: 'PUT',
                         headers: {
                             'Content-Type': 'application/json',
@@ -232,7 +254,7 @@ function Content() {
             }
         } else {
             try {
-                const response = await fetch(`http://localhost:3001/api/jev/${id}`)
+                const response = await fetch(`${API_BASE_URL}/jev/${id}`)
                 const details = await response.json()
                 if (details) {
                     setSelectedJev(details)
@@ -249,7 +271,7 @@ function Content() {
             const user = userStr ? JSON.parse(userStr) : null
             const endpoint = type === 'OBR' ? 'obligations' : 'jev'
 
-            await fetch(`http://localhost:3001/api/${endpoint}/${id}/move-final`, {
+            await fetch(`${API_BASE_URL}/${endpoint}/${id}/move-final`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ userId: user?.user_id }),
@@ -271,7 +293,7 @@ function Content() {
             const userStr = localStorage.getItem('user')
             const user = userStr ? JSON.parse(userStr) : null
 
-            await fetch(`http://localhost:3001/api/obligations/${obrId}/approve`, {
+            await fetch(`${API_BASE_URL}/obligations/${obrId}/approve`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ userId: user?.user_id }),
@@ -291,7 +313,7 @@ function Content() {
             const userStr = localStorage.getItem('user')
             const user = userStr ? JSON.parse(userStr) : null
 
-            await fetch(`http://localhost:3001/api/jev/${jevId}/approve`, {
+            await fetch(`${API_BASE_URL}/jev/${jevId}/approve`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ userId: user?.user_id }),
@@ -306,15 +328,15 @@ function Content() {
         }
     }
 
-    const handleRejectJev = async (jevId: string) => {
+    const handleRejectJev = async (jevId: string, rejectMsg: string) => {
         try {
             const userStr = localStorage.getItem('user')
             const user = userStr ? JSON.parse(userStr) : null
 
-            await fetch(`http://localhost:3001/api/jev/${jevId}/reject`, {
+            await fetch(`${API_BASE_URL}/jev/${jevId}/reject`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ userId: user?.user_id }),
+                body: JSON.stringify({ userId: user?.user_id, rejectMsg }),
             })
 
             setSelectedJev(null)
@@ -326,12 +348,35 @@ function Content() {
         }
     }
 
-    const handleReturnForVerification = async (id: string, type: 'OBR' | 'JEV') => {
+    const handleRejectObligation = async (obrId: string, rejectMsg: string) => {
         try {
-            const endpoint = type === 'OBR' ? 'obligations' : 'jev'
-            await fetch(`http://localhost:3001/api/${endpoint}/${id}/return-verification`, {
+            const userStr = localStorage.getItem('user')
+            const user = userStr ? JSON.parse(userStr) : null
+
+            await fetch(`${API_BASE_URL}/obligations/${obrId}/reject`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userId: user?.user_id, rejectMsg }),
+            })
+
+            setSelectedObligation(null)
+            await fetchObligations()
+            setShowSuccess(true)
+            setTimeout(() => setShowSuccess(false), 2500)
+        } catch (err) {
+            console.error('Obligation Rejection failed', err)
+        }
+    }
+
+    const handleReturnForVerification = async (id: string, type: 'OBR' | 'JEV') => {
+        try {
+            const userStr = localStorage.getItem('user')
+            const user = userStr ? JSON.parse(userStr) : null
+            const endpoint = type === 'OBR' ? 'obligations' : 'jev'
+            await fetch(`${API_BASE_URL}/${endpoint}/${id}/return-verification`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userId: user?.user_id }),
             })
 
             setSelectedObligation(null)
@@ -370,7 +415,7 @@ function Content() {
 
     return (
         <div className="approval-surface p-4">
-            <div className="approval-queue shadow-main p-4">
+            <div className="approval-queue shadow-main">
                 <div className="d-flex justify-content-between align-items-start mb-4">
                     <div>
                         <h5 className="mb-0 fw-bold">Approval Queue</h5>
@@ -378,19 +423,35 @@ function Content() {
                     </div>
                 </div>
 
-                <ApprovalFilters search={search} setSearch={setSearch} typeFilter={typeFilter} setTypeFilter={setTypeFilter} activeTab={activeTab} setActiveTab={setActiveTab} setSelectedRows={setSelectedRows} showFilter={showFilter} setShowFilter={setShowFilter} startDate={startDate} setStartDate={setStartDate} endDate={endDate} setEndDate={setEndDate} filterRef={filterRef} />
+                <ApprovalFilters search={search} setSearch={setSearch} typeFilter={typeFilter} setTypeFilter={setTypeFilter} activeTab={activeTab} setActiveTab={setActiveTab} setSelectedRows={setSelectedRows} showFilter={showFilter} setShowFilter={setShowFilter} startDate={startDate} setStartDate={setStartDate} endDate={endDate} setEndDate={setEndDate} filterRef={filterRef} canViewPending={canViewPending} canViewFinal={canViewFinal} />
 
-                <ApprovalTable currentData={currentData} handleViewObligation={handleViewObligation} selectedRows={selectedRows} handleRowSelect={handleRowSelect} handleSelectAll={handleSelectAll} showSummaryButton={true} handleViewSelected={handleViewSelected} />
+                <ApprovalTable currentData={currentData} handleViewObligation={handleViewObligation} selectedRows={selectedRows} handleRowSelect={handleRowSelect} handleSelectAll={handleSelectAll} showSummaryButton={true} handleViewSelected={handleViewSelected} canSelect={activeTab === 'pending' ? canMoveToFinal : canApproveFinal} canProcessSelection={activeTab === 'pending' ? canMoveToFinal : canApproveFinal} />
 
                 {editingItem && <EditEntryModal editingItem={editingItem} setEditingItem={setEditingItem} handleAmountChange={handleAmountChange} handleAmountBlur={handleAmountBlur} activeTab={activeTab} setPendingData={setPendingData} setFinalApprovalData={setFinalApprovalData} />}
 
-                {showSummary && <SummaryModal setShowSummary={setShowSummary} activeTab={activeTab} selectedItems={getSelectedItems()} handleRemoveFromSelection={handleRemoveFromSelection} calculateTotal={calculateTotal} handleSaveChanges={handleSaveChanges} />}
+                {showSummary && <SummaryModal setShowSummary={setShowSummary} activeTab={activeTab} selectedItems={getSelectedItems()} handleRemoveFromSelection={handleRemoveFromSelection} calculateTotal={calculateTotal} handleSaveChanges={handleSaveChanges} canSubmit={activeTab === 'pending' ? canMoveToFinal : canApproveFinal} />}
 
                 {showSuccess && <SuccessModal isOpen={showSuccess} title="Success!" message={activeTab === 'pending' ? 'Items moved for final approval successfully' : 'Items approved successfully'} onClose={() => setShowSuccess(false)} />}
 
-                {selectedObligation && <ObligationDetailsModal selectedObligation={selectedObligation} setSelectedObligation={setSelectedObligation} activeTab={activeTab} handleReturnForVerification={handleReturnForVerification} handleMoveToFinal={handleMoveToFinal} handleApproveObligation={handleApproveObligation} getFundClusterDescription={getFundClusterDescription} getProgramProjectDescription={getProgramProjectDescription} getUacsDescription={getUacsDescription} />}
+                {selectedObligation && (
+                    <ObligationDetailsModal
+                        selectedObligation={selectedObligation}
+                        setSelectedObligation={setSelectedObligation}
+                        activeTab={activeTab}
+                        handleReturnForVerification={handleReturnForVerification}
+                        handleMoveToFinal={handleMoveToFinal}
+                        handleApproveObligation={handleApproveObligation}
+                        handleRejectObligation={handleRejectObligation}
+                        getFundClusterDescription={getFundClusterDescription}
+                        getProgramProjectDescription={getProgramProjectDescription}
+                        getUacsDescription={getUacsDescription}
+                        canMoveToFinal={canMoveToFinal}
+                        canApproveFinal={canApproveFinal}
+                        canReturnForVerification={canReturnForVerification}
+                    />
+                )}
 
-                {selectedJev && <JevDetailsModal selectedJev={selectedJev} setSelectedJev={setSelectedJev} activeTab={activeTab} handleReturnForVerification={handleReturnForVerification} handleMoveToFinal={handleMoveToFinal} handleApproveJev={handleApproveJev} handleRejectJev={handleRejectJev} />}
+                {selectedJev && <JevDetailsModal selectedJev={selectedJev} setSelectedJev={setSelectedJev} activeTab={activeTab} handleReturnForVerification={handleReturnForVerification} handleMoveToFinal={handleMoveToFinal} handleApproveJev={handleApproveJev} handleRejectJev={handleRejectJev} canMoveToFinal={canMoveToFinal} canApproveFinal={canApproveFinal} canReject={canReject} canReturnForVerification={canReturnForVerification} />}
             </div>
         </div>
     )

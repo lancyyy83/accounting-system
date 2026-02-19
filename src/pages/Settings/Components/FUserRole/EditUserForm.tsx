@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../../../config/api'
 import { useState, useEffect } from 'react'
 import SuccessModal from '../../../../components/SuccessModal'
 
@@ -8,10 +9,13 @@ interface User {
     first_name: string
     last_name: string
     birthdate: string
+    contact_number: string
     access_level: number
     designation: string
     status: number
     sex: string
+    company_id: string
+    phone_number: string
 }
 
 interface EditUserFormProps {
@@ -27,10 +31,13 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
         first_name: user.first_name,
         last_name: user.last_name,
         birthdate: user.birthdate,
+        contact_number: user.contact_number,
         access_level: user.access_level.toString(),
         designation: user.designation,
         status: user.status.toString(),
         sex: user.sex,
+        company_id: user.company_id || '',
+        phone_number: user.phone_number || '',
         password: '',
         confirmPassword: '',
     })
@@ -46,10 +53,13 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
             first_name: user.first_name,
             last_name: user.last_name,
             birthdate: user.birthdate,
+            contact_number: user.contact_number,
             access_level: user.access_level.toString(),
             designation: user.designation,
             status: user.status.toString(),
             sex: user.sex,
+            company_id: user.company_id || '',
+            phone_number: user.phone_number || '',
             password: '',
             confirmPassword: '',
         })
@@ -63,6 +73,18 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
         }
     }
 
+    const calculateAge = (birthdate: string): number | null => {
+        if (!birthdate) return null
+        const today = new Date()
+        const birthDate = new Date(birthdate)
+        let age = today.getFullYear() - birthDate.getFullYear()
+        const monthDiff = today.getMonth() - birthDate.getMonth()
+        if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+            age--
+        }
+        return age >= 0 ? age : null
+    }
+
     const validateForm = (): boolean => {
         const newErrors: Partial<typeof formData> = {}
 
@@ -72,6 +94,8 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
         if (!formData.first_name.trim()) newErrors.first_name = 'First name is required'
         if (!formData.last_name.trim()) newErrors.last_name = 'Last name is required'
         if (!formData.birthdate) newErrors.birthdate = 'Birthdate is required'
+        if (!formData.company_id.trim()) newErrors.company_id = 'Company ID is required'
+        if (!formData.phone_number.trim()) newErrors.phone_number = 'Phone number is required'
         if (!formData.designation.trim()) newErrors.designation = 'Designation is required'
 
         // Validate password only if provided
@@ -94,7 +118,7 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
         setIsSubmitting(true)
 
         try {
-            const response = await fetch(`http://localhost:3001/api/users/${user.user_id}`, {
+            const response = await fetch(`${API_BASE_URL}/users/${user.user_id}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
@@ -179,8 +203,26 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
                     <div className="col-md-6">
                         <div className="form-group">
                             <label htmlFor="birthdate">Birthdate *</label>
-                            <input type="date" id="birthdate" name="birthdate" className={`form-control ${errors.birthdate ? 'error' : ''}`} value={formData.birthdate} onChange={handleChange} />
-                            {errors.birthdate && <span className="error-message">{errors.birthdate}</span>}
+                            <div className="d-flex gap-2 align-items-end">
+                                <div className="flex-grow-1">
+                                    <input type="date" id="birthdate" name="birthdate" className={`form-control ${errors.birthdate ? 'error' : ''}`} value={formData.birthdate} onChange={handleChange} />
+                                    {errors.birthdate && <span className="error-message">{errors.birthdate}</span>}
+                                </div>
+                                {formData.birthdate && calculateAge(formData.birthdate) !== null && (
+                                    <div className="badge" style={{ backgroundColor: 'rgba(107, 171, 35, 0.15)', color: '#4a6b1a', whiteSpace: 'nowrap', padding: '0.5rem 0.75rem', borderRadius: '12px', fontWeight: 600 }}>
+                                        Age: {calculateAge(formData.birthdate)}
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Contact Number */}
+                    <div className="col-md-6">
+                        <div className="form-group">
+                            <label htmlFor="contact_number">Contact Number</label>
+                            <input type="text" id="contact_number" name="contact_number" className={`form-control ${errors.contact_number ? 'error' : ''}`} value={formData.contact_number} onChange={handleChange} placeholder="Enter contact number" />
+                            {errors.contact_number && <span className="error-message">{errors.contact_number}</span>}
                         </div>
                     </div>
 
@@ -192,6 +234,24 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
                                 <option value="M">Male</option>
                                 <option value="F">Female</option>
                             </select>
+                        </div>
+                    </div>
+
+                    {/* Company ID */}
+                    <div className="col-md-6">
+                        <div className="form-group">
+                            <label htmlFor="company_id">Company ID *</label>
+                            <input type="text" id="company_id" name="company_id" className={`form-control ${errors.company_id ? 'error' : ''}`} value={formData.company_id} onChange={handleChange} placeholder="Enter company ID" />
+                            {errors.company_id && <span className="error-message">{errors.company_id}</span>}
+                        </div>
+                    </div>
+
+                    {/* Phone Number */}
+                    <div className="col-md-6">
+                        <div className="form-group">
+                            <label htmlFor="phone_number">Phone Number *</label>
+                            <input type="text" id="phone_number" name="phone_number" className={`form-control ${errors.phone_number ? 'error' : ''}`} value={formData.phone_number} onChange={handleChange} placeholder="Enter phone number" />
+                            {errors.phone_number && <span className="error-message">{errors.phone_number}</span>}
                         </div>
                     </div>
 
@@ -209,9 +269,10 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
                         <div className="form-group">
                             <label htmlFor="access_level">Access Level *</label>
                             <select id="access_level" name="access_level" className="form-control" value={formData.access_level} onChange={handleChange}>
-                                <option value="0">Level 0 - Approver</option>
-                                <option value="1">Level 1 - Verifier</option>
-                                <option value="2">Level 2 - Encoder</option>
+                                <option value="0">Level 0 - Admin</option>
+                                <option value="1">Level 1 - Approver</option>
+                                <option value="2">Level 2 - Verifier</option>
+                                <option value="3">Level 3 - Encoder</option>
                             </select>
                         </div>
                     </div>
@@ -222,6 +283,7 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
                             <label htmlFor="status">Status *</label>
                             <select id="status" name="status" className="form-control" value={formData.status} onChange={handleChange}>
                                 <option value="1">Active</option>
+                                <option value="2">Pending Approval</option>
                                 <option value="0">Inactive</option>
                             </select>
                         </div>

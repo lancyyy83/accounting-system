@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../../../config/api'
 import { useState } from 'react'
 import SuccessModal from '../../../../components/SuccessModal'
 
@@ -11,6 +12,8 @@ interface UserFormData {
     designation: string
     status: string
     sex: string
+    company_id: string
+    phone_number: string
     password: string
     confirmPassword: string
 }
@@ -31,6 +34,8 @@ function AddUserForm({ onSuccess, onCancel }: AddUserFormProps) {
         designation: '',
         status: '1',
         sex: 'M',
+        company_id: '',
+        phone_number: '',
         password: '',
         confirmPassword: '',
     })
@@ -56,6 +61,8 @@ function AddUserForm({ onSuccess, onCancel }: AddUserFormProps) {
         if (!formData.first_name.trim()) newErrors.first_name = 'First name is required'
         if (!formData.last_name.trim()) newErrors.last_name = 'Last name is required'
         if (!formData.birthdate) newErrors.birthdate = 'Birthdate is required'
+        if (!formData.company_id.trim()) newErrors.company_id = 'Company ID is required'
+        if (!formData.phone_number.trim()) newErrors.phone_number = 'Phone number is required'
         if (!formData.designation.trim()) newErrors.designation = 'Designation is required'
         if (!formData.password) newErrors.password = 'Password is required'
         else if (formData.password.length < 8) newErrors.password = 'Password must be at least 8 characters'
@@ -73,7 +80,7 @@ function AddUserForm({ onSuccess, onCancel }: AddUserFormProps) {
         setIsSubmitting(true)
 
         try {
-            const response = await fetch('http://localhost:3001/api/users', {
+            const response = await fetch(`${API_BASE_URL}/users`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -104,6 +111,8 @@ function AddUserForm({ onSuccess, onCancel }: AddUserFormProps) {
                 designation: '',
                 status: '1',
                 sex: 'M',
+                company_id: '',
+                phone_number: '',
                 password: '',
                 confirmPassword: '',
             })
@@ -187,6 +196,24 @@ function AddUserForm({ onSuccess, onCancel }: AddUserFormProps) {
                         </div>
                     </div>
 
+                    {/* Company ID */}
+                    <div className="col-md-6">
+                        <div className="form-group">
+                            <label htmlFor="company_id">Company ID *</label>
+                            <input type="text" id="company_id" name="company_id" className={`form-control ${errors.company_id ? 'error' : ''}`} value={formData.company_id} onChange={handleChange} placeholder="Enter company ID" />
+                            {errors.company_id && <span className="error-message">{errors.company_id}</span>}
+                        </div>
+                    </div>
+
+                    {/* Phone Number */}
+                    <div className="col-md-6">
+                        <div className="form-group">
+                            <label htmlFor="phone_number">Phone Number *</label>
+                            <input type="text" id="phone_number" name="phone_number" className={`form-control ${errors.phone_number ? 'error' : ''}`} value={formData.phone_number} onChange={handleChange} placeholder="Enter phone number" />
+                            {errors.phone_number && <span className="error-message">{errors.phone_number}</span>}
+                        </div>
+                    </div>
+
                     {/* Designation */}
                     <div className="col-md-6">
                         <div className="form-group">
@@ -201,9 +228,10 @@ function AddUserForm({ onSuccess, onCancel }: AddUserFormProps) {
                         <div className="form-group">
                             <label htmlFor="access_level">Access Level *</label>
                             <select id="access_level" name="access_level" className="form-control" value={formData.access_level} onChange={handleChange}>
-                                <option value="0">Level 0 - Approver</option>
-                                <option value="1">Level 1 - Verifier</option>
-                                <option value="2">Level 2 - Encoder</option>
+                                <option value="0">Level 0 - Admin</option>
+                                <option value="1">Level 1 - Approver</option>
+                                <option value="2">Level 2 - Verifier</option>
+                                <option value="3">Level 3 - Encoder</option>
                             </select>
                         </div>
                     </div>

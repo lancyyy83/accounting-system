@@ -8,19 +8,14 @@ function TransactionEntry() {
     return (
         <div className="template-main-container p-2 pe-0">
             <div className="container-fluid h-100">
-                <div className="row h-100 g-0">
-                    <div className="col-2">
+                <div className="row h-100 flex-nowrap g-0">
+                    <div className="col-auto p-0 p-0">
                         <Sidebar activeButton="Transaction Entry" />
                     </div>
-                    <div className="col-10 h-100">
+                    <div className="col h-100">
                         <div className="scroller h-100 px-1">
                             <Nav></Nav>
-                            <motion.div
-                                initial={{ opacity: 0, y: 20 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -20 }}
-                                transition={{ duration: 0.3 }}
-                            >
+                            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.3 }}>
                                 <Content></Content>
                             </motion.div>
                             <Footer></Footer>

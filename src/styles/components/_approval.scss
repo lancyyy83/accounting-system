@@ -1,19 +1,9 @@
-@use 'sass:color';
-@use 'variables' as *;
-
-.page-surface {
-    background-color: $light-gray;
-    min-height: calc(100vh - 80px);
-}
-
 .content-wrapper {
     padding: 24px;
 }
 
 .approval-queue {
     position: relative;
-    max-width: calc(100vw - 280px);
-    margin: 24px;
     padding: 24px;
 
     background-color: $white;
@@ -150,45 +140,11 @@
         }
     }
 
-    .edit-btn {
-        background-color: rgba($money-green, 0.12);
-        color: $money-green;
-        border: none;
-        width: 34px;
-        height: 34px;
-        padding: 0;
-
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-
-        border-radius: 999px;
-        transition: all 0.2s ease;
-
-        i {
-            font-size: 1rem;
-        }
-
-        &:hover {
-            background-color: $money-green;
-            color: $white;
-        }
-
-        &:focus {
-            box-shadow: 0 0 0 0.15rem rgba($money-green, 0.25);
-        }
-    }
-
     // Button styles
     .btn-success {
         background-color: $money-green;
         border-color: $money-green;
         color: $white;
-
-        &:hover {
-            background-color: color.adjust($money-green, $lightness: -8%);
-            border-color: color.adjust($money-green, $lightness: -8%);
-        }
 
         &:focus {
             box-shadow: 0 0 0 0.2rem rgba($money-green, 0.4);
@@ -199,12 +155,6 @@
         background-color: $light-gray;
         border-color: $silver-lining;
         color: $gray;
-
-        &:hover {
-            background-color: color.adjust($light-gray, $lightness: -5%);
-            border-color: color.adjust($silver-lining, $lightness: -5%);
-            color: $black;
-        }
 
         &:focus {
             box-shadow: 0 0 0 0.2rem rgba($gray, 0.15);

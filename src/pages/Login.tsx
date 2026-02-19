@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
+import { API_BASE_URL } from '../config/api'
 
 function Login() {
     const [email, setEmail] = useState('')
@@ -28,7 +29,7 @@ function Login() {
         setPasswordError('')
 
         try {
-            const response = await fetch('http://localhost:3001/api/users/login', {
+            const response = await fetch(`${API_BASE_URL}/users/login`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -47,7 +48,7 @@ function Login() {
 
             // Create login log entry
             try {
-                const logResponse = await fetch('http://localhost:3001/api/userlogs', {
+                const logResponse = await fetch(`${API_BASE_URL}/userlogs`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -66,6 +67,16 @@ function Login() {
             // Store user data in localStorage
             localStorage.setItem('user', JSON.stringify(data.user))
             localStorage.setItem('isAuthenticated', 'true')
+
+            try {
+                const accessResponse = await fetch(`${API_BASE_URL}/users/access-policy`)
+                if (accessResponse.ok) {
+                    const accessPolicy = await accessResponse.json()
+                    localStorage.setItem('accessPolicy', JSON.stringify(accessPolicy))
+                }
+            } catch (accessError) {
+                console.error('Failed to fetch access policy:', accessError)
+            }
 
             // Navigate to dashboard on successful login
             navigate('/dashboard')
@@ -109,6 +120,12 @@ function Login() {
                                         Login
                                     </button>
                                 </form>
+                                <div className="text-center mt-3">
+                                    <span className="text-muted small">Don't have an account? </span>
+                                    <Link to="/signup" className="text-decoration-none small fw-bold" style={{ color: '#6fab23' }}>
+                                        Sign up here
+                                    </Link>
+                                </div>
                             </div>
                         </div>
                     </div>

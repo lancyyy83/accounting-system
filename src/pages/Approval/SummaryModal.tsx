@@ -8,9 +8,10 @@ interface SummaryModalProps {
     handleRemoveFromSelection: (id: string | number) => void
     calculateTotal: (items: DataItem[]) => string
     handleSaveChanges: () => void
+    canSubmit: boolean
 }
 
-const SummaryModal: React.FC<SummaryModalProps> = ({ setShowSummary, activeTab, selectedItems, handleRemoveFromSelection, calculateTotal, handleSaveChanges }) => {
+const SummaryModal: React.FC<SummaryModalProps> = ({ setShowSummary, activeTab, selectedItems, handleRemoveFromSelection, calculateTotal, handleSaveChanges, canSubmit }) => {
     return (
         <>
             <div className="modal fade show d-block" tabIndex={-1}>
@@ -72,7 +73,7 @@ const SummaryModal: React.FC<SummaryModalProps> = ({ setShowSummary, activeTab, 
                             <button className="btn btn-light" onClick={() => setShowSummary(false)}>
                                 Cancel
                             </button>
-                            <button className="btn btn-primary" onClick={handleSaveChanges} disabled={selectedItems.length === 0}>
+                            <button className="btn btn-primary" onClick={handleSaveChanges} disabled={selectedItems.length === 0 || !canSubmit}>
                                 <i className="bi bi-check-circle me-1"></i>
                                 {activeTab === 'pending' ? 'Move to Final Approval' : 'Approve'}
                             </button>
