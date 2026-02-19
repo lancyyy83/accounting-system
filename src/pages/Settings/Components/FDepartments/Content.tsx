@@ -3,6 +3,8 @@ import DepartmentsList from './DepartmentsList'
 import AddDepartmentForm from './AddDepartmentForm'
 import EditDepartmentForm from './EditDepartmentForm'
 import OrgStructureList from './OrgStructureList'
+import BranchesList from './BranchesList'
+import BranchForm from './BranchForm'
 
 interface Department {
     dept_id: string
@@ -11,15 +13,23 @@ interface Department {
     created_at: string
 }
 
+interface Branch {
+    branch_id: string
+    branch_name: string
+    region: string
+    status: number
+}
+
 type ViewMode = 'list' | 'add' | 'edit'
-type TabMode = 'departments' | 'org-structure'
+type TabMode = 'branches' | 'departments' | 'org-structure'
 
 function Content() {
     // PLEASE DON'T REMOVE THE FIRST TWO PARENT CONTAINERS. THEY ARE NEEDED FOR THE SCROLLING AND PADDING TO WORK PROPERLY. THANK YOU!
 
-    const [activeTab, setActiveTab] = useState<TabMode>('departments')
+    const [activeTab, setActiveTab] = useState<TabMode>('branches')
     const [viewMode, setViewMode] = useState<ViewMode>('list')
     const [selectedDepartment, setSelectedDepartment] = useState<Department | null>(null)
+    const [selectedBranch, setSelectedBranch] = useState<Branch | null>(null)
     const [refreshList, setRefreshList] = useState(false)
 
     const handleAddDepartment = () => {
@@ -31,14 +41,26 @@ function Content() {
         setViewMode('edit')
     }
 
+    const handleAddBranch = () => {
+        setViewMode('add')
+    }
+
+    const handleEditBranch = (branch: Branch) => {
+        setSelectedBranch(branch)
+        setViewMode('edit')
+    }
+
     const handleSuccess = () => {
         setViewMode('list')
         setRefreshList(!refreshList)
+        setSelectedBranch(null)
+        setSelectedDepartment(null)
     }
 
     const handleCancel = () => {
         setViewMode('list')
         setSelectedDepartment(null)
+        setSelectedBranch(null)
     }
 
     return (
@@ -48,6 +70,17 @@ function Content() {
             </div>
 
             <ul className="nav nav-tabs mb-4">
+                <li className="nav-item">
+                    <button
+                        className={`nav-link ${activeTab === 'branches' ? 'active text-success fw-bold' : 'text-muted'}`}
+                        onClick={() => {
+                            setActiveTab('branches')
+                            setViewMode('list')
+                        }}
+                    >
+                        Branches
+                    </button>
+                </li>
                 <li className="nav-item">
                     <button
                         className={`nav-link ${activeTab === 'departments' ? 'active text-success fw-bold' : 'text-muted'}`}
@@ -66,7 +99,27 @@ function Content() {
                 </li>
             </ul>
 
-            {activeTab === 'departments' ? (
+            {activeTab === 'branches' && (
+                <>
+                    {viewMode === 'list' && (
+                        <>
+                            <div className="d-flex justify-content-between align-items-center mb-3">
+                                <h5 className="text fw-semibold mb-0">Branch Directory</h5>
+                                <button className="btn btn-primary btn-sm" onClick={handleAddBranch}>
+                                    <i className="bi bi-plus-circle"></i> Add New Branch
+                                </button>
+                            </div>
+                            <BranchesList onEdit={handleEditBranch} onRefresh={refreshList} />
+                        </>
+                    )}
+
+                    {viewMode === 'add' && <BranchForm onSuccess={handleSuccess} onCancel={handleCancel} />}
+
+                    {viewMode === 'edit' && selectedBranch && <BranchForm branch={selectedBranch} onSuccess={handleSuccess} onCancel={handleCancel} />}
+                </>
+            )}
+
+            {activeTab === 'departments' && (
                 <>
                     {viewMode === 'list' && (
                         <>
@@ -84,7 +137,9 @@ function Content() {
 
                     {viewMode === 'edit' && selectedDepartment && <EditDepartmentForm department={selectedDepartment} onSuccess={handleSuccess} onCancel={handleCancel} />}
                 </>
-            ) : (
+            )}
+
+            {activeTab === 'org-structure' && (
                 <>
                     <div className="d-flex justify-content-between align-items-center mb-3">
                         <h5 className="text fw-semibold mb-0">Organization Hierarchy</h5>

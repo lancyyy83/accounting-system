@@ -1,9 +1,5 @@
 import React, { useState, useEffect } from 'react'
 import logo from '../../../../assets/logo.png'
-import { parseRegionExcel } from '../../../../utils/excelParser'
-import type { RegionOption } from '../../../../utils/excelParser'
-import regionFile from '../../../../assets/List of Region - 20260219.xlsx'
-import { API_BASE_URL } from '../../../../config/api'
 
 interface CompanyProfile {
     name: string
@@ -14,22 +10,10 @@ interface CompanyProfile {
     industry: string
 }
 
-interface Branch {
-    branch_id: string
-    branch_name: string
-    region: string
-    status: number
-    created_by: number
-    first_name?: string
-    last_name?: string
-    created_at: string
-}
-
 function Content() {
     const themeGreen = '#6fab23'
 
     // --- 1. STATE INITIALIZATION ---
-    const [regions, setRegions] = useState<RegionOption[]>([])
     const [profile, setProfile] = useState<CompanyProfile>({
         name: 'Massive Integrated Tech Solutions Inc.',
         website: 'https://www.massiveits.com/',
@@ -41,25 +25,9 @@ function Content() {
 
     const [profileMode, setProfileMode] = useState<'view' | 'edit'>('view')
     const [profileFormData, setProfileFormData] = useState<CompanyProfile>(profile)
-    const [viewMode, setViewMode] = useState<'list' | 'add' | 'edit'>('list')
-    const [branches, setBranches] = useState<Branch[]>([])
-    const [editingBranchId, setEditingBranchId] = useState<string | null>(null)
-
-    const [branchFormData, setBranchFormData] = useState({
-        branch_name: '',
-        region: '',
-        status: 1, // 1: Active, 2: Pending, 3: Inactive
-    })
 
     // --- 2. DATA FETCHING ---
     useEffect(() => {
-        const loadInitialData = async () => {
-            const data = await parseRegionExcel(regionFile)
-            setRegions(data)
-            fetchBranches()
-        }
-        loadInitialData()
-
         const savedProfile = localStorage.getItem('company_profile')
         if (savedProfile) {
             const parsed = JSON.parse(savedProfile)
@@ -67,18 +35,6 @@ function Content() {
             setProfileFormData(parsed)
         }
     }, [])
-
-    const fetchBranches = async () => {
-        try {
-            const response = await fetch(`${API_BASE_URL}/branches`)
-            if (response.ok) {
-                const data = await response.json()
-                setBranches(data)
-            }
-        } catch (error) {
-            console.error('Error fetching branches:', error)
-        }
-    }
 
     // --- 3. HANDLERS ---
     const handleProfileSave = (e?: React.FormEvent) => {
@@ -91,99 +47,6 @@ function Content() {
     const handleProfileCancel = () => {
         setProfileFormData(profile)
         setProfileMode('view')
-    }
-
-    const handleBranchSubmit = async (e: React.FormEvent) => {
-        e.preventDefault()
-
-        // Get current user ID
-        const userStr = localStorage.getItem('user')
-        const currentUser = userStr ? JSON.parse(userStr) : null
-        const currentUserId = currentUser?.user_id || 0
-
-        // VALIDATION: Prevent duplicate branch names (case-insensitive)
-        const isDuplicate = branches.some((b) => b.branch_name.toLowerCase().trim() === branchFormData.branch_name.toLowerCase().trim() && b.branch_id !== editingBranchId)
-
-        if (isDuplicate) {
-            alert(`Duplicate Branch: A branch named "${branchFormData.branch_name}" already exists in the directory.`)
-            return
-        }
-
-        try {
-            let response
-            if (viewMode === 'edit' && editingBranchId) {
-                response = await fetch(`${API_BASE_URL}/branches/${editingBranchId}`, {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(branchFormData),
-                })
-            } else {
-                response = await fetch(`${API_BASE_URL}/branches`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        ...branchFormData,
-                        created_by: currentUserId,
-                    }),
-                })
-            }
-
-            if (response.ok) {
-                fetchBranches()
-                setBranchFormData({ branch_name: '', region: '', status: 1 })
-                setViewMode('list')
-            } else {
-                const errorData = await response.json()
-                alert('Error: ' + errorData.error)
-            }
-        } catch (error) {
-            console.error('Error saving branch:', error)
-            alert('Failed to save branch. Please try again.')
-        }
-    }
-
-    const handleDeleteBranch = async (id: string) => {
-        if (!window.confirm('Are you sure you want to delete this branch?')) return
-
-        try {
-            const response = await fetch(`${API_BASE_URL}/branches/${id}`, {
-                method: 'DELETE',
-            })
-            if (response.ok) {
-                fetchBranches()
-            } else {
-                const errorData = await response.json()
-                alert('Error: ' + errorData.error)
-            }
-        } catch (error) {
-            console.error('Error deleting branch:', error)
-        }
-    }
-
-    const getStatusClass = (status: number) => {
-        switch (status) {
-            case 1:
-                return 'bg-success'
-            case 3:
-                return 'bg-danger'
-            case 2:
-                return 'bg-secondary'
-            default:
-                return 'bg-secondary'
-        }
-    }
-
-    const getStatusLabel = (status: number) => {
-        switch (status) {
-            case 1:
-                return 'Active'
-            case 2:
-                return 'Pending'
-            case 3:
-                return 'Inactive'
-            default:
-                return 'Unknown'
-        }
     }
 
     return (
@@ -264,137 +127,6 @@ function Content() {
                                 <label className="fw-bold small">Address</label>
                                 <input type="text" className="form-control" value={profileFormData.address} onChange={(e) => setProfileFormData({ ...profileFormData, address: e.target.value })} />
                             </div>
-                        </div>
-                    )}
-                </div>
-
-                {/* BRANCH MANAGEMENT */}
-                <div className="settings-card shadow-main p-4" style={{ borderRadius: '15px', backgroundColor: '#fff' }}>
-                    {viewMode === 'list' ? (
-                        <>
-                            <div className="d-flex justify-content-between align-items-center mb-4">
-                                <h5 className="fw-bold mb-0">Branch Directory</h5>
-                                <button
-                                    className="btn btn-sm px-4 text-white"
-                                    style={{ backgroundColor: themeGreen }}
-                                    onClick={() => {
-                                        setEditingBranchId(null)
-                                        setBranchFormData({ branch_name: '', region: '', status: 1 })
-                                        setViewMode('add')
-                                    }}
-                                >
-                                    <i className="bi bi-plus-lg me-1"></i> Register New Branch
-                                </button>
-                            </div>
-
-                            <div className="table-responsive border" style={{ borderRadius: '10px' }}>
-                                <table className="table table-hover align-middle mb-0">
-                                    <thead>
-                                        <tr>
-                                            <th className="ps-4 py-3" style={{ color: '#ffffff', backgroundColor: themeGreen }}>
-                                                ID / Branch Name
-                                            </th>
-                                            <th className="py-3" style={{ color: '#ffffff', backgroundColor: themeGreen }}>
-                                                Region (UACS)
-                                            </th>
-                                            <th className="py-3" style={{ color: '#ffffff', backgroundColor: themeGreen }}>
-                                                Created By
-                                            </th>
-                                            <th className="py-3" style={{ color: '#ffffff', backgroundColor: themeGreen }}>
-                                                Status
-                                            </th>
-                                            <th className="text-end pe-4 py-3" style={{ color: '#ffffff', backgroundColor: themeGreen }}>
-                                                Actions
-                                            </th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {branches.length > 0 ? (
-                                            branches.map((b) => (
-                                                <tr key={b.branch_id}>
-                                                    <td className="ps-4">
-                                                        <span style={{ color: themeGreen, fontWeight: 'bold' }} className="d-block">
-                                                            {b.branch_name}
-                                                        </span>
-                                                        <small className="text-muted">{b.branch_id}</small>
-                                                    </td>
-                                                    <td>{b.region}</td>
-                                                    <td>{b.first_name ? `${b.first_name} ${b.last_name}` : `User ID: ${b.created_by}`}</td>
-                                                    <td>
-                                                        <span className={`badge ${getStatusClass(b.status)}`} style={{ minWidth: '70px' }}>
-                                                            {getStatusLabel(b.status)}
-                                                        </span>
-                                                    </td>
-                                                    <td className="text-end pe-4">
-                                                        <button
-                                                            className="btn btn-sm btn-outline-primary border-0 me-1"
-                                                            onClick={() => {
-                                                                setEditingBranchId(b.branch_id)
-                                                                setBranchFormData({
-                                                                    branch_name: b.branch_name,
-                                                                    region: b.region,
-                                                                    status: b.status,
-                                                                })
-                                                                setViewMode('edit')
-                                                            }}
-                                                        >
-                                                            <i className="bi bi-pencil"></i>
-                                                        </button>
-                                                        <button className="btn btn-sm btn-outline-danger border-0" onClick={() => handleDeleteBranch(b.branch_id)}>
-                                                            <i className="bi bi-trash"></i>
-                                                        </button>
-                                                    </td>
-                                                </tr>
-                                            ))
-                                        ) : (
-                                            <tr>
-                                                <td colSpan={5} className="text-center py-5 text-muted">
-                                                    No branches registered yet.
-                                                </td>
-                                            </tr>
-                                        )}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </>
-                    ) : (
-                        <div className="w-100" style={{ maxWidth: '800px', margin: '0 auto' }}>
-                            <h4 className="fw-bold mb-4" style={{ color: themeGreen }}>
-                                {viewMode === 'edit' ? 'Update Branch' : 'Register New Branch'}
-                            </h4>
-                            <form onSubmit={handleBranchSubmit} className="row g-4">
-                                <div className="col-md-6">
-                                    <label className="fw-bold small mb-1">Branch Name</label>
-                                    <input type="text" className="form-control" value={branchFormData.branch_name} onChange={(e) => setBranchFormData({ ...branchFormData, branch_name: e.target.value })} required />
-                                </div>
-                                <div className="col-md-6">
-                                    <label className="fw-bold small mb-1">Region</label>
-                                    <select className="form-select" value={branchFormData.region} onChange={(e) => setBranchFormData({ ...branchFormData, region: e.target.value })} required>
-                                        <option value="">Select Region...</option>
-                                        {regions.map((reg, i) => (
-                                            <option key={i} value={`${reg.name} (${reg.uacs})`}>
-                                                {reg.name} ({reg.uacs})
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-                                <div className="col-md-6">
-                                    <label className="fw-bold small mb-1">Status</label>
-                                    <select className="form-select" value={branchFormData.status} onChange={(e) => setBranchFormData({ ...branchFormData, status: Number(e.target.value) })}>
-                                        <option value={1}>Active</option>
-                                        <option value={2}>Pending</option>
-                                        <option value={3}>Inactive</option>
-                                    </select>
-                                </div>
-                                <div className="col-12 pt-3 border-top mt-4 d-flex gap-2">
-                                    <button type="submit" className="btn text-white px-5" style={{ backgroundColor: themeGreen }}>
-                                        Save Branch
-                                    </button>
-                                    <button type="button" className="btn btn-light" onClick={() => setViewMode('list')}>
-                                        Cancel
-                                    </button>
-                                </div>
-                            </form>
                         </div>
                     )}
                 </div>
