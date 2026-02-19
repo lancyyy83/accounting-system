@@ -9,6 +9,7 @@ interface User {
     first_name: string
     last_name: string
     birthdate: string
+    contact_number: string
     access_level: number
     designation: string
     status: number
@@ -28,6 +29,7 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
         first_name: user.first_name,
         last_name: user.last_name,
         birthdate: user.birthdate,
+        contact_number: user.contact_number,
         access_level: user.access_level.toString(),
         designation: user.designation,
         status: user.status.toString(),
@@ -47,6 +49,7 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
             first_name: user.first_name,
             last_name: user.last_name,
             birthdate: user.birthdate,
+            contact_number: user.contact_number,
             access_level: user.access_level.toString(),
             designation: user.designation,
             status: user.status.toString(),
@@ -62,6 +65,18 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
         if (errors[name as keyof typeof formData]) {
             setErrors((prev) => ({ ...prev, [name]: '' }))
         }
+    }
+
+    const calculateAge = (birthdate: string): number | null => {
+        if (!birthdate) return null
+        const today = new Date()
+        const birthDate = new Date(birthdate)
+        let age = today.getFullYear() - birthDate.getFullYear()
+        const monthDiff = today.getMonth() - birthDate.getMonth()
+        if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+            age--
+        }
+        return age >= 0 ? age : null
     }
 
     const validateForm = (): boolean => {
@@ -180,8 +195,26 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
                     <div className="col-md-6">
                         <div className="form-group">
                             <label htmlFor="birthdate">Birthdate *</label>
-                            <input type="date" id="birthdate" name="birthdate" className={`form-control ${errors.birthdate ? 'error' : ''}`} value={formData.birthdate} onChange={handleChange} />
-                            {errors.birthdate && <span className="error-message">{errors.birthdate}</span>}
+                            <div className="d-flex gap-2 align-items-end">
+                                <div className="flex-grow-1">
+                                    <input type="date" id="birthdate" name="birthdate" className={`form-control ${errors.birthdate ? 'error' : ''}`} value={formData.birthdate} onChange={handleChange} />
+                                    {errors.birthdate && <span className="error-message">{errors.birthdate}</span>}
+                                </div>
+                                {formData.birthdate && calculateAge(formData.birthdate) !== null && (
+                                    <div className="badge" style={{ backgroundColor: 'rgba(107, 171, 35, 0.15)', color: '#4a6b1a', whiteSpace: 'nowrap', padding: '0.5rem 0.75rem', borderRadius: '12px', fontWeight: 600 }}>
+                                        Age: {calculateAge(formData.birthdate)}
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Contact Number */}
+                    <div className="col-md-6">
+                        <div className="form-group">
+                            <label htmlFor="contact_number">Contact Number</label>
+                            <input type="text" id="contact_number" name="contact_number" className={`form-control ${errors.contact_number ? 'error' : ''}`} value={formData.contact_number} onChange={handleChange} placeholder="Enter contact number" />
+                            {errors.contact_number && <span className="error-message">{errors.contact_number}</span>}
                         </div>
                     </div>
 

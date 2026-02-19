@@ -110,14 +110,14 @@ function App() {
                 />
 
                 {/* Setting */}
-                <Route
-                    path="/settings/general"
-                    element={
-                        <ProtectedRoute>
-                            <General />
-                        </ProtectedRoute>
-                    }
-                />
+<Route
+    path="/settings/general"
+    element={
+        <ProtectedRoute>
+            <General />
+        </ProtectedRoute>
+    }
+/>
                 <Route
                     path="/settings/charts"
                     element={
