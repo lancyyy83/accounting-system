@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import SuccessModal from '../../../../components/SuccessModal'
+import { API_BASE_URL } from '../../../../config/api'
 
 import type {
     AccountGroupType,
@@ -23,7 +24,7 @@ interface VendorFormData {
     terms: PaymentTermType
     account_group: AccountGroupType
     status: VendorStatus
-    tax_category: string
+    // tax_category: string
     is_active: boolean
 }
 
@@ -44,7 +45,7 @@ function AddVendorForm({ onSuccess, onCancel }: AddVendorFormProps) {
         terms: 'Net 30',
         account_group: 'Regular',
         status: 'Active',
-        tax_category: '',
+        // tax_category: '',
         is_active: true,
     })
 
@@ -75,7 +76,7 @@ function AddVendorForm({ onSuccess, onCancel }: AddVendorFormProps) {
             newErrors.email = 'Please enter a valid email address'
         if (!formData.terms) newErrors.terms = 'Terms is required'
         if (!formData.account_group) newErrors.account_group = 'Account group is required'
-        if (!formData.tax_category) newErrors.tax_category = 'Tax category is required'
+        // if (!formData.tax_category) newErrors.tax_category = 'Tax category is required'
 
         setErrors(newErrors)
         return Object.keys(newErrors).length === 0
@@ -89,11 +90,40 @@ function AddVendorForm({ onSuccess, onCancel }: AddVendorFormProps) {
         setIsSubmitting(true)
 
         try {
-            // TODO: call API to create vendor using formData
-            // const response = await fetch('/api/vendors', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(formData) })
-            // const data = await response.json()
+            // Map frontend form data to backend API expected format
+            const vendorData = {
+                company_name: formData.company_name,
+                address: formData.address,
+                tin: formData.tin,
+                contact_person: formData.contact_person,
+                phone: formData.phone_number, // map phone_number to phone
+                fax: formData.fax_number, // map fax_number to fax
+                email: formData.email,
+                account_group: formData.account_group,
+                status: formData.status,
+                payment_term: formData.terms, // map terms to payment_term
+                discount_percentage: 0, // default value
+                sec_registration: null, // default value
+                philgeps_id: null, // default value
+                is_active: formData.is_active
+            }
 
-            // simulate success until API is ready
+            const response = await fetch(`${API_BASE_URL}/vendors`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(vendorData),
+            })
+
+            if (!response.ok) {
+                const errorData = await response.json()
+                throw new Error(errorData.error || errorData.details || 'Failed to create vendor')
+            }
+
+            const data = await response.json()
+            console.log('Vendor created:', data)
+
             setShowSuccessModal(true)
             setFormData({
                 company_name: '',
@@ -106,7 +136,7 @@ function AddVendorForm({ onSuccess, onCancel }: AddVendorFormProps) {
                 terms: 'Net 30',
                 account_group: 'Regular',
                 status: 'Active',
-                tax_category: '',
+                // tax_category: '',
                 is_active: true,
             })
         } catch (error) {
@@ -170,6 +200,7 @@ function AddVendorForm({ onSuccess, onCancel }: AddVendorFormProps) {
                                     </div>
 
                                     {/* Tax Category */}
+                                    {/*
                                     <div className="col-md-6">
                                         <div className="form-group">
                                             <label htmlFor="tax_category">Tax Category *</label>
@@ -189,6 +220,7 @@ function AddVendorForm({ onSuccess, onCancel }: AddVendorFormProps) {
                                             {errors.tax_category && <span className="error-message">{errors.tax_category}</span>}
                                         </div>
                                     </div>
+                                    */}
                                 </div>
 
                                 {/* Address */}

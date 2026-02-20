@@ -11,15 +11,15 @@ import type {
 
 interface Vendor {
     vendor_id: number
-    supplier_code: string
+    vendor_code: number
     company_name: string
     address: string
     tin: string
     contact_person: string
-    phone_number: string
-    fax_number: string
+    phone: string
+    fax: string
     email: string
-    terms: PaymentTermType
+    payment_term: PaymentTermType
     account_group: AccountGroupType
     status: VendorStatus
     tax_category: string

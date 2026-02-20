@@ -15,12 +15,6 @@ router.get('/', async (req, res) => {
             'SELECT * FROM public.vendors ORDER BY created_at DESC'
         );
 
-        if (!result.rows.length) {
-            return res.status(404).json({
-                error: 'No vendors found'
-            });
-        }
-
         res.json(result.rows);
 
     } catch (err) {
@@ -36,7 +30,7 @@ router.get('/', async (req, res) => {
 router.post('/', async (req, res) => {
     try {
 
-        // ✅ Check if JSON body exists
+        //  Check if JSON body exists
         if (!req.body || Object.keys(req.body).length === 0) {
             return res.status(400).json({
                 error: 'Request body is missing or invalid JSON'

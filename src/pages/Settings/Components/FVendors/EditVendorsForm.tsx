@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import SuccessModal from '../../../../components/SuccessModal'
+import { API_BASE_URL } from '../../../../config/api'
 
 import type {
     AccountGroupType,
@@ -14,34 +15,34 @@ import {
 
 interface Vendor {
     vendor_id: number
-    supplier_code: string
+    vendor_code: number
     company_name: string
     address: string
     tin: string
     contact_person: string
-    phone_number: string
-    fax_number: string
+    phone: string
+    fax: string
     email: string
-    terms: PaymentTermType
+    payment_term: PaymentTermType
     account_group: AccountGroupType
     status: VendorStatus
-    tax_category: string
+    // tax_category: string
     is_active: boolean
 }
 
 interface VendorFormData {
-    supplier_code: string
+    vendor_code: number
     company_name: string
     address: string
     tin: string
     contact_person: string
-    phone_number: string
-    fax_number: string
+    phone: string
+    fax: string
     email: string
-    terms: PaymentTermType
+    payment_term: PaymentTermType
     account_group: AccountGroupType
     status: VendorStatus
-    tax_category: string
+    // tax_category: string
     is_active: boolean
 }
 
@@ -54,18 +55,18 @@ interface EditVendorFormProps {
 
 function EditVendorsForm({ vendor, onSuccess, onCancel }: EditVendorFormProps) {
     const [formData, setFormData] = useState<VendorFormData>({
-        supplier_code: vendor.supplier_code,
+        vendor_code: vendor.vendor_code,
         company_name: vendor.company_name,
         address: vendor.address,
         tin: vendor.tin,
         contact_person: vendor.contact_person,
-        phone_number: vendor.phone_number,
-        fax_number: vendor.fax_number,
+        phone: vendor.phone,
+        fax: vendor.fax,
         email: vendor.email,
-        terms: vendor.terms,
+        payment_term: vendor.payment_term,
         account_group: vendor.account_group,
         status: vendor.status,
-        tax_category: vendor.tax_category,
+        // tax_category: vendor.tax_category,
         is_active: vendor.is_active,
     })
 
@@ -75,18 +76,18 @@ function EditVendorsForm({ vendor, onSuccess, onCancel }: EditVendorFormProps) {
 
     useEffect(() => {
         setFormData({
-            supplier_code: vendor.supplier_code,
+            vendor_code: vendor.vendor_code,
             company_name: vendor.company_name,
             address: vendor.address,
             tin: vendor.tin,
             contact_person: vendor.contact_person,
-            phone_number: vendor.phone_number,
-            fax_number: vendor.fax_number,
+            phone: vendor.phone,
+            fax: vendor.fax,
             email: vendor.email,
-            terms: vendor.terms,
+            payment_term: vendor.payment_term,
             account_group: vendor.account_group,
             status: vendor.status,
-            tax_category: vendor.tax_category,
+            // tax_category: vendor.tax_category,
             is_active: vendor.is_active,
         })
     }, [vendor])
@@ -108,13 +109,13 @@ function EditVendorsForm({ vendor, onSuccess, onCancel }: EditVendorFormProps) {
         if (!formData.address.trim()) newErrors.address = 'Address is required'
         if (!formData.tin.trim()) newErrors.tin = 'TIN is required'
         if (!formData.contact_person.trim()) newErrors.contact_person = 'Contact person is required'
-        if (!formData.phone_number.trim()) newErrors.phone_number = 'Phone number is required'
+        if (!formData.phone.trim()) newErrors.phone = 'Phone number is required'
         if (!formData.email.trim()) newErrors.email = 'Email address is required'
         else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email))
             newErrors.email = 'Please enter a valid email address'
-        if (!formData.terms) newErrors.terms = 'Terms is required'
+        if (!formData.payment_term) newErrors.payment_term = 'Terms is required'
         if (!formData.account_group) newErrors.account_group = 'Account group is required'
-        if (!formData.tax_category) newErrors.tax_category = 'Tax category is required'
+        // if (!formData.tax_category) newErrors.tax_category = 'Tax category is required'
 
         setErrors(newErrors)
         return Object.keys(newErrors).length === 0
@@ -128,15 +129,40 @@ function EditVendorsForm({ vendor, onSuccess, onCancel }: EditVendorFormProps) {
         setIsSubmitting(true)
 
         try {
-            // TODO: send PUT request to update vendor
-            // const response = await fetch(`/api/vendors/${vendor.vendor_id}`, {
-            //     method: 'PUT',
-            //     headers: { 'Content-Type': 'application/json' },
-            //     body: JSON.stringify(formData),
-            // })
-            // const data = await response.json()
+            // Map frontend form data to backend API expected format
+            const vendorData = {
+                company_name: formData.company_name,
+                address: formData.address,
+                tin: formData.tin,
+                contact_person: formData.contact_person,
+                phone: formData.phone,
+                fax: formData.fax,
+                email: formData.email,
+                account_group: formData.account_group,
+                status: formData.status,
+                payment_term: formData.payment_term,
+                discount_percentage: 0, // default value
+                sec_registration: null, // default value
+                philgeps_id: null, // default value
+                is_active: formData.is_active
+            }
 
-            // simulate success until API endpoint is ready
+            const response = await fetch(`${API_BASE_URL}/vendors/${vendor.vendor_id}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(vendorData),
+            })
+
+            if (!response.ok) {
+                const errorData = await response.json()
+                throw new Error(errorData.error || errorData.details || 'Failed to update vendor')
+            }
+
+            const data = await response.json()
+            console.log('Vendor updated:', data)
+
             setShowSuccessModal(true)
         } catch (error) {
             console.error('Error updating vendor:', error)
@@ -170,15 +196,15 @@ function EditVendorsForm({ vendor, onSuccess, onCancel }: EditVendorFormProps) {
                         </div>
                     </div>
 
-                    {/* Supplier Code (read-only) */}
+                    {/* Vendor Code (read-only) */}
                     <div className="col-md-6">
                         <div className="form-group">
-                            <label htmlFor="supplier_code">Supplier Code</label>
+                            <label htmlFor="vendor_code">Vendor Code</label>
                             <input
                                 type="text"
-                                id="supplier_code"
+                                id="vendor_code"
                                 className="form-control"
-                                value={formData.supplier_code}
+                                value={formData.vendor_code}
                                 disabled
                             />
                         </div>
@@ -203,7 +229,7 @@ function EditVendorsForm({ vendor, onSuccess, onCancel }: EditVendorFormProps) {
                         </div>
                     </div>
 
-                    {/* TIN */}
+                    {/* TIN Read Only */}
                     <div className="col-md-6">
                         <div className="form-group">
                             <label htmlFor="tin">TIN *</label>
@@ -212,7 +238,7 @@ function EditVendorsForm({ vendor, onSuccess, onCancel }: EditVendorFormProps) {
                                 id="tin"
                                 name="tin"
                                 className={`form-control ${errors.tin ? 'error' : ''}`}
-                                value={formData.tin}
+                                value={formData.tin} disabled 
                                 onChange={handleChange}
                                 placeholder="Enter TIN"
                             />
@@ -241,6 +267,8 @@ function EditVendorsForm({ vendor, onSuccess, onCancel }: EditVendorFormProps) {
                 </div>
 
                 <div className="row">
+                    {/* Tax Category */}
+                    {/*
                     <div className="col-md-6">
                         <div className="form-group">
                             <label htmlFor="tax_category">Tax Category *</label>
@@ -260,6 +288,7 @@ function EditVendorsForm({ vendor, onSuccess, onCancel }: EditVendorFormProps) {
                             {errors.tax_category && <span className="error-message">{errors.tax_category}</span>}
                         </div>
                     </div>
+                    */}
 
                     <div className="col-md-6">
                         <div className="form-group">
@@ -297,17 +326,17 @@ function EditVendorsForm({ vendor, onSuccess, onCancel }: EditVendorFormProps) {
 
                     <div className="col-md-6">
                         <div className="form-group">
-                            <label htmlFor="phone_number">Phone *</label>
+                            <label htmlFor="phone">Phone *</label>
                             <input
                                 type="tel"
-                                id="phone_number"
-                                name="phone_number"
-                                className={`form-control ${errors.phone_number ? 'error' : ''}`}
-                                value={formData.phone_number}
+                                id="phone"
+                                name="phone"
+                                className={`form-control ${errors.phone ? 'error' : ''}`}
+                                value={formData.phone}
                                 onChange={handleChange}
                                 placeholder="Phone number"
                             />
-                            {errors.phone_number && <span className="error-message">{errors.phone_number}</span>}
+                            {errors.phone && <span className="error-message">{errors.phone}</span>}
                         </div>
                     </div>
                 </div>
@@ -315,13 +344,13 @@ function EditVendorsForm({ vendor, onSuccess, onCancel }: EditVendorFormProps) {
                 <div className="row">
                     <div className="col-md-6">
                         <div className="form-group">
-                            <label htmlFor="fax_number">Fax</label>
+                            <label htmlFor="fax">Fax</label>
                             <input
                                 type="tel"
-                                id="fax_number"
-                                name="fax_number"
+                                id="fax"
+                                name="fax"
                                 className="form-control"
-                                value={formData.fax_number}
+                                value={formData.fax}
                                 onChange={handleChange}
                                 placeholder="Fax number"
                             />
@@ -352,12 +381,12 @@ function EditVendorsForm({ vendor, onSuccess, onCancel }: EditVendorFormProps) {
 
                     <div className="col-md-6">
                         <div className="form-group">
-                            <label htmlFor="terms">Payment Terms *</label>
+                            <label htmlFor="payment_term">Payment Terms *</label>
                             <select
-                                id="terms"
-                                name="terms"
-                                className={`form-control ${errors.terms ? 'error' : ''}`}
-                                value={formData.terms}
+                                id="payment_term"
+                                name="payment_term"
+                                className={`form-control ${errors.payment_term ? 'error' : ''}`}
+                                value={formData.payment_term}
                                 onChange={handleChange}
                             >
                                 <option value="">Select terms</option>
@@ -367,7 +396,7 @@ function EditVendorsForm({ vendor, onSuccess, onCancel }: EditVendorFormProps) {
                                     </option>
                                 ))}
                             </select>
-                            {errors.terms && <span className="error-message">{errors.terms}</span>}
+                            {errors.payment_term && <span className="error-message">{errors.payment_term}</span>}
                         </div>
                     </div>
                 </div>
@@ -389,6 +418,26 @@ function EditVendorsForm({ vendor, onSuccess, onCancel }: EditVendorFormProps) {
                                     </option>
                                 ))}
                             </select>
+                        </div>
+                    </div>
+
+                    {/* Active Toggle */}
+                    <div className="col-md-6">
+                        <div className="form-group">
+                            <label htmlFor="is_active">Active</label>
+                            <div className="form-check form-switch">
+                                <input
+                                    type="checkbox"
+                                    id="is_active"
+                                    name="is_active"
+                                    className="form-check-input"
+                                    checked={formData.is_active}
+                                    onChange={handleChange}
+                                />
+                                <label className="form-check-label" htmlFor="is_active">
+                                    {formData.is_active ? 'Active' : 'Inactive'}
+                                </label>
+                            </div>
                         </div>
                     </div>
                 </div>
