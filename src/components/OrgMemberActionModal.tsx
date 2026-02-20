@@ -17,7 +17,7 @@ function OrgMemberActionModal({
         <div className="modal show d-block" style={{ backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1060 }} onClick={onClose}>
             <div className="modal-dialog modal-dialog-centered" onClick={(e) => e.stopPropagation()}>
                 <div className="modal-content shadow border-0">
-                    <div className="modal-header bg-success text-white">
+                    <div className="modal-header modern-header text-white">
                         <h5 className="modal-title">Position Actions</h5>
                         <button className="btn-close btn-close-white" onClick={onClose}></button>
                     </div>
