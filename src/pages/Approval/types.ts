@@ -25,6 +25,7 @@ export interface ObligationDetail {
     dept_id: string
     dept_name: string
     fund_name: string
+    branch_name?: string
     payee: string
     fund_cluster_code: string
     address: string

@@ -15,6 +15,7 @@ interface ObrData {
     payee: string
     address: string
     fundName: string
+    branchName: string
     departmentName: string
     fundClusterCode: string
     mfoPayCode: string
@@ -22,6 +23,11 @@ interface ObrData {
     purpose: string
     lineItems: ObrLineItem[]
     totalAmount: number
+    signatories?: {
+        requestingHead?: string
+        budgetOfficer?: string
+        accountant?: string
+    }
 }
 
 export const generateObrPdf = (data: ObrData) => {
@@ -87,6 +93,11 @@ export const generateObrPdf = (data: ObrData) => {
     doc.text('Department:', marginLeft, yPos)
     doc.setFont('helvetica', 'normal')
     doc.text(data.departmentName || '', marginLeft + 30, yPos)
+
+    doc.setFont('helvetica', 'bold')
+    doc.text('Branch:', pageWidth / 2, yPos)
+    doc.setFont('helvetica', 'normal')
+    doc.text(data.branchName || '', pageWidth / 2 + 15, yPos)
 
     yPos += 5
     doc.setFont('helvetica', 'bold')
@@ -178,6 +189,8 @@ export const generateObrPdf = (data: ObrData) => {
     doc.line(marginLeft, yPos, marginLeft + 60, yPos)
     yPos += 4
     doc.setFont('helvetica', 'bold')
+    doc.text(data.signatories?.requestingHead || '_______________________', marginLeft, yPos)
+    yPos += 4
     doc.text('Requesting Office/Unit Head', marginLeft, yPos)
     doc.setFont('helvetica', 'normal')
     yPos += 3
@@ -194,6 +207,8 @@ export const generateObrPdf = (data: ObrData) => {
     doc.line(pageWidth - marginRight - 60, yPos, pageWidth - marginRight, yPos)
     yPos += 4
     doc.setFont('helvetica', 'bold')
+    doc.text(data.signatories?.budgetOfficer || '_______________________', pageWidth - marginRight - 60, yPos)
+    yPos += 4
     doc.text('Budget Officer', pageWidth - marginRight - 60, yPos)
     doc.setFont('helvetica', 'normal')
     yPos += 3
@@ -215,6 +230,8 @@ export const generateObrPdf = (data: ObrData) => {
     doc.line(marginLeft, yPos, marginLeft + 60, yPos)
     yPos += 4
     doc.setFont('helvetica', 'bold')
+    doc.text(data.signatories?.accountant || '_______________________', marginLeft, yPos)
+    yPos += 4
     doc.text('Chief Accountant/Head of Agency', marginLeft, yPos)
     doc.setFont('helvetica', 'normal')
     yPos += 3

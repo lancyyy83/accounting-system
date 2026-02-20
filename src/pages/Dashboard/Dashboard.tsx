@@ -7,7 +7,7 @@ import { motion } from 'framer-motion'
 function Dashboard() {
     return (
         <div className="template-main-container p-2 pe-0">
-            <div className="container-fluid h-100">
+            <div className="container-fluid h-100 p-0">
                 <div className="row h-100 flex-nowrap">
                     <div className="col-auto p-0">
                         <Sidebar activeButton="Dashboard"></Sidebar>

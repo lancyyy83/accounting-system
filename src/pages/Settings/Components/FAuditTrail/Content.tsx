@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import ObligationDetailsModal from './ObligationDetailsModal'
 import JevDetailsModal from './JevDetailsModal'
 import type { ObligationDetail } from '../../../Approval/types'
@@ -19,6 +20,7 @@ interface AuditLog {
 
 function Content() {
     // PLEASE DON'T REMOVE THE FIRST TWO PARENT CONTAINERS. THEY ARE NEEDED FOR THE SCROLLING AND PADDING TO WORK PROPERLY. THANK YOU!
+    const location = useLocation()
     const [logs, setLogs] = useState<AuditLog[]>([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
@@ -33,18 +35,32 @@ function Content() {
     const [selectedJev, setSelectedJev] = useState<any | null>(null)
     const [isFetchingDetail, setIsFetchingDetail] = useState(false)
 
+    const [currentPage, setCurrentPage] = useState(1)
+    const itemsPerPage = 20
+
     useEffect(() => {
-        fetchLogs()
-        loadExcelData()
+        const initialize = async () => {
+            await Promise.all([fetchLogs(), loadExcelData()])
+        }
+        initialize()
     }, [])
+
+    useEffect(() => {
+        if (location.state?.auditId && !loading && uacsOptions.length > 0) {
+            const { auditId, action } = location.state
+            handleViewDetails({
+                transactionId: auditId,
+                action: action || '',
+            } as AuditLog)
+
+            // Clear location state to prevent modal from re-opening
+            window.history.replaceState({}, document.title)
+        }
+    }, [location.state, loading, uacsOptions])
 
     const loadExcelData = async () => {
         try {
-            const [uacsData, fundClusterData, programProjectData] = await Promise.all([
-                parseUacsExcel(uacsFile),
-                parseFundClusterExcel(fundClusterFile),
-                parseProgramProjectExcel(programProjectFile)
-            ])
+            const [uacsData, fundClusterData, programProjectData] = await Promise.all([parseUacsExcel(uacsFile), parseFundClusterExcel(fundClusterFile), parseProgramProjectExcel(programProjectFile)])
             setUacsOptions(uacsData)
             setFundClusterOptions(fundClusterData)
             setProgramProjectOptions(programProjectData)
@@ -54,17 +70,17 @@ function Content() {
     }
 
     const getUacsDescription = (uacsCode: string): string => {
-        const option = uacsOptions.find(o => o.value === uacsCode)
+        const option = uacsOptions.find((o) => o.value === uacsCode)
         return option ? `${uacsCode} - ${option.label}` : uacsCode
     }
 
     const getFundClusterDescription = (code: string): string => {
-        const option = fundClusterOptions.find(o => o.value === code)
+        const option = fundClusterOptions.find((o) => o.value === code)
         return option ? `${code} - ${option.label}` : code
     }
 
     const getProgramProjectDescription = (code: string): string => {
-        const option = programProjectOptions.find(o => o.value === code)
+        const option = programProjectOptions.find((o) => o.value === code)
         return option ? `${code} - ${option.label}` : code
     }
 
@@ -75,6 +91,7 @@ function Content() {
             if (!response.ok) throw new Error('Failed to fetch audit trail logs')
             const data = await response.json()
             setLogs(data)
+            setCurrentPage(1)
             setError('')
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Failed to load audit trail logs')
@@ -89,12 +106,12 @@ function Content() {
             setIsFetchingDetail(true)
             const isObr = log.action.toUpperCase().includes('OBR')
             const endpoint = isObr ? `obligations/${log.transactionId}` : `jev/${log.transactionId}`
-            
+
             const response = await fetch(`${API_BASE_URL}/${endpoint}`)
             if (!response.ok) throw new Error('Failed to fetch details')
-            
+
             const data = await response.json()
-            
+
             if (isObr) {
                 setSelectedObligation(data)
             } else {
@@ -113,12 +130,33 @@ function Content() {
         return Number.isNaN(date.getTime()) ? value : date.toLocaleString()
     }
 
+    const totalPages = Math.ceil(logs.length / itemsPerPage)
+    const startIndex = (currentPage - 1) * itemsPerPage
+    const endIndex = startIndex + itemsPerPage
+    const currentLogs = logs.slice(startIndex, endIndex)
+
+    const handlePageChange = (page: number) => {
+        setCurrentPage(page)
+    }
+
+    const handleNextPage = () => {
+        if (currentPage < totalPages) {
+            setCurrentPage(currentPage + 1)
+        }
+    }
+
+    const handlePreviousPage = () => {
+        if (currentPage > 1) {
+            setCurrentPage(currentPage - 1)
+        }
+    }
+
     return (
         <div className="settings-content-container p-4 bg-white">
             <div className="settings-card p-4">
                 <div className="d-flex justify-content-between align-items-center mb-4">
                     <h4 className="text bold mb-0">Audit Trail</h4>
-                    <button className="btn btn-outline-primary btn-sm" style={{ width: 'auto' }} onClick={fetchLogs}>
+                    <button className="btn btn-primary d-flex" style={{ width: 'auto' }} onClick={fetchLogs}>
                         <i className="bi bi-arrow-clockwise"></i> Refresh
                     </button>
                 </div>
@@ -136,59 +174,74 @@ function Content() {
                         <p>No audit trail logs found</p>
                     </div>
                 ) : (
-                    <div className="table-responsive">
-                        <table className="table table-hover">
-                            <thead>
-                                <tr>
-                                    <th>Timestamp</th>
-                                    <th>Actor</th>
-                                    <th>Transaction ID</th>
-                                    <th>Action</th>
-                                    <th className="text-center">Details</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {logs.map((log) => (
-                                    <tr key={log.id}>
-                                        <td>{formatTimestamp(log.timestamp)}</td>
-                                        <td>{log.actor}</td>
-                                        <td>{log.transactionId}</td>
-                                        <td>{log.action}</td>
-                                        <td className="text-center">
-                                            <button 
-                                                className="btn btn-outline-primary btn-sm rounded-circle d-inline-flex align-items-center justify-content-center" 
-                                                style={{ width: '32px', height: '32px' }}
-                                                onClick={() => handleViewDetails(log)}
-                                                disabled={isFetchingDetail}
-                                            >
-                                                <i className="bi bi-eye"></i>
-                                            </button>
-                                        </td>
+                    <>
+                        <div className="table-responsive">
+                            <table className="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Timestamp</th>
+                                        <th>Actor</th>
+                                        <th>Transaction ID</th>
+                                        <th>Action</th>
+                                        <th className="text-center">Details</th>
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
+                                </thead>
+                                <tbody>
+                                    {currentLogs.map((log) => (
+                                        <tr key={log.id}>
+                                            <td>{formatTimestamp(log.timestamp)}</td>
+                                            <td>{log.actor}</td>
+                                            <td>{log.transactionId}</td>
+                                            <td>{log.action}</td>
+                                            <td className="text-center">
+                                                <button className="btn btn-sm edit-btn px-3" title="View Details" onClick={() => handleViewDetails(log)} disabled={isFetchingDetail}>
+                                                    <i className="bi bi-eye me-0"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {logs.length > 0 && (
+                            <div className="d-flex justify-content-between align-items-center mt-3 px-2">
+                                <div className="fw-semibold text-success">
+                                    Showing {startIndex + 1} to {Math.min(endIndex, logs.length)} of {logs.length} entries
+                                </div>
+
+                                <nav>
+                                    <ul className="pagination pagination-modern mb-0">
+                                        <li className={`page-item ${currentPage === 1 ? 'disabled' : ''}`}>
+                                            <button className="page-link rounded-pill" onClick={handlePreviousPage} disabled={currentPage === 1}>
+                                                Previous
+                                            </button>
+                                        </li>
+
+                                        {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                                            <li key={page} className={`page-item ${currentPage === page ? 'active' : ''}`}>
+                                                <button className="page-link rounded-pill" onClick={() => handlePageChange(page)}>
+                                                    {page}
+                                                </button>
+                                            </li>
+                                        ))}
+
+                                        <li className={`page-item ${currentPage === totalPages ? 'disabled' : ''}`}>
+                                            <button className="page-link rounded-pill" onClick={handleNextPage} disabled={currentPage === totalPages}>
+                                                Next
+                                            </button>
+                                        </li>
+                                    </ul>
+                                </nav>
+                            </div>
+                        )}
+                    </>
                 )}
             </div>
 
-            {selectedObligation && (
-                <ObligationDetailsModal 
-                    selectedObligation={selectedObligation}
-                    setSelectedObligation={setSelectedObligation}
-                    getFundClusterDescription={getFundClusterDescription}
-                    getProgramProjectDescription={getProgramProjectDescription}
-                    getUacsDescription={getUacsDescription}
-                />
-            )}
+            {selectedObligation && <ObligationDetailsModal selectedObligation={selectedObligation} setSelectedObligation={setSelectedObligation} getFundClusterDescription={getFundClusterDescription} getProgramProjectDescription={getProgramProjectDescription} getUacsDescription={getUacsDescription} />}
 
-            {selectedJev && (
-                <JevDetailsModal 
-                    selectedJev={selectedJev}
-                    setSelectedJev={setSelectedJev}
-                    getUacsDescription={getUacsDescription}
-                />
-            )}
+            {selectedJev && <JevDetailsModal selectedJev={selectedJev} setSelectedJev={setSelectedJev} getUacsDescription={getUacsDescription} />}
         </div>
     )
 }

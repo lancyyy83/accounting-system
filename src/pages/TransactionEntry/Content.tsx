@@ -470,7 +470,7 @@ function Content() {
                         <div className="modal-header-modern">
                             <div>
                                 <div className="modal-title">Select Approved Obligation</div>
-                                <div className="modal-subtitle">Choose an obligation to generate JEV</div>
+                                <div className="modal-subtitle text-muted">Choose an obligation to generate JEV</div>
                             </div>
 
                             <button className="btn-close-modern" onClick={() => setShowObligationsModal(false)}>

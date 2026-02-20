@@ -12,25 +12,33 @@ function ObligationDetailsModal({ viewingItem, onClose, onViewJev }: ObligationD
             <div className="modal fade show d-block" tabIndex={-1}>
                 <div className="modal-dialog modal-dialog-centered modal-xl">
                     <div className="modal-content rounded-4 border-0 shadow">
-                        <div className="modal-header">
+                        <div className="modal-header modern-header">
                             <div>
-                                <h5 className="modal-title">{viewingItem.transactionType === 'JEV' ? 'Journal Entry Voucher Details' : 'Obligation Request Details'}</h5>
-                                <small className="text-muted">{viewingItem.transactionType === 'JEV' ? `JEV ID: ${viewingItem.jev_id}` : `OBR ID: ${viewingItem.obr_id}`}</small>
+                                <h5 className="modal-title fw-semibold">
+                                    {viewingItem.transactionType === 'JEV'
+                                        ? 'Journal Entry Voucher Details'
+                                        : 'Obligation Request Details'}
+                                </h5>
+                                <small className="header-subtitle">
+                                    {viewingItem.transactionType === 'JEV'
+                                        ? `JEV ID: ${viewingItem.jev_id}`
+                                        : `OBR ID: ${viewingItem.obr_id}`}
+                                </small>
                             </div>
-                            <button className="btn-close" onClick={onClose} />
+                            <button className="btn-close btn-close-white" onClick={onClose} />
                         </div>
 
                         <div className="modal-body">
                             <div className="obr-container">
-                                {/* Basic Information */}
+
                                 <div className="form-section mb-4">
-                                    <h6 className="section-title mb-3">
+                                    <h6 className="section-title-modern mb-3">
                                         <i className="bi bi-info-circle me-2"></i>
                                         Basic Information
                                     </h6>
                                     <div className="row">
                                         <div className="col-md-8">
-                                            <div className="row g-3">
+                                            <div className="row g-2">
                                                 <div className="col-md-6">
                                                     <label className="form-label text-muted small">Date</label>
                                                     <div className="fw-medium">{viewingItem.created_at ? new Date(viewingItem.created_at).toLocaleDateString() : '—'}</div>
@@ -38,6 +46,10 @@ function ObligationDetailsModal({ viewingItem, onClose, onViewJev }: ObligationD
                                                 <div className="col-md-6">
                                                     <label className="form-label text-muted small">Fund</label>
                                                     <div className="fw-medium">{viewingItem.fund_name || '—'}</div>
+                                                </div>
+                                                <div className="col-md-6">
+                                                    <label className="form-label text-muted small">Branch</label>
+                                                    <div className="fw-medium">{viewingItem.branch_name || '—'}</div>
                                                 </div>
                                                 <div className="col-md-6">
                                                     <label className="form-label text-muted small">Department</label>
@@ -89,30 +101,42 @@ function ObligationDetailsModal({ viewingItem, onClose, onViewJev }: ObligationD
                                                 )}
                                             </div>
                                         </div>
-                                        <div className="col-md-4 border-start ps-4">
-                                            <div className="mb-4">
-                                                <label className="form-label text-muted small">Verified By</label>
-                                                <div className="fw-medium text-success">{viewingItem.verified_by || '—'}</div>
-                                                <div className="text-muted smaller">{viewingItem.verified_at ? new Date(viewingItem.verified_at).toLocaleString() : ''}</div>
+                                        <div className="col-md-4 ps-4">
+                                            <div className="approval-card verified">
+                                                <div className="approval-title"><i className="bi bi-shield-check me-2"></i>Verified</div>
+                                                <div className="approval-name">
+                                                    {viewingItem.verified_by || '—'}
+                                                </div>
+                                                <div className="approval-date">
+                                                    {viewingItem.verified_at
+                                                        ? new Date(viewingItem.verified_at).toLocaleString()
+                                                        : ''}
+                                                </div>
                                             </div>
-                                            <div>
-                                                <label className="form-label text-muted small">Approved By</label>
-                                                <div className="fw-medium text-primary">{viewingItem.approved_by || '—'}</div>
-                                                <div className="text-muted smaller">{viewingItem.approved_at ? new Date(viewingItem.approved_at).toLocaleString() : ''}</div>
+
+                                            <div className="approval-card approved">
+                                                <div className="approval-title"><i className="bi bi-shield-check me-2"></i>Approved</div>
+                                                <div className="approval-name">
+                                                    {viewingItem.approved_by || '—'}
+                                                </div>
+                                                <div className="approval-date">
+                                                    {viewingItem.approved_at
+                                                        ? new Date(viewingItem.approved_at).toLocaleString()
+                                                        : ''}
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
 
-                                {/* Classification */}
                                 {viewingItem.transactionType !== 'JEV' && (
                                     <div className="form-section mb-4">
                                         <hr />
-                                        <h6 className="section-title mb-3">
+                                        <h6 className="section-title-modern mb-3">
                                             <i className="bi bi-diagram-3 me-2"></i>
                                             Classification & Details
                                         </h6>
-                                        <div className="row g-3">
+                                        <div className="row g-2">
                                             <div className="col-md-4">
                                                 <label className="form-label text-muted small">MFO/PAP Code</label>
                                                 <div className="fw-medium">{viewingItem.mfo_pap || '—'}</div>
@@ -130,11 +154,10 @@ function ObligationDetailsModal({ viewingItem, onClose, onViewJev }: ObligationD
                                     </div>
                                 )}
 
-                                {/* JEV Comments */}
                                 {viewingItem.transactionType === 'JEV' && (
                                     <div className="form-section mb-4">
                                         <hr />
-                                        <div className="row g-3">
+                                        <div className="row g-2">
                                             <div className="col-12">
                                                 <label className="form-label text-muted small">Comments</label>
                                                 <div className="fw-medium">{viewingItem.comments || '—'}</div>
@@ -144,14 +167,13 @@ function ObligationDetailsModal({ viewingItem, onClose, onViewJev }: ObligationD
                                     </div>
                                 )}
 
-                                {/* Line Items */}
                                 <div className="form-section mb-4">
-                                    <h6 className="section-title mb-3">
+                                    <h6 className="section-title-modern mb-3">
                                         <i className="bi bi-list-ul me-2"></i>
                                         {viewingItem.transactionType === 'JEV' ? 'Journal Entry Lines' : 'Particulars & Amounts'}
                                     </h6>
                                     <div className="table-responsive">
-                                        <table className="table table-bordered">
+                                        <table className="table modern-table">
                                             <thead className="table-light">
                                                 <tr>
                                                     {viewingItem.transactionType === 'JEV' ? (
@@ -214,10 +236,9 @@ function ObligationDetailsModal({ viewingItem, onClose, onViewJev }: ObligationD
                                     </div>
                                 </div>
 
-                                {/* Related JEVs Section - Only show for OBR */}
                                 {viewingItem.transactionType === 'OBR' && viewingItem.relatedJevs && viewingItem.relatedJevs.length > 0 && (
                                     <div className="form-section mb-4">
-                                        <h6 className="section-title mb-3">
+                                        <h6 className="section-title-modern mb-3">
                                             <i className="bi bi-journal-text me-2"></i>
                                             Related Journal Entry Vouchers ({viewingItem.relatedJevs.length})
                                         </h6>

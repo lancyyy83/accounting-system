@@ -1,6 +1,7 @@
 import { API_BASE_URL } from '../../../../config/api'
 import { useState, useEffect } from 'react'
 import SuccessModal from '../../../../components/SuccessModal'
+import FailedModal from '../../../../components/FailedModal'
 
 interface User {
     user_id: number
@@ -45,6 +46,8 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
     const [errors, setErrors] = useState<Partial<typeof formData>>({})
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [showSuccessModal, setShowSuccessModal] = useState(false)
+    const [showFailedModal, setShowFailedModal] = useState(false)
+    const [failedMessage, setFailedMessage] = useState('')
 
     useEffect(() => {
         setFormData({
@@ -141,7 +144,23 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
             setShowSuccessModal(true)
         } catch (error) {
             console.error('Error updating user:', error)
-            alert(error instanceof Error ? error.message : 'Failed to update user')
+
+            let message = 'Failed to update user.'
+
+            if (error instanceof Error) {
+                if (error.message.includes('users_company_id_unique')) {
+                    message = 'Company ID already exists. Please use a different Company ID.'
+                } else if (error.message.includes('users_email_unique')) {
+                    message = 'Email already exists. Please use a different email address.'
+                } else if (error.message.includes('users_username_unique')) {
+                    message = 'Username already exists. Please choose another username.'
+                } else {
+                    message = error.message
+                }
+            }
+
+            setFailedMessage(message)
+            setShowFailedModal(true)
         } finally {
             setIsSubmitting(false)
         }
@@ -159,6 +178,13 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
                 }}
                 title="Success!"
                 message="User account has been updated successfully."
+            />
+
+            <FailedModal
+                isOpen={showFailedModal}
+                onClose={() => setShowFailedModal(false)}
+                title="Update Failed"
+                message={failedMessage}
             />
 
             <form onSubmit={handleSubmit}>

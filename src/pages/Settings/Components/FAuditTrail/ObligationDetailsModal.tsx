@@ -9,8 +9,8 @@ interface ObligationDetailsModalProps {
     getUacsDescription: (code: string) => string
 }
 
-const ObligationDetailsModal: React.FC<ObligationDetailsModalProps> = ({ 
-    selectedObligation, 
+const ObligationDetailsModal: React.FC<ObligationDetailsModalProps> = ({
+    selectedObligation,
     setSelectedObligation,
     getFundClusterDescription,
     getProgramProjectDescription,
@@ -21,19 +21,19 @@ const ObligationDetailsModal: React.FC<ObligationDetailsModalProps> = ({
             <div className="modal fade show d-block" tabIndex={-1}>
                 <div className="modal-dialog modal-dialog-centered modal-xl">
                     <div className="modal-content rounded-4 border-0 shadow">
-                        <div className="modal-header">
+                        <div className="modal-header modern-header">
                             <div>
                                 <h5 className="modal-title">Obligation Request Details</h5>
-                                <small className="text-muted">OBR ID: {selectedObligation.obr_id}</small>
+                                <small className="header-subtitle">OBR ID: {selectedObligation.obr_id}</small>
                             </div>
                             <button className="btn-close" onClick={() => setSelectedObligation(null)} />
                         </div>
 
                         <div className="modal-body">
                             <div className="obr-container">
-                                {/* Basic Information */}
+
                                 <div className="form-section mb-4">
-                                    <h6 className="section-title mb-3">
+                                    <h6 className="section-title-modern mb-3">
                                         <i className="bi bi-info-circle me-2"></i>
                                         Basic Information
                                     </h6>
@@ -55,6 +55,10 @@ const ObligationDetailsModal: React.FC<ObligationDetailsModalProps> = ({
                                                     <div className="fw-medium">{selectedObligation.fund_name}</div>
                                                 </div>
                                                 <div className="col-md-6">
+                                                    <label className="form-label text-muted small">Branch</label>
+                                                    <div className="fw-medium">{selectedObligation.branch_name || '—'}</div>
+                                                </div>
+                                                <div className="col-md-6">
                                                     <label className="form-label text-muted small">Department</label>
                                                     <div className="fw-medium">{selectedObligation.dept_name}</div>
                                                 </div>
@@ -73,35 +77,62 @@ const ObligationDetailsModal: React.FC<ObligationDetailsModalProps> = ({
                                             </div>
                                         </div>
 
-                                        <div className="col-md-4 border-start ps-4">
-                                            <div className="mb-4">
-                                                <label className="form-label text-muted small">Verified By</label>
-                                                <div className="fw-medium text-success">{selectedObligation.verified_by || '—'}</div>
-                                                <div className="text-muted smaller">
-                                                    {selectedObligation.verified_at ? new Date(selectedObligation.verified_at).toLocaleString() : ''}
+                                        <div className="col-md-4 ps-4 approval-column">
+
+                                            <div className={`approval-card verified ${selectedObligation.verified_by ? 'completed' : 'pending'}`}>
+                                                <div className="approval-title">
+                                                    <i className="bi bi-shield-check me-2"></i>
+                                                    Verified
                                                 </div>
+
+                                                <div className="approval-name">
+                                                    {selectedObligation.verified_by || 'Pending'}
+                                                </div>
+
+                                                {selectedObligation.verified_at && (
+                                                    <div className="approval-date">
+                                                        {new Date(selectedObligation.verified_at).toLocaleString()}
+                                                    </div>
+                                                )}
                                             </div>
 
-                                            {selectedObligation.approved_by && (
-                                                <div className="mb-4">
-                                                    <label className="form-label text-muted small text-primary">Approved By</label>
-                                                    <div className="fw-medium text-primary">{selectedObligation.approved_by}</div>
-                                                    <div className="text-muted smaller">
-                                                        {selectedObligation.approved_at ? new Date(selectedObligation.approved_at).toLocaleString() : ''}
-                                                    </div>
+                                            <div className={`approval-card approved ${selectedObligation.approved_by ? 'completed' : 'pending'}`}>
+                                                <div className="approval-title">
+                                                    <i className="bi bi-patch-check me-2"></i>
+                                                    Approved
                                                 </div>
-                                            )}
+
+                                                <div className="approval-name">
+                                                    {selectedObligation.approved_by || 'Pending'}
+                                                </div>
+
+                                                {selectedObligation.approved_at && (
+                                                    <div className="approval-date">
+                                                        {new Date(selectedObligation.approved_at).toLocaleString()}
+                                                    </div>
+                                                )}
+                                            </div>
 
                                             {selectedObligation.rejected_by && (
-                                                <div className="mb-4">
-                                                    <label className="form-label text-muted small text-danger">Rejected By</label>
-                                                    <div className="fw-medium text-danger">{selectedObligation.rejected_by}</div>
-                                                    <div className="text-muted smaller">
-                                                        {selectedObligation.rejected_at ? new Date(selectedObligation.rejected_at).toLocaleString() : ''}
+                                                <div className="approval-card completed">
+                                                    <div className="approval-title text-danger">
+                                                        <i className="bi bi-x-circle me-2"></i>
+                                                        Rejected
                                                     </div>
+
+                                                    <div className="approval-name text-danger">
+                                                        {selectedObligation.rejected_by}
+                                                    </div>
+
+                                                    {selectedObligation.rejected_at && (
+                                                        <div className="approval-date">
+                                                            {new Date(selectedObligation.rejected_at).toLocaleString()}
+                                                        </div>
+                                                    )}
+
                                                     {selectedObligation.reject_msg && (
-                                                        <div className="mt-2 p-2 rounded small" style={{ backgroundColor: '#fff5f5', border: '1px solid #feb2b2', color: '#c53030' }}>
-                                                            <strong>Reason:</strong> {selectedObligation.reject_msg}
+                                                        <div className="approval-reason">
+                                                            {selectedObligation.reject_msg}
                                                         </div>
                                                     )}
                                                 </div>
@@ -110,10 +141,9 @@ const ObligationDetailsModal: React.FC<ObligationDetailsModalProps> = ({
                                     </div>
                                 </div>
 
-                                {/* Classification */}
                                 <div className="form-section mb-4">
                                     <hr></hr>
-                                    <h6 className="section-title mb-3">
+                                    <h6 className="section-title-modern mb-3">
                                         <i className="bi bi-diagram-3 me-2"></i>
                                         Classification & Details
                                     </h6>
@@ -134,9 +164,8 @@ const ObligationDetailsModal: React.FC<ObligationDetailsModalProps> = ({
                                     <hr></hr>
                                 </div>
 
-                                {/* Line Items */}
                                 <div className="form-section mb-4">
-                                    <h6 className="section-title mb-3">
+                                    <h6 className="section-title-modern mb-3">
                                         <i className="bi bi-list-ul me-2"></i>
                                         Particulars & Amounts
                                     </h6>

@@ -11,6 +11,12 @@ function Content() {
             path: '/settings/general',
         },
         {
+            title: 'Organizational Management',
+            description: 'Manage agency departments, units, and hierarchical structure',
+            action: 'Manage Organization',
+            path: '/settings/departments',
+        },
+        {
             title: 'Chart of Accounts (UACS)',
             description: 'Manage standardized account codes and classifications',
             action: 'Manage UACS',
@@ -42,7 +48,7 @@ function Content() {
         },
         {
             title: 'User & Role Management',
-            description: 'Agency profile, fiscal year, currency, and system behavior.',
+            description: 'Manage users, roles, and permissions within the system.',
             action: 'Manage Users',
             path: '/settings/user-management',
         },
