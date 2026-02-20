@@ -45,11 +45,15 @@ function Content() {
     const [exchangeRates, setExchangeRates] = useState<Record<string, number>>({ PHP: 1 })
     const supportedCurrencies = ['PHP', 'USD', 'EUR', 'JPY', 'GBP', 'AUD', 'CAD', 'SGD', 'CNY', 'HKD']
 
+    // Signatories
+    const [signatories, setSignatories] = useState<{ accountant?: string }>({})
+
     useEffect(() => {
         fetchFunds()
         fetchDepartments()
         fetchLedger()
         fetchExchangeRates()
+        fetchSignatories()
     }, [])
 
     useEffect(() => {
@@ -100,6 +104,22 @@ function Content() {
         }
     }
 
+    const fetchSignatories = async () => {
+        try {
+            const response = await fetch(`${API_BASE_URL}/org-structure/members`)
+            if (response.ok) {
+                const members = await response.json()
+                const sigs: any = {}
+                members.forEach((m: any) => {
+                    if (m.signatory_role === 'accountant') sigs.accountant = m.full_name
+                })
+                setSignatories(sigs)
+            }
+        } catch (error) {
+            console.error('Error fetching signatories:', error)
+        }
+    }
+
     const fetchLedger = async () => {
         setLoading(true)
         try {
@@ -145,14 +165,28 @@ function Content() {
                 <button
                     className="btn btn-primary d-flex align-items-center gap-2"
                     onClick={() => {
+                        const userStr = localStorage.getItem('user')
+                        const user = userStr ? JSON.parse(userStr) : null
+                        const preparedBy = user ? `${user.first_name} ${user.last_name}` : 'System User'
+                        const preparedByRole = user?.designation
+                        
+                        const hasTableOverrides = Object.keys(tableCurrencies).length > 0
+                        const exportCurrency = hasTableOverrides ? 'Mixed' : selectedCurrency
                         generateReportFile({
                             reportType: 'ledger',
                             startDate: startDate || new Date(new Date().getFullYear(), 0, 1).toISOString(),
                             endDate: endDate || new Date().toISOString(),
                             format: 'pdf',
                             paperSize: 'A4',
-                            reportName: `General-Ledger-${new Date().toISOString().split('T')[0]}`,
+                            reportName: `General-Ledger-${exportCurrency}-${new Date().toISOString().split('T')[0]}`,
                             data: ledgerData,
+                            currency: selectedCurrency,
+                            conversionFactor: conversionFactor,
+                            tableCurrencies: tableCurrencies,
+                            exchangeRates: exchangeRates,
+                            preparedBy: preparedBy,
+                            preparedByRole: preparedByRole,
+                            chiefAccountant: signatories.accountant,
                         })
                     }}
                     disabled={ledgerData.length === 0}
@@ -345,7 +379,39 @@ function Content() {
                                             </div>
                                         )}
                                     </div>
-                                    <div className="small text-muted fw-medium">{accountEntries.length} Transactions</div>
+                                    <div className="d-flex align-items-center gap-3">
+                                        <div className="small text-muted fw-medium">{accountEntries.length} Transactions</div>
+                                        <button
+                                            className="btn btn-sm btn-outline-primary d-flex align-items-center gap-1"
+                                            style={{ fontSize: '0.75rem', padding: '4px 10px' }}
+                                            onClick={() => {
+                                                const userStr = localStorage.getItem('user')
+                                                const user = userStr ? JSON.parse(userStr) : null
+                                                const preparedBy = user ? `${user.first_name} ${user.last_name}` : 'System User'
+                                                const preparedByRole = user?.designation
+                                                
+                                                generateReportFile({
+                                                    reportType: 'ledger',
+                                                    startDate: startDate || new Date(new Date().getFullYear(), 0, 1).toISOString(),
+                                                    endDate: endDate || new Date().toISOString(),
+                                                    format: 'pdf',
+                                                    paperSize: 'A4',
+                                                    reportName: `Ledger-${code}-${tableCcy}-${new Date().toISOString().split('T')[0]}`,
+                                                    data: accountEntries,
+                                                    currency: tableCcy,
+                                                    conversionFactor: tableFactor,
+                                                    tableCurrencies: { [code]: tableCcy },
+                                                    exchangeRates: exchangeRates,
+                                                    preparedBy: preparedBy,
+                                                    preparedByRole: preparedByRole,
+                                                    chiefAccountant: signatories.accountant,
+                                                })
+                                            }}
+                                        >
+                                            <i className="bi bi-file-earmark-pdf"></i>
+                                            Export PDF
+                                        </button>
+                                    </div>
                                 </div>
                                 <div className="table-responsive">
                                     <table className="table table-hover align-middle mb-0">
