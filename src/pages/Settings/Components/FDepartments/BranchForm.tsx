@@ -86,20 +86,20 @@ function BranchForm({ branch, onSuccess, onCancel }: BranchFormProps) {
             <form onSubmit={handleSubmit} className="row g-4">
                 <div className="col-md-6">
                     <label className="fw-bold small mb-1">Branch Name</label>
-                    <input 
-                        type="text" 
-                        className="form-control" 
-                        value={formData.branch_name} 
-                        onChange={(e) => setFormData({ ...formData, branch_name: e.target.value })} 
-                        required 
+                    <input
+                        type="text"
+                        className="form-control"
+                        value={formData.branch_name}
+                        onChange={(e) => setFormData({ ...formData, branch_name: e.target.value })}
+                        required
                     />
                 </div>
                 <div className="col-md-6">
                     <label className="fw-bold small mb-1">Region</label>
-                    <select 
-                        className="form-select" 
-                        value={formData.region} 
-                        onChange={(e) => setFormData({ ...formData, region: e.target.value })} 
+                    <select
+                        className="form-select"
+                        value={formData.region}
+                        onChange={(e) => setFormData({ ...formData, region: e.target.value })}
                         required
                     >
                         <option value="">Select Region...</option>
@@ -112,9 +112,9 @@ function BranchForm({ branch, onSuccess, onCancel }: BranchFormProps) {
                 </div>
                 <div className="col-md-6">
                     <label className="fw-bold small mb-1">Status</label>
-                    <select 
-                        className="form-select" 
-                        value={formData.status} 
+                    <select
+                        className="form-select"
+                        value={formData.status}
                         onChange={(e) => setFormData({ ...formData, status: Number(e.target.value) })}
                     >
                         <option value={1}>Active</option>
@@ -123,7 +123,7 @@ function BranchForm({ branch, onSuccess, onCancel }: BranchFormProps) {
                     </select>
                 </div>
                 <div className="col-12 pt-3 border-top mt-4 d-flex gap-2">
-                    <button type="submit" className="btn btn-success px-5" disabled={isSubmitting}>
+                    <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
                         {isSubmitting ? 'Saving...' : 'Save Branch'}
                     </button>
                     <button type="button" className="btn btn-light px-4" onClick={onCancel}>

@@ -38,8 +38,22 @@ function DepartmentsList({ onEdit, onRefresh }: DepartmentsListProps) {
         fetchDepartments()
     }, [onRefresh])
 
-    const getStatusBadge = (status: number) => {
-        return status === 1 ? <span className="badge badge-success">Active</span> : <span className="badge badge-secondary">Inactive</span>
+    const getStatusClass = (status: number) => {
+        switch (status) {
+            case 1: return 'bg-success'
+            case 2: return 'bg-secondary'
+            case 3: return 'bg-danger'
+            default: return 'bg-secondary'
+        }
+    }
+
+    const getStatusLabel = (status: number) => {
+        switch (status) {
+            case 1: return 'Active'
+            case 2: return 'Pending'
+            case 3: return 'Inactive'
+            default: return 'Unknown'
+        }
     }
 
     const formatDate = (dateString: string) => {
@@ -72,49 +86,70 @@ function DepartmentsList({ onEdit, onRefresh }: DepartmentsListProps) {
     }
 
     return (
-        <div className="settings-card p-4">
+        <>
             <div className="d-flex justify-content-between align-items-center mb-4">
                 <h4 className="text bold mb-0">Departments List</h4>
-                <button className="btn btn-outline-primary btn-sm" onClick={fetchDepartments}>
+                <button
+                    className="btn btn-outline-primary btn-sm"
+                    onClick={fetchDepartments}
+                >
                     <i className="bi bi-arrow-clockwise"></i> Refresh
                 </button>
             </div>
 
-            {departments.length === 0 ? (
-                <div className="text-center py-5 text-muted">
-                    <p>No departments found</p>
-                </div>
-            ) : (
-                <div className="table-responsive">
-                    <table className="table table-hover">
-                        <thead>
-                            <tr>
-                                <th>Department ID</th>
-                                <th>Department Name</th>
-                                <th>Status</th>
-                                <th>Created At</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {departments.map((dept) => (
+            <div className="table-responsive approval-queue">
+                <table className="table align-middle">
+                    <thead className="table-header-green">
+                        <tr>
+                            <th>Department ID</th>
+                            <th>Department Name</th>
+                            <th>Status</th>
+                            <th>Created At</th>
+                            <th className="text-center">Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {departments.length > 0 ? (
+                            departments.map((dept) => (
                                 <tr key={dept.dept_id}>
                                     <td>{dept.dept_id}</td>
-                                    <td>{dept.dept_name}</td>
-                                    <td>{getStatusBadge(dept.status)}</td>
-                                    <td>{formatDate(dept.created_at)}</td>
+
                                     <td>
-                                        <button className="btn btn-sm btn-outline-primary" onClick={() => onEdit(dept)}>
-                                            <i className="bi bi-pencil"></i> Edit
+                                        <div className="fw-medium">{dept.dept_name}</div>
+                                    </td>
+
+                                    <td>
+                                        <span className={`badge ${getStatusClass(dept.status)}`}>
+                                            {getStatusLabel(dept.status)}
+                                        </span>
+                                    </td>
+
+                                    <td className="text-muted">
+                                        {formatDate(dept.created_at)}
+                                    </td>
+
+                                    <td className="text-center">
+                                        <button
+                                            className="btn btn-sm edit-btn px-3"
+                                            onClick={() => onEdit(dept)}
+                                        >
+                                            <i className="bi bi-eye me-0"></i>
                                         </button>
                                     </td>
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-            )}
-        </div>
+                            ))
+                        ) : (
+                            <tr>
+                                <td colSpan={5} className="text-center py-4 text-muted">
+                                    No departments registered yet.
+                                </td>
+                            </tr>
+                        )}
+                    </tbody>
+                </table>
+            </div>
+        </>
     )
 }
 
