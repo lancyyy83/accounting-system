@@ -36,10 +36,13 @@ interface GenerateReportParams {
     conversionFactor?: number
     tableCurrencies?: Record<string, string>
     exchangeRates?: Record<string, number>
+    preparedBy?: string
+    preparedByRole?: string
+    chiefAccountant?: string
 }
 
 export const generateReportFile = (params: GenerateReportParams) => {
-    const { reportType, startDate, endDate, format, paperSize, reportName, data, currency = 'PHP', conversionFactor = 1, tableCurrencies = {}, exchangeRates = {} } = params
+    const { reportType, startDate, endDate, format, paperSize, reportName, data, currency = 'PHP', conversionFactor = 1, tableCurrencies = {}, exchangeRates = {}, preparedBy, preparedByRole, chiefAccountant } = params
     const filename = reportName || `${reportType}-statement-${new Date().getTime()}`
 
     if (format === 'pdf') {
@@ -257,17 +260,17 @@ export const generateReportFile = (params: GenerateReportParams) => {
         doc.text('Prepared By:', marginLeft, yPos)
         doc.line(marginLeft, yPos + 15, marginLeft + 60, yPos + 15)
         doc.setFont('helvetica', 'bold')
-        doc.text('SYSTEM GENERATED', marginLeft, yPos + 20)
+        doc.text(preparedBy || 'SYSTEM GENERATED', marginLeft, yPos + 20)
         doc.setFont('helvetica', 'normal')
-        doc.text('System Administrator', marginLeft, yPos + 24)
+        doc.text(preparedByRole || (preparedBy ? 'Report Generator' : 'System Administrator'), marginLeft, yPos + 24)
 
         const rightColX = pageWidth - marginRight - 60
         doc.text('Certified Correct:', rightColX, yPos)
         doc.line(rightColX, yPos + 15, pageWidth - marginRight, yPos + 15)
         doc.setFont('helvetica', 'bold')
-        doc.text('CHIEF ACCOUNTANT', rightColX, yPos + 20)
+        doc.text(chiefAccountant || 'CHIEF ACCOUNTANT', rightColX, yPos + 20)
         doc.setFont('helvetica', 'normal')
-        doc.text('Financial Department', rightColX, yPos + 24)
+        doc.text('Chief Accountant', rightColX, yPos + 24)
 
         doc.setFontSize(7)
         doc.setTextColor(150, 150, 150)

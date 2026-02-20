@@ -45,11 +45,15 @@ function Content() {
     const [exchangeRates, setExchangeRates] = useState<Record<string, number>>({ PHP: 1 })
     const supportedCurrencies = ['PHP', 'USD', 'EUR', 'JPY', 'GBP', 'AUD', 'CAD', 'SGD', 'CNY', 'HKD']
 
+    // Signatories
+    const [signatories, setSignatories] = useState<{ accountant?: string }>({})
+
     useEffect(() => {
         fetchFunds()
         fetchDepartments()
         fetchLedger()
         fetchExchangeRates()
+        fetchSignatories()
     }, [])
 
     useEffect(() => {
@@ -100,6 +104,22 @@ function Content() {
         }
     }
 
+    const fetchSignatories = async () => {
+        try {
+            const response = await fetch(`${API_BASE_URL}/org-structure/members`)
+            if (response.ok) {
+                const members = await response.json()
+                const sigs: any = {}
+                members.forEach((m: any) => {
+                    if (m.signatory_role === 'accountant') sigs.accountant = m.full_name
+                })
+                setSignatories(sigs)
+            }
+        } catch (error) {
+            console.error('Error fetching signatories:', error)
+        }
+    }
+
     const fetchLedger = async () => {
         setLoading(true)
         try {
@@ -145,6 +165,11 @@ function Content() {
                 <button
                     className="btn btn-primary d-flex align-items-center gap-2"
                     onClick={() => {
+                        const userStr = localStorage.getItem('user')
+                        const user = userStr ? JSON.parse(userStr) : null
+                        const preparedBy = user ? `${user.first_name} ${user.last_name}` : 'System User'
+                        const preparedByRole = user?.designation
+                        
                         const hasTableOverrides = Object.keys(tableCurrencies).length > 0
                         const exportCurrency = hasTableOverrides ? 'Mixed' : selectedCurrency
                         generateReportFile({
@@ -159,6 +184,9 @@ function Content() {
                             conversionFactor: conversionFactor,
                             tableCurrencies: tableCurrencies,
                             exchangeRates: exchangeRates,
+                            preparedBy: preparedBy,
+                            preparedByRole: preparedByRole,
+                            chiefAccountant: signatories.accountant,
                         })
                     }}
                     disabled={ledgerData.length === 0}
@@ -357,6 +385,11 @@ function Content() {
                                             className="btn btn-sm btn-outline-primary d-flex align-items-center gap-1"
                                             style={{ fontSize: '0.75rem', padding: '4px 10px' }}
                                             onClick={() => {
+                                                const userStr = localStorage.getItem('user')
+                                                const user = userStr ? JSON.parse(userStr) : null
+                                                const preparedBy = user ? `${user.first_name} ${user.last_name}` : 'System User'
+                                                const preparedByRole = user?.designation
+                                                
                                                 generateReportFile({
                                                     reportType: 'ledger',
                                                     startDate: startDate || new Date(new Date().getFullYear(), 0, 1).toISOString(),
@@ -369,6 +402,9 @@ function Content() {
                                                     conversionFactor: tableFactor,
                                                     tableCurrencies: { [code]: tableCcy },
                                                     exchangeRates: exchangeRates,
+                                                    preparedBy: preparedBy,
+                                                    preparedByRole: preparedByRole,
+                                                    chiefAccountant: signatories.accountant,
                                                 })
                                             }}
                                         >
