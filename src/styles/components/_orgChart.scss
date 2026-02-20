@@ -1,4 +1,3 @@
-// Organizational Chart Styles
 .org-chart-container {
     padding: 2rem;
     overflow-x: auto;
@@ -31,7 +30,6 @@
             padding: 20px 5px 0 5px;
             transition: all 0.5s;
 
-            // Horizontal connector
             &::before,
             &::after {
                 content: '';
@@ -49,7 +47,6 @@
                 border-left: 1px solid #333;
             }
 
-            // Remove connectors for single child
             &:only-child::after,
             &:only-child::before {
                 display: none;
@@ -73,7 +70,6 @@
                 border-radius: 5px 0 0 0;
             }
 
-            // Vertical connector from parent
             ul::before {
                 content: '';
                 position: absolute;
@@ -86,89 +82,159 @@
         }
 
         .node-card {
-            border: 1px solid #333;
-            padding: 10px;
-            display: inline-block;
-            border-radius: 4px;
-            transition: all 0.5s;
-            background-color: #fff;
-            min-width: 160px;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            background: #ffffff;
+            border: 1px solid rgba(20, 83, 45, 0.12);
+            border-radius: 16px;
+            padding: 12px 16px;
+            min-width: 90px;
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+
             position: relative;
             z-index: 10;
 
+            box-shadow:
+                0 6px 18px rgba(0, 0, 0, 0.06),
+                0 2px 6px rgba(0, 0, 0, 0.04);
+
+            transition:
+                transform 0.25s ease,
+                box-shadow 0.25s ease,
+                border-color 0.25s ease;
+
             &:hover {
-                background: #f0f0f0;
                 transform: translateY(-2px);
-                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+                border-color: rgba(20, 83, 45, 0.25);
+                box-shadow:
+                    0 16px 36px rgba(0, 0, 0, 0.14),
+                    0 6px 14px rgba(0, 0, 0, 0.08);
+            }
+
+            .node-content {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+
+            .avatar-placeholder {
+                width: 40px;
+                height: 40px;
+                margin-bottom: 6px;
+
+                display: flex;
+                align-items: center;
+                justify-content: center;
+
+                border-radius: 50%;
+                font-size: 0.85rem;
+                font-weight: 700;
+                letter-spacing: 0.03em;
+                text-transform: uppercase;
+
+                color: #14532d;
+                background: linear-gradient(145deg, #dcfce7, #bbf7d0);
+
+                box-shadow:
+                    0 4px 10px rgba(0, 0, 0, 0.12),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+
+                transition:
+                    transform 0.25s ease,
+                    box-shadow 0.25s ease;
+            }
+
+            &:hover .avatar-placeholder {
+                transform: translateY(-2px);
+                box-shadow:
+                    0 8px 18px rgba(0, 0, 0, 0.18),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.65);
             }
 
             .member-name {
-                font-weight: 700;
-                color: #2c3e50;
-                font-size: 0.9rem;
                 display: block;
+                font-weight: 600;
+                font-size: 0.9rem;
+                color: #14532d;
                 margin-bottom: 2px;
+                line-height: 1.25;
             }
 
             .position-title {
-                font-size: 0.75rem;
-                color: #555;
-                font-style: italic;
+                display: block;
+                font-size: 0.72rem;
+                color: #4d7c5b;
+                line-height: 1.15;
             }
 
-            // Level-based colors matching the user's image
             &.level-1 {
-                background-color: #406282; // Dark blue
-                border-color: #2c3e50;
+                background: linear-gradient(135deg, #14532d, #166534);
+
                 .member-name,
                 .position-title {
-                    color: #fff;
+                    color: #ffffff;
+                }
+
+                .avatar-placeholder {
+                    color: #ffffff;
+                    background: rgba(255, 255, 255, 0.22);
                 }
             }
 
             &.level-2 {
-                background-color: #5b8fb9; // Medium blue
-                border-color: #406282;
+                background: linear-gradient(135deg, #22c55e, #4ade80);
+
                 .member-name,
                 .position-title {
-                    color: #fff;
+                    color: #ffffff;
+                }
+
+                .avatar-placeholder {
+                    color: #ffffff;
+                    background: rgba(255, 255, 255, 0.28);
                 }
             }
 
             &.level-3 {
-                background-color: #d1e5f4; // Light blue
-                border-color: #5b8fb9;
-                .member-name {
-                    color: #2c3e50;
-                }
-                .position-title {
-                    color: #555;
+                background: #ecfdf5;
+                padding: 10px 14px;
+
+                .avatar-placeholder {
+                    background: linear-gradient(145deg, #ecfdf5, #d1fae5);
                 }
             }
 
             &.level-4 {
-                background-color: #e3f2fd; // Very light blue
-                border-color: #90caf9;
-                .member-name {
-                    color: #2c3e50;
-                }
-                .position-title {
-                    color: #666;
+                background: #f0fdf4;
+                padding: 10px 14px;
+
+                .avatar-placeholder {
+                    background: linear-gradient(145deg, #f0fdf4, #dcfce7);
                 }
             }
 
             .node-actions-overlay {
                 position: absolute;
-                top: 5px;
-                right: 5px;
+                top: 8px;
+                right: 8px;
+
                 display: flex;
-                gap: 5px;
+                gap: 6px;
+
                 opacity: 0;
-                transition: opacity 0.3s ease;
-                background: rgba(255, 255, 255, 0.8);
-                padding: 2px;
-                border-radius: 4px;
+                pointer-events: auto;
+
+                background: rgba(255, 255, 255, 0.96);
+                padding: 4px 6px;
+                border-radius: 10px;
+
+                box-shadow:
+                    0 8px 18px rgba(0, 0, 0, 0.18);
+
+                transition: opacity 0.2s ease;
             }
 
             &:hover .node-actions-overlay {
@@ -176,13 +242,19 @@
             }
 
             .btn-icon {
-                padding: 2px 6px;
-                line-height: 1;
-                font-size: 0.7rem;
-                border: 1px solid transparent;
+                padding: 4px 6px;
+                font-size: 0.75rem;
+                border-radius: 6px;
+                border: none;
+                background: transparent;
+                color: #166534;
+                cursor: pointer;
+
+                transition: background 0.2s ease, color 0.2s ease;
+
                 &:hover {
-                    background: #eee;
-                    border-color: #ccc;
+                    background: #dcfce7;
+                    color: #14532d;
                 }
             }
         }
