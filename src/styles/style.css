@@ -1211,40 +1211,6 @@
   color: #8c939a;
 }
 
-.approval-card {
-  padding: 8px 10px;
-  border-radius: 10px;
-  background: #ffffff;
-  border: 1px solid #e5e9ef;
-  margin-bottom: 12px;
-}
-
-.approval-card.verified {
-  border-left: 4px solid #198754;
-}
-
-.approval-card.approved {
-  border-left: 4px solid #0d6efd;
-}
-
-.approval-title {
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  font-weight: 600;
-  color: #6c757d;
-  margin-bottom: 4px;
-}
-
-.approval-name {
-  font-weight: 600;
-  font-size: 0.9rem;
-}
-
-.approval-date {
-  font-size: 0.75rem;
-  color: #8c939a;
-}
-
 .modern-table {
   border-collapse: separate;
   border-spacing: 0 8px;
@@ -1319,54 +1285,48 @@
 .approval-column {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 5px;
 }
 
 .approval-card {
   width: 100%;
-  padding: 16px;
+  padding: 14px 18px;
   border-radius: 14px;
-  border: 1px solid #e5e7eb;
-  background: #ffffff;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: #f6fbf7;
+  border: 1.5px dashed #9fd5b3;
   transition: all 0.2s ease;
 }
 
-.approval-card.completed {
-  border-left: 4px solid #0d6efd;
-}
-
-.approval-card.pending {
-  opacity: 0.75;
+.approval-card.verified,
+.approval-card.approved {
+  background: #f6fbf7;
+  border: 1.5px dashed #9fd5b3;
 }
 
 .approval-title {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.5px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
   text-transform: uppercase;
-  color: #6c757d;
+  color: #4c9a6a;
   margin-bottom: 6px;
 }
 
 .approval-name {
   font-size: 15px;
   font-weight: 600;
+  color: #2f6f4f;
 }
 
 .approval-date {
   font-size: 12px;
-  color: #6c757d;
   margin-top: 4px;
-}
-
-.approval-reason {
-  margin-top: 10px;
-  padding: 8px;
-  border-radius: 8px;
-  font-size: 12px;
-  background: #fff5f5;
-  border: 1px solid #f8d7da;
-  color: #842029;
+  color: #6f8f7c;
 }
 
 .content-wrapper {

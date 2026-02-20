@@ -1,5 +1,6 @@
 import { API_BASE_URL } from '../../../../config/api'
 import { useState, useEffect } from 'react'
+import BranchActionModal from '../../../../components/BranchActionModal'
 
 interface Branch {
     branch_id: string
@@ -18,6 +19,7 @@ interface BranchesListProps {
 }
 
 function BranchesList({ onEdit, onRefresh }: BranchesListProps) {
+    const [actionBranch, setActionBranch] = useState<Branch | null>(null)
     const [branches, setBranches] = useState<Branch[]>([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
@@ -82,49 +84,76 @@ function BranchesList({ onEdit, onRefresh }: BranchesListProps) {
     if (error) return <div className="alert alert-danger">{error}</div>
 
     return (
-        <div className="table-responsive border" style={{ borderRadius: '10px' }}>
-            <table className="table table-hover align-middle mb-0">
-                <thead>
-                    <tr className="table-light">
-                        <th className="ps-4 py-3">ID / Branch Name</th>
-                        <th className="py-3">Region (UACS)</th>
-                        <th className="py-3">Created By</th>
-                        <th className="py-3">Status</th>
-                        <th className="text-end pe-4 py-3">Actions</th>
+        <div className="table-responsive approval-queue">
+            <table className="table align-middle">
+                <thead className="table-header-green">
+                    <tr>
+                        <th>Branch</th>
+                        <th>Region (UACS)</th>
+                        <th>Created By</th>
+                        <th>Status</th>
+                        <th className="text-center">Action</th>
                     </tr>
                 </thead>
+
                 <tbody>
                     {branches.length > 0 ? (
                         branches.map((b) => (
                             <tr key={b.branch_id}>
-                                <td className="ps-4">
-                                    <span className="d-block fw-bold text-success">{b.branch_name}</span>
+                                <td>
+                                    <div className="fw-medium">{b.branch_name}</div>
                                     <small className="text-muted">{b.branch_id}</small>
                                 </td>
-                                <td>{b.region}</td>
-                                <td>{b.first_name ? `${b.first_name} ${b.last_name}` : `User ID: ${b.created_by}`}</td>
+
+                                <td className="text-muted">{b.region}</td>
+
                                 <td>
-                                    <span className={`badge ${getStatusClass(b.status)}`} style={{ minWidth: '70px' }}>
+                                    {b.first_name
+                                        ? `${b.first_name} ${b.last_name}`
+                                        : <span className="text-muted">User ID: {b.created_by}</span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <span className={`badge ${getStatusClass(b.status)}`}>
                                         {getStatusLabel(b.status)}
                                     </span>
                                 </td>
-                                <td className="text-end pe-4">
-                                    <button className="btn btn-sm btn-outline-primary border-0 me-1" onClick={() => onEdit(b)}>
-                                        <i className="bi bi-pencil"></i>
-                                    </button>
-                                    <button className="btn btn-sm btn-outline-danger border-0" onClick={() => handleDeleteBranch(b.branch_id)}>
-                                        <i className="bi bi-trash"></i>
+
+                                <td className="text-center">
+                                    <button
+                                        className="btn btn-sm edit-btn px-3"
+                                        title="Branch Actions"
+                                        onClick={() => setActionBranch(b)}
+                                    >
+                                        <i className="bi bi-eye me-0"></i>
                                     </button>
                                 </td>
                             </tr>
                         ))
                     ) : (
                         <tr>
-                            <td colSpan={5} className="text-center py-5 text-muted">No branches registered yet.</td>
+                            <td colSpan={5} className="text-center py-4 text-muted">
+                                No branches registered yet.
+                            </td>
                         </tr>
                     )}
                 </tbody>
             </table>
+            {actionBranch && (
+                <BranchActionModal
+                    branchName={actionBranch.branch_name}
+                    onClose={() => setActionBranch(null)}
+                    onEdit={() => {
+                        onEdit(actionBranch)
+                        setActionBranch(null)
+                    }}
+                    onDelete={() => {
+                        handleDeleteBranch(actionBranch.branch_id)
+                        setActionBranch(null)
+                    }}
+                />
+            )}
         </div>
     )
 }

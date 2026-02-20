@@ -97,7 +97,7 @@ function OrgMemberModal({ show, onClose, onSave, allMembers, editData }: OrgMemb
         <div className="modal show d-block" style={{ backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1060 }} onClick={handleBackdropClick}>
             <div className="modal-dialog modal-dialog-centered" onClick={(e) => e.stopPropagation()}>
                 <div className="modal-content shadow-lg border-0">
-                    <div className="modal-header bg-success text-white">
+                    <div className="modal-header modern-header">
                         <h5 className="modal-title fw-bold">{editData ? 'Edit Position' : 'Add New Position'}</h5>
                         <button type="button" className="btn-close btn-close-white" onClick={onClose}></button>
                     </div>
@@ -165,7 +165,7 @@ function OrgMemberModal({ show, onClose, onSave, allMembers, editData }: OrgMemb
                             <button type="button" className="btn btn-outline-secondary px-4" onClick={onClose}>
                                 Cancel
                             </button>
-                            <button type="submit" className="btn btn-success px-4" disabled={!formData.full_name || !formData.position_title}>
+                            <button type="submit" className="btn btn-primary" disabled={!formData.full_name || !formData.position_title}>
                                 {editData ? 'Update Position' : 'Save Position'}
                             </button>
                         </div>

@@ -64,89 +64,95 @@ function Content() {
     }
 
     return (
-        <div className="settings-content-container p-4 bg-white">
-            <div className="d-flex justify-content-between align-items-center mb-4">
-                <h3 className="text bold mb-0">Organizational Management</h3>
+        <div className="page-surface p-4">
+            <div className="settings-content-container p-4 shadow-main">
+                <div className="d-flex justify-content-between align-items-center mb-4">
+                    <h3 className="text bold mb-0">Organizational Management</h3>
+                </div>
+
+                <ul className="nav nav-tabs mb-4">
+                    <li className="nav-item">
+                        <button
+                            className={`nav-link ${activeTab === 'branches' ? 'active text-success fw-bold' : 'text-muted'}`}
+                            onClick={() => {
+                                setActiveTab('branches')
+                                setViewMode('list')
+                            }}
+                        >
+                            Branches
+                        </button>
+                    </li>
+                    <li className="nav-item">
+                        <button
+                            className={`nav-link ${activeTab === 'departments' ? 'active text-success fw-bold' : 'text-muted'}`}
+                            onClick={() => {
+                                setActiveTab('departments')
+                                setViewMode('list')
+                            }}
+                        >
+                            Departments
+                        </button>
+                    </li>
+                    <li className="nav-item">
+                        <button className={`nav-link ${activeTab === 'org-structure' ? 'active text-success fw-bold' : 'text-muted'}`} onClick={() => setActiveTab('org-structure')}>
+                            Structural Organization
+                        </button>
+                    </li>
+                </ul>
+
+                {activeTab === 'branches' && (
+                    <>
+                        {viewMode === 'list' && (
+                            <>
+                                <div className="d-flex justify-content-between align-items-center mb-3">
+                                    <div>
+                                        <h5 className="mb-0 fw-bold">Branch Directory</h5>
+                                        <small className="text-muted">Manage company branches and regional assignments</small>
+                                    </div>
+
+                                    <button className="btn btn-primary" onClick={handleAddBranch}>
+                                        Add New Branch
+                                    </button>
+                                </div>
+                                <BranchesList onEdit={handleEditBranch} onRefresh={refreshList} />
+                            </>
+                        )}
+
+                        {viewMode === 'add' && <BranchForm onSuccess={handleSuccess} onCancel={handleCancel} />}
+
+                        {viewMode === 'edit' && selectedBranch && <BranchForm branch={selectedBranch} onSuccess={handleSuccess} onCancel={handleCancel} />}
+                    </>
+                )}
+
+                {activeTab === 'departments' && (
+                    <>
+                        {viewMode === 'list' && (
+                            <>
+                                <div className="d-flex justify-content-between align-items-center mb-3">
+                                    <h5 className="text fw-semibold mb-0">Department List</h5>
+                                    <button className="btn btn-primary btn-sm" onClick={handleAddDepartment}>
+                                        <i className="bi bi-plus-circle"></i> Add New Department
+                                    </button>
+                                </div>
+                                <DepartmentsList onEdit={handleEditDepartment} onRefresh={refreshList} />
+                            </>
+                        )}
+
+                        {viewMode === 'add' && <AddDepartmentForm onSuccess={handleSuccess} onCancel={handleCancel} />}
+
+                        {viewMode === 'edit' && selectedDepartment && <EditDepartmentForm department={selectedDepartment} onSuccess={handleSuccess} onCancel={handleCancel} />}
+                    </>
+                )}
+
+                {activeTab === 'org-structure' && (
+                    <>
+                        <div className="d-flex justify-content-between align-items-center mb-3">
+                            <h5 className="text fw-semibold mb-0">Organization Hierarchy</h5>
+                        </div>
+                        <OrgStructureList />
+                    </>
+                )}
             </div>
-
-            <ul className="nav nav-tabs mb-4">
-                <li className="nav-item">
-                    <button
-                        className={`nav-link ${activeTab === 'branches' ? 'active text-success fw-bold' : 'text-muted'}`}
-                        onClick={() => {
-                            setActiveTab('branches')
-                            setViewMode('list')
-                        }}
-                    >
-                        Branches
-                    </button>
-                </li>
-                <li className="nav-item">
-                    <button
-                        className={`nav-link ${activeTab === 'departments' ? 'active text-success fw-bold' : 'text-muted'}`}
-                        onClick={() => {
-                            setActiveTab('departments')
-                            setViewMode('list')
-                        }}
-                    >
-                        Departments
-                    </button>
-                </li>
-                <li className="nav-item">
-                    <button className={`nav-link ${activeTab === 'org-structure' ? 'active text-success fw-bold' : 'text-muted'}`} onClick={() => setActiveTab('org-structure')}>
-                        Structural Organization
-                    </button>
-                </li>
-            </ul>
-
-            {activeTab === 'branches' && (
-                <>
-                    {viewMode === 'list' && (
-                        <>
-                            <div className="d-flex justify-content-between align-items-center mb-3">
-                                <h5 className="text fw-semibold mb-0">Branch Directory</h5>
-                                <button className="btn btn-primary btn-sm" onClick={handleAddBranch}>
-                                    <i className="bi bi-plus-circle"></i> Add New Branch
-                                </button>
-                            </div>
-                            <BranchesList onEdit={handleEditBranch} onRefresh={refreshList} />
-                        </>
-                    )}
-
-                    {viewMode === 'add' && <BranchForm onSuccess={handleSuccess} onCancel={handleCancel} />}
-
-                    {viewMode === 'edit' && selectedBranch && <BranchForm branch={selectedBranch} onSuccess={handleSuccess} onCancel={handleCancel} />}
-                </>
-            )}
-
-            {activeTab === 'departments' && (
-                <>
-                    {viewMode === 'list' && (
-                        <>
-                            <div className="d-flex justify-content-between align-items-center mb-3">
-                                <h5 className="text fw-semibold mb-0">Department List</h5>
-                                <button className="btn btn-primary btn-sm" onClick={handleAddDepartment}>
-                                    <i className="bi bi-plus-circle"></i> Add New Department
-                                </button>
-                            </div>
-                            <DepartmentsList onEdit={handleEditDepartment} onRefresh={refreshList} />
-                        </>
-                    )}
-
-                    {viewMode === 'add' && <AddDepartmentForm onSuccess={handleSuccess} onCancel={handleCancel} />}
-
-                    {viewMode === 'edit' && selectedDepartment && <EditDepartmentForm department={selectedDepartment} onSuccess={handleSuccess} onCancel={handleCancel} />}
-                </>
-            )}
-
-            {activeTab === 'org-structure' && (
-                <>
-                    <div className="d-flex justify-content-between align-items-center mb-3">
-                        <h5 className="text fw-semibold mb-0">Organization Hierarchy</h5>
-                    </div>
-                    <OrgStructureList />
-                </>
-            )}
         </div>
     )
 }
