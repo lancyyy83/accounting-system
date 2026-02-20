@@ -32,10 +32,14 @@ interface GenerateReportParams {
     paperSize: string
     reportName: string
     data: any
+    currency?: string
+    conversionFactor?: number
+    tableCurrencies?: Record<string, string>
+    exchangeRates?: Record<string, number>
 }
 
 export const generateReportFile = (params: GenerateReportParams) => {
-    const { reportType, startDate, endDate, format, paperSize, reportName, data } = params
+    const { reportType, startDate, endDate, format, paperSize, reportName, data, currency = 'PHP', conversionFactor = 1, tableCurrencies = {}, exchangeRates = {} } = params
     const filename = reportName || `${reportType}-statement-${new Date().getTime()}`
 
     if (format === 'pdf') {
@@ -76,12 +80,26 @@ export const generateReportFile = (params: GenerateReportParams) => {
         doc.setFont('helvetica', 'normal')
         doc.setTextColor(100, 100, 100)
         doc.text(`For the period: ${new Date(startDate).toLocaleDateString()} to ${new Date(endDate).toLocaleDateString()}`, pageWidth / 2, 44, { align: 'center' })
+        
+        // Check if there are multiple different currencies
+        const uniqueCurrencies = new Set(Object.values(tableCurrencies))
+        const isMixedCurrency = uniqueCurrencies.size > 1 || (uniqueCurrencies.size === 1 && !uniqueCurrencies.has(currency))
+        const displayCurrency = isMixedCurrency ? 'Mixed Currencies' : currency
+        const hasNonPHPCurrency = currency !== 'PHP' || isMixedCurrency
+        
+        if (reportType === 'ledger' && hasNonPHPCurrency) {
+            doc.setFontSize(9)
+            doc.setTextColor(111, 171, 35)
+            doc.text(isMixedCurrency ? 'Mixed Currencies' : `Currency: ${currency}`, pageWidth / 2, 49, { align: 'center' })
+        }
 
         doc.setFontSize(8)
-        doc.text(`Report ID: ${filename.toUpperCase()}`, marginLeft, 50)
-        doc.text(`Run Date: ${new Date().toLocaleString()}`, pageWidth - marginRight, 50, { align: 'right' })
+        doc.setTextColor(100, 100, 100)
+        const hasMultiCurrency = reportType === 'ledger' && hasNonPHPCurrency
+        doc.text(`Report ID: ${filename.toUpperCase()}`, marginLeft, hasMultiCurrency ? 55 : 50)
+        doc.text(`Run Date: ${new Date().toLocaleString()}`, pageWidth - marginRight, hasMultiCurrency ? 55 : 50, { align: 'right' })
 
-        let yPos = 62
+        let yPos = hasMultiCurrency ? 67 : 62
 
         if (reportType === 'income') {
             const tableRows = data.map((item: BudgetItem) => [item.description || item.purpose || item.particulars || '-', item.code || '-', item.amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })])
@@ -169,6 +187,10 @@ export const generateReportFile = (params: GenerateReportParams) => {
             accounts.forEach((code, index) => {
                 const accountEntries = data.filter((e: any) => e.uacs_code === code)
                 const accountName = accountEntries[0]?.account_name
+                
+                // Use table-specific currency if set, otherwise use global currency
+                const tableCurrency = tableCurrencies[code] || currency
+                const tableFactor = exchangeRates[tableCurrency] || conversionFactor
 
                 if (index > 0) {
                     yPos = (doc as any).lastAutoTable.finalY + 12
@@ -184,14 +206,21 @@ export const generateReportFile = (params: GenerateReportParams) => {
                 const accountDisplay = accountName ? `${code} - ${accountName}` : code
                 doc.text(`ACCOUNT: ${accountDisplay}`, marginLeft, yPos - 3)
 
-                const tableRows = accountEntries.map((entry: any) => [new Date(entry.jev_date).toLocaleDateString(), entry.jev_id, entry.payee, (parseFloat(entry.debit) || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }), (parseFloat(entry.credit) || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }), entry.credit_status ? 'PAID' : parseFloat(entry.credit) > 0 ? 'UNPAID' : '-'])
+                const tableRows = accountEntries.map((entry: any) => [
+                    new Date(entry.jev_date).toLocaleDateString(),
+                    entry.jev_id,
+                    entry.payee,
+                    ((parseFloat(entry.debit) || 0) * tableFactor).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+                    ((parseFloat(entry.credit) || 0) * tableFactor).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+                    entry.credit_status ? 'PAID' : parseFloat(entry.credit) > 0 ? 'UNPAID' : '-'
+                ])
 
-                const totalDebit = accountEntries.reduce((sum: number, e: any) => sum + (parseFloat(e.debit) || 0), 0)
-                const totalCredit = accountEntries.reduce((sum: number, e: any) => sum + (parseFloat(e.credit) || 0), 0)
+                const totalDebit = accountEntries.reduce((sum: number, e: any) => sum + (parseFloat(e.debit) || 0), 0) * tableFactor
+                const totalCredit = accountEntries.reduce((sum: number, e: any) => sum + (parseFloat(e.credit) || 0), 0) * tableFactor
 
                 autoTable(doc, {
                     startY: yPos,
-                    head: [['DATE', 'REF', 'PARTICULARS', 'DEBIT', 'CREDIT', 'STATUS']],
+                    head: [[`DATE`, `REF`, `PARTICULARS`, `DEBIT (${tableCurrency})`, `CREDIT (${tableCurrency})`, `STATUS`]],
                     body: tableRows,
                     foot: [['TOTAL', '', '', totalDebit.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }), totalCredit.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }), '']],
                     theme: 'grid',
@@ -271,8 +300,8 @@ export const generateReportFile = (params: GenerateReportParams) => {
                 'UACS Code': item.uacs_code,
                 'Account Name': item.account_name,
                 Payee: item.payee,
-                Debit: item.debit,
-                Credit: item.credit,
+                [`Debit (${currency})`]: (parseFloat(item.debit) || 0) * conversionFactor,
+                [`Credit (${currency})`]: (parseFloat(item.credit) || 0) * conversionFactor,
                 Status: item.credit_status ? 'PAID' : parseFloat(item.credit) > 0 ? 'UNPAID' : '-',
             }))
             worksheet = XLSX.utils.json_to_sheet(excelData)

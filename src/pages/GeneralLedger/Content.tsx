@@ -145,14 +145,20 @@ function Content() {
                 <button
                     className="btn btn-primary d-flex align-items-center gap-2"
                     onClick={() => {
+                        const hasTableOverrides = Object.keys(tableCurrencies).length > 0
+                        const exportCurrency = hasTableOverrides ? 'Mixed' : selectedCurrency
                         generateReportFile({
                             reportType: 'ledger',
                             startDate: startDate || new Date(new Date().getFullYear(), 0, 1).toISOString(),
                             endDate: endDate || new Date().toISOString(),
                             format: 'pdf',
                             paperSize: 'A4',
-                            reportName: `General-Ledger-${new Date().toISOString().split('T')[0]}`,
+                            reportName: `General-Ledger-${exportCurrency}-${new Date().toISOString().split('T')[0]}`,
                             data: ledgerData,
+                            currency: selectedCurrency,
+                            conversionFactor: conversionFactor,
+                            tableCurrencies: tableCurrencies,
+                            exchangeRates: exchangeRates,
                         })
                     }}
                     disabled={ledgerData.length === 0}
@@ -345,7 +351,31 @@ function Content() {
                                             </div>
                                         )}
                                     </div>
-                                    <div className="small text-muted fw-medium">{accountEntries.length} Transactions</div>
+                                    <div className="d-flex align-items-center gap-3">
+                                        <div className="small text-muted fw-medium">{accountEntries.length} Transactions</div>
+                                        <button
+                                            className="btn btn-sm btn-outline-primary d-flex align-items-center gap-1"
+                                            style={{ fontSize: '0.75rem', padding: '4px 10px' }}
+                                            onClick={() => {
+                                                generateReportFile({
+                                                    reportType: 'ledger',
+                                                    startDate: startDate || new Date(new Date().getFullYear(), 0, 1).toISOString(),
+                                                    endDate: endDate || new Date().toISOString(),
+                                                    format: 'pdf',
+                                                    paperSize: 'A4',
+                                                    reportName: `Ledger-${code}-${tableCcy}-${new Date().toISOString().split('T')[0]}`,
+                                                    data: accountEntries,
+                                                    currency: tableCcy,
+                                                    conversionFactor: tableFactor,
+                                                    tableCurrencies: { [code]: tableCcy },
+                                                    exchangeRates: exchangeRates,
+                                                })
+                                            }}
+                                        >
+                                            <i className="bi bi-file-earmark-pdf"></i>
+                                            Export PDF
+                                        </button>
+                                    </div>
                                 </div>
                                 <div className="table-responsive">
                                     <table className="table table-hover align-middle mb-0">
