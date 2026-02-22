@@ -44,24 +44,6 @@ function BranchesList({ onEdit, onRefresh }: BranchesListProps) {
         fetchBranches()
     }, [onRefresh])
 
-    const handleDeleteBranch = async (id: string) => {
-        if (!window.confirm('Are you sure you want to delete this branch?')) return
-
-        try {
-            const response = await fetch(`${API_BASE_URL}/branches/${id}`, {
-                method: 'DELETE',
-            })
-            if (response.ok) {
-                fetchBranches()
-            } else {
-                const errorData = await response.json()
-                alert('Error: ' + errorData.error)
-            }
-        } catch (error) {
-            console.error('Error deleting branch:', error)
-        }
-    }
-
     const getStatusClass = (status: number) => {
         switch (status) {
             case 1: return 'bg-success'
@@ -146,10 +128,6 @@ function BranchesList({ onEdit, onRefresh }: BranchesListProps) {
                     onClose={() => setActionBranch(null)}
                     onEdit={() => {
                         onEdit(actionBranch)
-                        setActionBranch(null)
-                    }}
-                    onDelete={() => {
-                        handleDeleteBranch(actionBranch.branch_id)
                         setActionBranch(null)
                     }}
                 />

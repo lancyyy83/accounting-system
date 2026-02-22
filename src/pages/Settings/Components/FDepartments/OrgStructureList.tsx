@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react'
 import { API_BASE_URL } from '../../../../config/api'
 import OrgMemberModal from './OrgMemberModal'
 import OrgMemberActionModal from '../../../../components/OrgMemberActionModal'
+import ConfirmDeleteModal from '../../../../components/ConfirmDeleteModal'
 
 interface OrgMemberHierarchy {
     member_id: number
@@ -19,12 +20,10 @@ interface TreeNodeData extends OrgMemberHierarchy {
 const TreeNode = ({
     node,
     onEdit,
-    onDelete,
     onViewActions,
 }: {
     node: TreeNodeData
     onEdit: (node: TreeNodeData) => void
-    onDelete: (id: number) => void
     onViewActions: (node: TreeNodeData) => void
 }) => {
     return (
@@ -58,7 +57,6 @@ const TreeNode = ({
                             key={child.member_id}
                             node={child}
                             onEdit={onEdit}
-                            onDelete={onDelete}
                             onViewActions={onViewActions}
                         />
                     ))}
@@ -79,6 +77,8 @@ function OrgStructureList() {
     const [editData, setEditData] = useState<OrgMemberHierarchy | null>(null)
 
     const [actionMember, setActionMember] = useState<OrgMemberHierarchy | null>(null)
+    const [showConfirmDelete, setShowConfirmDelete] = useState(false)
+    const [memberToDelete, setMemberToDelete] = useState<OrgMemberHierarchy | null>(null)
 
     useEffect(() => {
         fetchHierarchy()
@@ -119,18 +119,26 @@ function OrgStructureList() {
         }
     }
 
-    const handleDeleteMember = async (memberId: number) => {
-        if (!window.confirm('Are you sure you want to delete this position? This will also remove its reporting lines.')) return
+    // called AFTER user confirms
+    const confirmDeleteMember = async () => {
+        if (!memberToDelete) return
 
         try {
-            const response = await fetch(`${API_BASE_URL}/org-structure/members/${memberId}`, {
-                method: 'DELETE',
-            })
+            const response = await fetch(
+                `${API_BASE_URL}/org-structure/members/${memberToDelete.member_id}`,
+                { method: 'DELETE' }
+            )
 
             if (!response.ok) throw new Error('Failed to delete member')
+
+            setShowConfirmDelete(false)
+            setMemberToDelete(null)
             fetchHierarchy()
         } catch (err) {
-            alert('Error deleting member: ' + (err instanceof Error ? err.message : 'Unknown error'))
+            alert(
+                'Error deleting member: ' +
+                (err instanceof Error ? err.message : 'Unknown error')
+            )
         }
     }
 
@@ -235,7 +243,6 @@ function OrgStructureList() {
                                         setEditData(node)
                                         setShowModal(true)
                                     }}
-                                    onDelete={handleDeleteMember}
                                     onViewActions={(node) => setActionMember(node)}
                                 />
                             ))}
@@ -336,12 +343,24 @@ function OrgStructureList() {
                         setActionMember(null)
                     }}
                     onDelete={() => {
-                        handleDeleteMember(actionMember.member_id)
                         setActionMember(null)
+                        setMemberToDelete(actionMember)
+                        setShowConfirmDelete(true)
                     }}
                 />
             )}
             <OrgMemberModal show={showModal} onClose={() => setShowModal(false)} onSave={handleSaveMember} allMembers={members} editData={editData} />
+            {showConfirmDelete && memberToDelete && (
+                <ConfirmDeleteModal
+                    title="Delete Position"
+                    message={`Are you sure you want to delete "${memberToDelete.position_title}" assigned to ${memberToDelete.full_name}? This action cannot be undone.`}
+                    onCancel={() => {
+                        setShowConfirmDelete(false)
+                        setMemberToDelete(null)
+                    }}
+                    onConfirm={confirmDeleteMember}
+                />
+            )}
         </div>
     )
 }

@@ -4,14 +4,12 @@ interface BranchActionModalProps {
     branchName: string
     onClose: () => void
     onEdit: () => void
-    onDelete: () => void
 }
 
 const BranchActionModal: React.FC<BranchActionModalProps> = ({
     branchName,
     onClose,
     onEdit,
-    onDelete,
 }) => {
     return (
         <>
@@ -49,14 +47,6 @@ const BranchActionModal: React.FC<BranchActionModalProps> = ({
                         >
                             <i className="bi bi-pencil me-2"></i>
                             Edit Branch
-                        </button>
-
-                        <button
-                            className="btn btn-outline-danger"
-                            onClick={onDelete}
-                        >
-                            <i className="bi bi-trash me-2"></i>
-                            Delete Branch
                         </button>
                     </div>
                 </div>

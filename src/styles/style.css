@@ -3000,6 +3000,8 @@ button:disabled {
   background: #ffffff;
 }
 .general-ledger-content .ledger-filter-actions {
+  grid-column: 3;
+  justify-self: end;
   display: flex;
   align-items: end;
 }
