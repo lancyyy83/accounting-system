@@ -169,7 +169,7 @@ function Content() {
                         const user = userStr ? JSON.parse(userStr) : null
                         const preparedBy = user ? `${user.first_name} ${user.last_name}` : 'System User'
                         const preparedByRole = user?.designation
-                        
+
                         const hasTableOverrides = Object.keys(tableCurrencies).length > 0
                         const exportCurrency = hasTableOverrides ? 'Mixed' : selectedCurrency
                         generateReportFile({
@@ -308,10 +308,7 @@ function Content() {
                                 setAccountCode('')
                                 setSelectedCurrency('PHP')
                                 setTableCurrencies({})
-                            }}
-                        >
-                            <i className="bi bi-arrow-counterclockwise"></i>
-                            Reset
+                            }} > Clear
                         </button>
                     </div>
 
@@ -389,7 +386,7 @@ function Content() {
                                                 const user = userStr ? JSON.parse(userStr) : null
                                                 const preparedBy = user ? `${user.first_name} ${user.last_name}` : 'System User'
                                                 const preparedByRole = user?.designation
-                                                
+
                                                 generateReportFile({
                                                     reportType: 'ledger',
                                                     startDate: startDate || new Date(new Date().getFullYear(), 0, 1).toISOString(),
