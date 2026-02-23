@@ -1,186 +1,82 @@
 import { useState, useEffect } from 'react'
-import { API_BASE_URL } from '../../config/api'
-
-interface ChartOfAccountItem {
-    uacs_code: string
-    account_title: string
-    procurement_type: string
-    amount: number | string
-    obr_id: string
-}
+import { parseUacsExcel } from '../../utils/excelParser'
+import uacsFile from '../../assets/List of Sub-Object Code - 20260208.xlsx'
+import type { UacsOption } from '../../utils/excelParser'
 
 function Content() {
-    const [data, setData] = useState<ChartOfAccountItem[]>([])
+    const [data, setData] = useState<UacsOption[]>([])
+    const [filteredData, setFilteredData] = useState<UacsOption[]>([])
     const [loading, setLoading] = useState(true)
 
     // Pagination states
     const [currentPage, setCurrentPage] = useState(1)
-    const [totalPages, setTotalPages] = useState(1)
-    const [totalItems, setTotalItems] = useState(0)
-    const itemsPerPage = 10
+    const itemsPerPage = 20
 
-    // Filter states
-    const [regions, setRegions] = useState<string[]>([])
-    const [branches, setBranches] = useState<any[]>([])
-    const [funds, setFunds] = useState<any[]>([])
-    const [departments, setDepartments] = useState<any[]>([])
-
-    const [filters, setFilters] = useState({
-        region: '',
-        branch: '',
-        fund: '',
-        department: '',
-        search: '',
-    })
+    // Search state
+    const [search, setSearch] = useState('')
 
     useEffect(() => {
-        fetchFilterOptions()
-        fetchData()
+        loadExcelData()
     }, [])
 
     useEffect(() => {
+        const filtered = data.filter((item) => {
+            const searchLower = search.toLowerCase()
+            return (
+                item.uacs.toLowerCase().includes(searchLower) ||
+                item.subObjectCode.toLowerCase().includes(searchLower) ||
+                item.classification.toLowerCase().includes(searchLower) ||
+                item.subClass.toLowerCase().includes(searchLower) ||
+                item.group.toLowerCase().includes(searchLower) ||
+                item.objectCode.toLowerCase().includes(searchLower)
+            )
+        })
+        setFilteredData(filtered)
         setCurrentPage(1)
-        const timer = setTimeout(() => {
-            fetchData(1)
-        }, 300)
-        return () => clearTimeout(timer)
-    }, [filters])
+    }, [search, data])
 
-    useEffect(() => {
-        fetchData(currentPage)
-    }, [currentPage])
-
-    const fetchFilterOptions = async () => {
-        try {
-            const [branchesRes, fundsRes, deptsRes] = await Promise.all([fetch(`${API_BASE_URL}/branches`), fetch(`${API_BASE_URL}/funds`), fetch(`${API_BASE_URL}/departments`)])
-
-            const [branchesData, fundsData, deptsData] = await Promise.all([branchesRes.json(), fundsRes.json(), deptsRes.json()])
-
-            setBranches(branchesData)
-            setFunds(fundsData)
-            setDepartments(deptsData)
-
-            // Extract unique regions
-            const uniqueRegions = Array.from(new Set(branchesData.map((b: any) => b.region).filter(Boolean))) as string[]
-            setRegions(uniqueRegions)
-        } catch (error) {
-            console.error('Error fetching filter options:', error)
-        }
-    }
-
-    const fetchData = async (page = currentPage) => {
+    const loadExcelData = async () => {
         try {
             setLoading(true)
-            const queryParams = new URLSearchParams()
-            if (filters.region) queryParams.append('region', filters.region)
-            if (filters.branch) queryParams.append('branch', filters.branch)
-            if (filters.fund) queryParams.append('fund', filters.fund)
-            if (filters.department) queryParams.append('department', filters.department)
-            if (filters.search) queryParams.append('search', filters.search)
-
-            queryParams.append('page', page.toString())
-            queryParams.append('limit', itemsPerPage.toString())
-
-            const response = await fetch(`${API_BASE_URL}/obligations/approved-particulars?${queryParams}`)
-            const result = await response.json()
-
-            if (result.data) {
-                setData(result.data)
-                setTotalPages(result.totalPages || 1)
-                setTotalItems(result.total || 0)
-            } else {
-                setData([])
-                setTotalPages(1)
-                setTotalItems(0)
-            }
+            const uacsData = await parseUacsExcel(uacsFile)
+            setData(uacsData)
+            setFilteredData(uacsData)
         } catch (error) {
-            console.error('Error fetching charts of accounts data:', error)
-            setData([])
+            console.error('Error loading UACS data:', error)
         } finally {
             setLoading(false)
         }
     }
 
-    const handleFilterChange = (e: React.ChangeEvent<HTMLSelectElement | HTMLInputElement>) => {
-        const { name, value } = e.target
-        setFilters((prev) => ({ ...prev, [name]: value }))
+    const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setSearch(e.target.value)
     }
 
-    const formatCurrency = (amount: number | string) => {
-        const num = typeof amount === 'string' ? parseFloat(amount) : amount
-        return new Intl.NumberFormat('en-PH', {
-            style: 'currency',
-            currency: 'PHP',
-        }).format(num)
-    }
+    // Pagination calculations
+    const indexOfLastItem = currentPage * itemsPerPage
+    const indexOfFirstItem = indexOfLastItem - itemsPerPage
+    const currentItems = filteredData.slice(indexOfFirstItem, indexOfLastItem)
+    const totalPages = Math.ceil(filteredData.length / itemsPerPage)
+    const totalItems = filteredData.length
 
     return (
         <div className="charts-of-accounts-content p-4">
             <div className="d-flex justify-content-between align-items-center mb-4">
                 <div className="title-section">
-                    <h4 className="fw-bold text-dark mb-1">Charts of Accounts</h4>
-                    <p className="text-muted small mb-0">List of particulars from approved and paid obligations</p>
+                    <h4 className="fw-bold mb-1 text-dark">Charts of Accounts</h4>
+                    <p className="text-muted small mb-0">Unified Accounts Code Structure (UACS) Reference</p>
                 </div>
             </div>
 
-            {/* Filters Section */}
             <div className="filters-container bg-white p-4 rounded-4 shadow-sm mb-4">
-                <div className="row g-3">
-                    <div className="col-md-2">
-                        <label className="form-label small fw-bold text-muted">REGION</label>
-                        <select name="region" className="form-select form-select-sm" value={filters.region} onChange={handleFilterChange}>
-                            <option value="">All Regions</option>
-                            {regions.map((r) => (
-                                <option key={r} value={r}>
-                                    {r}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                    <div className="col-md-2">
-                        <label className="form-label small fw-bold text-muted">BRANCH</label>
-                        <select name="branch" className="form-select form-select-sm" value={filters.branch} onChange={handleFilterChange}>
-                            <option value="">All Branches</option>
-                            {branches
-                                .filter((b) => !filters.region || b.region === filters.region)
-                                .map((b) => (
-                                    <option key={b.branch_id} value={b.branch_id}>
-                                        {b.branch_name}
-                                    </option>
-                                ))}
-                        </select>
-                    </div>
-                    <div className="col-md-2">
-                        <label className="form-label small fw-bold text-muted">FUND</label>
-                        <select name="fund" className="form-select form-select-sm" value={filters.fund} onChange={handleFilterChange}>
-                            <option value="">All Funds</option>
-                            {funds
-                                .filter((f) => !filters.branch || f.branch_id === filters.branch)
-                                .map((f) => (
-                                    <option key={f.fund_id} value={f.fund_id}>
-                                        {f.fund_name}
-                                    </option>
-                                ))}
-                        </select>
-                    </div>
-                    <div className="col-md-3">
-                        <label className="form-label small fw-bold text-muted">DEPARTMENT</label>
-                        <select name="department" className="form-select form-select-sm" value={filters.department} onChange={handleFilterChange}>
-                            <option value="">All Departments</option>
-                            {departments.map((d) => (
-                                <option key={d.dept_id} value={d.dept_id}>
-                                    {d.dept_name}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                    <div className="col-md-3">
-                        <label className="form-label small fw-bold text-muted">SEARCH</label>
-                        <div className="input-group input-group-sm">
+                <div className="row g-3 align-items-end">
+                    <div className="col-md-12">
+                        <label className="form-label small fw-bold text-muted text-uppercase">Search Accounts</label>
+                        <div className="input-group">
                             <span className="input-group-text bg-white border-end-0">
                                 <i className="bi bi-search text-muted"></i>
                             </span>
-                            <input type="text" name="search" className="form-control border-start-0 ps-0" placeholder="Search UACS, title or OBR..." value={filters.search} onChange={handleFilterChange} />
+                            <input type="text" className="form-control border-start-0 ps-0" placeholder="Search by UACS code, account title, or classification..." value={search} onChange={handleSearchChange} />
                         </div>
                     </div>
                 </div>
@@ -191,36 +87,42 @@ function Content() {
                     <table className="table table-hover align-middle mb-0">
                         <thead className="table-header-green">
                             <tr>
-                                <th className="ps-4">Account Code</th>
+                                <th className="ps-4">Classification</th>
+                                <th>Sub-Class</th>
+                                <th>Group</th>
+                                <th>Object Code</th>
                                 <th>Account Title</th>
-                                <th>Procurement Type</th>
-                                <th className="text-end pe-4">Total Amount</th>
+                                <th>UACS Code</th>
+                                <th className="pe-4 text-center">Status</th>
                             </tr>
                         </thead>
                         <tbody>
                             {loading ? (
                                 <tr>
-                                    <td colSpan={4} className="text-center py-5">
+                                    <td colSpan={7} className="text-center py-5">
                                         <div className="spinner-border text-success" role="status">
                                             <span className="visually-hidden">Loading...</span>
                                         </div>
                                     </td>
                                 </tr>
-                            ) : data.length > 0 ? (
-                                data.map((item, index) => (
+                            ) : currentItems.length > 0 ? (
+                                currentItems.map((item, index) => (
                                     <tr key={index}>
-                                        <td className="ps-4 fw-semibold uacs-text">{item.uacs_code}</td>
-                                        <td className="fw-medium">{item.account_title}</td>
-                                        <td>
-                                            <span className={`type-badge ${item.procurement_type.toLowerCase()}-badge`}>{item.procurement_type}</span>
+                                        <td className="ps-4">{item.classification}</td>
+                                        <td>{item.subClass}</td>
+                                        <td>{item.group}</td>
+                                        <td>{item.objectCode || '-'}</td>
+                                        <td className="fw-medium">{item.subObjectCode}</td>
+                                        <td className="fw-bold uacs-text">{item.uacs}</td>
+                                        <td className="pe-4 text-center">
+                                            <span className={`badge rounded-pill ${item.status?.toLowerCase() === 'active' ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'}`}>{item.status || 'Active'}</span>
                                         </td>
-                                        <td className="text-end pe-4 fw-bold">{formatCurrency(item.amount)}</td>
                                     </tr>
                                 ))
                             ) : (
                                 <tr>
-                                    <td colSpan={4} className="text-center py-5 text-muted">
-                                        No approved or paid particulars found.
+                                    <td colSpan={7} className="text-center py-5 text-muted">
+                                        No UACS accounts found matching your search.
                                     </td>
                                 </tr>
                             )}
@@ -229,10 +131,10 @@ function Content() {
                 </div>
 
                 {/* Pagination Controls */}
-                {!loading && data.length > 0 && (
+                {!loading && filteredData.length > 0 && (
                     <div className="pagination-wrapper p-3 d-flex justify-content-between align-items-center border-top">
                         <div className="pagination-info small text-muted">
-                            Showing <strong>{(currentPage - 1) * itemsPerPage + 1}</strong> to <strong>{Math.min(currentPage * itemsPerPage, totalItems)}</strong> of <strong>{totalItems}</strong> entries
+                            Showing <strong>{indexOfFirstItem + 1}</strong> to <strong>{Math.min(indexOfLastItem, totalItems)}</strong> of <strong>{totalItems}</strong> entries
                         </div>
                         <nav>
                             <ul className="pagination mb-0">
@@ -242,25 +144,23 @@ function Content() {
                                     </button>
                                 </li>
 
-                                {[...Array(totalPages)].map((_, i) => {
-                                    const pageNum = i + 1
-                                    // Logic to show limited page numbers if there are many
-                                    if (totalPages <= 7 || pageNum === 1 || pageNum === totalPages || (pageNum >= currentPage - 1 && pageNum <= currentPage + 1)) {
-                                        return (
-                                            <li key={pageNum} className={`page-item ${currentPage === pageNum ? 'active' : ''}`}>
-                                                <button className="page-link" onClick={() => setCurrentPage(pageNum)}>
-                                                    {pageNum}
-                                                </button>
-                                            </li>
-                                        )
-                                    } else if ((pageNum === currentPage - 2 && pageNum > 1) || (pageNum === currentPage + 2 && pageNum < totalPages)) {
-                                        return (
-                                            <li key={pageNum} className="page-item disabled">
-                                                <span className="page-link">...</span>
-                                            </li>
-                                        )
+                                {[...Array(Math.min(totalPages, 7))].map((_, i) => {
+                                    let pageNum
+                                    if (totalPages <= 7) {
+                                        pageNum = i + 1
+                                    } else {
+                                        if (currentPage <= 4) pageNum = i + 1
+                                        else if (currentPage >= totalPages - 3) pageNum = totalPages - 6 + i
+                                        else pageNum = currentPage - 3 + i
                                     }
-                                    return null
+
+                                    return (
+                                        <li key={pageNum} className={`page-item ${currentPage === pageNum ? 'active' : ''}`}>
+                                            <button className="page-link" onClick={() => setCurrentPage(pageNum)}>
+                                                {pageNum}
+                                            </button>
+                                        </li>
+                                    )
                                 })}
 
                                 <li className={`page-item ${currentPage === totalPages ? 'disabled' : ''}`}>
@@ -278,3 +178,4 @@ function Content() {
 }
 
 export default Content
+
