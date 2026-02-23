@@ -15,6 +15,13 @@ interface User {
     company_id: string
     phone_number: string
     created_at: string
+    branch_id?: string
+    dept_id?: string
+    member_id?: number
+    reports_to_member_id?: number
+    branch_name?: string
+    dept_name?: string
+    reports_to_name?: string
 }
 
 interface UsersListProps {
@@ -167,8 +174,8 @@ function UsersList({ onEdit, onRefresh }: UsersListProps) {
                             <tr>
                                 <th>Username</th>
                                 <th>Name</th>
-                                <th>Email</th>
                                 <th>Designation</th>
+                                <th>Branch/Dept</th>
                                 <th>Access Level</th>
                                 <th>Status</th>
                                 <th>Actions</th>
@@ -179,8 +186,17 @@ function UsersList({ onEdit, onRefresh }: UsersListProps) {
                                 <tr key={user.user_id}>
                                     <td>{user.username}</td>
                                     <td>{`${user.first_name} ${user.last_name}`}</td>
-                                    <td>{user.email}</td>
                                     <td>{user.designation}</td>
+                                    <td>
+                                        <div className="small">
+                                            <div className="fw-bold text-dark">{user.branch_name || 'N/A'}</div>
+                                            <div className="text-muted">{user.dept_name || 'N/A'}</div>
+                                            <div className="text-info mt-1" style={{ fontSize: '0.85em' }}>
+                                                <i className="bi bi-person-badge me-1"></i>
+                                                {user.reports_to_name || 'No Supervisor'}
+                                            </div>
+                                        </div>
+                                    </td>
                                     <td>{getAccessLevelText(user.access_level)}</td>
                                     <td>{getStatusBadge(user.status)}</td>
                                     <td>

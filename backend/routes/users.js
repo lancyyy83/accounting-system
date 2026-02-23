@@ -84,7 +84,23 @@ router.get('/access-policy', (req, res) => {
 // Get all users (exclude password)
 router.get('/', async (req, res) => {
     try {
-        const result = await pool.query('SELECT user_id, username, email, first_name, last_name, birthdate, access_level, designation, status, sex, company_id, phone_number, created_at FROM public.users')
+        const query = `
+            SELECT u.user_id, u.username, u.email, u.first_name, u.last_name, u.birthdate, 
+                   u.access_level, u.designation, u.status, u.sex, u.company_id, u.phone_number, 
+                   u.created_at, u.branch_id, u.dept_id,
+                   b.branch_name, d.dept_name,
+                   m.member_id,
+                   h.reports_to_member_id,
+                   rm.full_name as reports_to_name
+            FROM public.users u
+            LEFT JOIN public.branches b ON u.branch_id = b.branch_id
+            LEFT JOIN public.departments d ON u.dept_id = d.dept_id
+            LEFT JOIN public.org_members m ON u.user_id = m.user_id
+            LEFT JOIN public.org_hierarchy h ON m.member_id = h.member_id
+            LEFT JOIN public.org_members rm ON h.reports_to_member_id = rm.member_id
+            ORDER BY u.created_at DESC
+        `
+        const result = await pool.query(query)
         res.json(result.rows)
     } catch (err) {
         console.error(err)
@@ -128,60 +144,97 @@ router.post('/login', async (req, res) => {
 
 //Create new user
 router.post('/', async (req, res) => {
-    const { username, email, first_name, last_name, birthdate, access_level, designation, status, sex, company_id, phone_number, password } = req.body
+    const { username, email, first_name, last_name, birthdate, access_level, designation, status, sex, company_id, phone_number, password, branch_id, dept_id, reports_to_member_id } = req.body
+    const client = await pool.connect()
     try {
-        // Hash password
+        await client.query('BEGIN')
+
+        // 1. Hash password
         const saltRounds = 10
         const hashedPassword = await bcrypt.hash(password, saltRounds)
 
-        const result = await pool.query('INSERT INTO public.users (username, email, first_name, last_name, birthdate, access_level, designation, status, sex, company_id, phone_number, password) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING user_id, username, email, first_name, last_name, birthdate, access_level, designation, status, sex, company_id, phone_number, created_at', [
-            username,
-            email,
-            first_name,
-            last_name,
-            birthdate,
-            access_level,
+        // 2. Insert into users table
+        const userResult = await client.query(
+            'INSERT INTO public.users (username, email, first_name, last_name, birthdate, access_level, designation, status, sex, company_id, phone_number, password, branch_id, dept_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14) RETURNING user_id, username, email, first_name, last_name, birthdate, access_level, designation, status, sex, company_id, phone_number, created_at',
+            [username, email, first_name, last_name, birthdate, access_level, designation, status, sex, company_id, phone_number, hashedPassword, branch_id, dept_id]
+        )
+        const newUser = userResult.rows[0]
+
+        // 3. Insert into org_members table
+        const memberResult = await client.query('INSERT INTO public.org_members (full_name, position_title, status, user_id, created_at) VALUES ($1, $2, $3, $4, NOW()) RETURNING member_id', [
+            `${first_name} ${last_name}`,
             designation,
-            status,
-            sex,
-            company_id,
-            phone_number,
-            hashedPassword,
+            status, // Match user status
+            newUser.user_id,
         ])
-        res.status(201).json(result.rows[0])
+        const newMember = memberResult.rows[0]
+
+        // 4. Insert into org_hierarchy table
+        await client.query('INSERT INTO public.org_hierarchy (member_id, reports_to_member_id, effective_date, created_at) VALUES ($1, $2, CURRENT_DATE, NOW())', [newMember.member_id, reports_to_member_id || null])
+
+        await client.query('COMMIT')
+        res.status(201).json(newUser)
     } catch (err) {
+        await client.query('ROLLBACK')
         console.error(err)
         res.status(500).json({ error: 'Database error', details: err.message })
+    } finally {
+        client.release()
     }
 })
 
 // Update user
 router.put('/:id', async (req, res) => {
     const { id } = req.params
-    const { username, email, first_name, last_name, birthdate, access_level, designation, status, sex, company_id, phone_number, password } = req.body
+    const { username, email, first_name, last_name, birthdate, access_level, designation, status, sex, company_id, phone_number, password, branch_id, dept_id, reports_to_member_id } = req.body
+    const client = await pool.connect()
     try {
-        let query, params
+        await client.query('BEGIN')
 
+        let query, params
         if (password && password.trim() !== '') {
-            // Hash new password if provided
             const saltRounds = 10
             const hashedPassword = await bcrypt.hash(password, saltRounds)
-            query = 'UPDATE public.users SET username = $1, email = $2, first_name = $3, last_name = $4, birthdate = $5, access_level = $6, designation = $7, status = $8, sex = $9, company_id = $10, phone_number = $11, password = $12 WHERE user_id = $13 RETURNING user_id, username, email, first_name, last_name, birthdate, access_level, designation, status, sex, company_id, phone_number, created_at'
-            params = [username, email, first_name, last_name, birthdate, access_level, designation, status, sex, company_id, phone_number, hashedPassword, id]
+            query = 'UPDATE public.users SET username = $1, email = $2, first_name = $3, last_name = $4, birthdate = $5, access_level = $6, designation = $7, status = $8, sex = $9, company_id = $10, phone_number = $11, password = $12, branch_id = $13, dept_id = $14 WHERE user_id = $15 RETURNING *'
+            params = [username, email, first_name, last_name, birthdate, access_level, designation, status, sex, company_id, phone_number, hashedPassword, branch_id, dept_id, id]
         } else {
-            // Update without changing password
-            query = 'UPDATE public.users SET username = $1, email = $2, first_name = $3, last_name = $4, birthdate = $5, access_level = $6, designation = $7, status = $8, sex = $9, company_id = $10, phone_number = $11 WHERE user_id = $12 RETURNING user_id, username, email, first_name, last_name, birthdate, access_level, designation, status, sex, company_id, phone_number, created_at'
-            params = [username, email, first_name, last_name, birthdate, access_level, designation, status, sex, company_id, phone_number, id]
+            query = 'UPDATE public.users SET username = $1, email = $2, first_name = $3, last_name = $4, birthdate = $5, access_level = $6, designation = $7, status = $8, sex = $9, company_id = $10, phone_number = $11, branch_id = $12, dept_id = $13 WHERE user_id = $14 RETURNING *'
+            params = [username, email, first_name, last_name, birthdate, access_level, designation, status, sex, company_id, phone_number, branch_id, dept_id, id]
         }
 
-        const result = await pool.query(query, params)
-        if (result.rows.length === 0) {
+        const userResult = await client.query(query, params)
+        if (userResult.rows.length === 0) {
+            await client.query('ROLLBACK')
             return res.status(404).json({ error: 'User not found' })
         }
-        res.json(result.rows[0])
+
+        // Sync with org_members
+        const memberCheck = await client.query('SELECT member_id FROM public.org_members WHERE user_id = $1', [id])
+        let memberId
+        if (memberCheck.rows.length > 0) {
+            memberId = memberCheck.rows[0].member_id
+            await client.query('UPDATE public.org_members SET full_name = $1, position_title = $2, status = $3 WHERE member_id = $4', [`${first_name} ${last_name}`, designation, status, memberId])
+        } else {
+            const memberInsert = await client.query('INSERT INTO public.org_members (full_name, position_title, status, user_id, created_at) VALUES ($1, $2, $3, $4, NOW()) RETURNING member_id', [`${first_name} ${last_name}`, designation, status, id])
+            memberId = memberInsert.rows[0].member_id
+        }
+
+        // Sync with org_hierarchy
+        const hierarchyCheck = await client.query('SELECT hierarchy_id FROM public.org_hierarchy WHERE member_id = $1', [memberId])
+        if (hierarchyCheck.rows.length > 0) {
+            await client.query('UPDATE public.org_hierarchy SET reports_to_member_id = $1 WHERE member_id = $2', [reports_to_member_id || null, memberId])
+        } else {
+            await client.query('INSERT INTO public.org_hierarchy (member_id, reports_to_member_id, effective_date, created_at) VALUES ($1, $2, CURRENT_DATE, NOW())', [memberId, reports_to_member_id || null])
+        }
+
+        await client.query('COMMIT')
+        res.json(userResult.rows[0])
     } catch (err) {
+        await client.query('ROLLBACK')
         console.error(err)
         res.status(500).json({ error: 'Database error', details: err.message })
+    } finally {
+        client.release()
     }
 })
 
