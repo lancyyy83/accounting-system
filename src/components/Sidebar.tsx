@@ -55,6 +55,11 @@ function Sidebar({ activeButton }: { activeButton: string }) {
             path: '/asset-registry',
         },
         {
+            label: 'Charts of Accounts',
+            icon: <i className="bi bi-kanban"></i>,
+            path: '/charts-of-accounts',
+        },
+        {
             label: 'Reports Gallery',
             icon: <i className="bi bi-graph-up"></i>,
             path: '/reports-gallery',

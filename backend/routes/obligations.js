@@ -163,6 +163,101 @@ router.post('/', async (req, res) => {
     }
 })
 
+// Get all approved and paid line items for Charts of Accounts with detailed filtering and pagination
+router.get('/approved-particulars', async (req, res) => {
+    try {
+        const { region, branch, fund, department, search, page = 1, limit = 10 } = req.query
+        const offset = (parseInt(page) - 1) * parseInt(limit)
+
+        let queryParams = []
+        let filterConditions = ['o.status IN (3, 4)']
+
+        if (region) {
+            queryParams.push(region)
+            filterConditions.push(`b.region = $${queryParams.length}`)
+        }
+        if (branch) {
+            queryParams.push(branch)
+            filterConditions.push(`b.branch_id = $${queryParams.length}`)
+        }
+        if (fund) {
+            queryParams.push(fund)
+            filterConditions.push(`f.fund_id = $${queryParams.length}`)
+        }
+        if (department) {
+            queryParams.push(department)
+            filterConditions.push(`o.dept_id = $${queryParams.length}`)
+        }
+        if (search) {
+            queryParams.push(`%${search}%`)
+            filterConditions.push(`(op.uacs_code ILIKE $${queryParams.length} OR op.description ILIKE $${queryParams.length} OR o.obr_id ILIKE $${queryParams.length})`)
+        }
+
+        const whereClause = filterConditions.length > 0 ? `WHERE ${filterConditions.join(' AND ')}` : ''
+
+        // Get total count for pagination
+        const countQuery = `
+            SELECT COUNT(*) 
+            FROM obligation_particulars op
+            JOIN obligations o ON op.obr_id = o.obr_id
+            LEFT JOIN branches b ON o.budget_alotment_id IN (SELECT id FROM budget_alotments ba WHERE ba.id = o.budget_alotment_id) --- This is a bit complex, let's simplify join
+            LEFT JOIN budget_alotments ba ON o.budget_alotment_id = ba.id
+            LEFT JOIN branches b2 ON ba.fund_id IN (SELECT fund_id FROM funds WHERE fund_id = ba.fund_id)
+            LEFT JOIN funds f ON ba.fund_id = f.fund_id
+            LEFT JOIN branches b3 ON f.branch_id = b3.branch_id
+            ${whereClause}
+        `
+        // Actually, let's use the same joins as the data query for the count
+        const countFullQuery = `
+            SELECT COUNT(*) 
+            FROM obligation_particulars op
+            JOIN obligations o ON op.obr_id = o.obr_id
+            LEFT JOIN departments d ON o.dept_id = d.dept_id
+            LEFT JOIN budget_alotments ba ON o.budget_alotment_id = ba.id
+            LEFT JOIN funds f ON ba.fund_id = f.fund_id
+            LEFT JOIN branches b ON f.branch_id = b.branch_id
+            ${whereClause}
+        `
+        const countResult = await pool.query(countFullQuery, queryParams)
+        const totalItems = parseInt(countResult.rows[0].count)
+
+        const query = `
+            SELECT 
+                op.uacs_code,
+                op.description as account_title,
+                o.procurement_type,
+                op.amount,
+                o.obr_id,
+                b.region,
+                b.branch_name,
+                f.fund_name,
+                d.dept_name
+            FROM obligation_particulars op
+            JOIN obligations o ON op.obr_id = o.obr_id
+            LEFT JOIN departments d ON o.dept_id = d.dept_id
+            LEFT JOIN budget_alotments ba ON o.budget_alotment_id = ba.id
+            LEFT JOIN funds f ON ba.fund_id = f.fund_id
+            LEFT JOIN branches b ON f.branch_id = b.branch_id
+            ${whereClause}
+            ORDER BY o.approved_at DESC, op.line_number ASC
+            LIMIT $${queryParams.length + 1} OFFSET $${queryParams.length + 2}
+        `
+
+        const dataResult = await pool.query(query, [...queryParams, parseInt(limit), offset])
+
+        res.json({
+            data: dataResult.rows,
+            total: totalItems,
+            page: parseInt(page),
+            limit: parseInt(limit),
+            totalPages: Math.ceil(totalItems / parseInt(limit)),
+        })
+    } catch (error) {
+        console.error('Error fetching approved particulars:', error)
+        res.status(500).json({ error: error.message })
+    }
+})
+
 // Get all obligations
 router.get('/', async (req, res) => {
     try {

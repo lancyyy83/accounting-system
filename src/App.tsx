@@ -26,6 +26,7 @@ import Liability from './pages/Liability/Liability'
 import Vendors from './pages/Settings/Components/FVendors/Vendors'
 import Ledger from './pages/GeneralLedger/Ledger'
 import AccountsPayable from './pages/AccountsPayable/Templates'
+import ChartsOfAccounts from './pages/ChartsofAccount/ChartsofAccounts'
 
 function App() {
     return (
@@ -112,6 +113,14 @@ function App() {
                         element={
                             <ProtectedRoute>
                                 <AccountsPayable />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/charts-of-accounts"
+                        element={
+                            <ProtectedRoute>
+                                <ChartsOfAccounts />
                             </ProtectedRoute>
                         }
                     />
