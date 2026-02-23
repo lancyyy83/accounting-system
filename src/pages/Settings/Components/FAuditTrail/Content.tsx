@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import ObligationDetailsModal from './ObligationDetailsModal'
 import JevDetailsModal from './JevDetailsModal'
+import AuditTrailFilters from './AuditTrailFilters'
 import type { ObligationDetail } from '../../../Approval/types'
 import { parseUacsExcel, parseFundClusterExcel, parseProgramProjectExcel } from '../../../../utils/excelParser'
 import type { UacsOption, FundClusterOption, ProgramProjectOption } from '../../../../utils/excelParser'
@@ -35,6 +36,13 @@ function Content() {
     const [selectedJev, setSelectedJev] = useState<any | null>(null)
     const [isFetchingDetail, setIsFetchingDetail] = useState(false)
 
+    // Filter states
+    const [search, setSearch] = useState('')
+    const [fromDate, setFromDate] = useState('')
+    const [toDate, setToDate] = useState('')
+    const [selectedType, setSelectedType] = useState('All')
+    const [selectedAction, setSelectedAction] = useState('All')
+
     const [currentPage, setCurrentPage] = useState(1)
     const itemsPerPage = 20
 
@@ -44,6 +52,10 @@ function Content() {
         }
         initialize()
     }, [])
+
+    useEffect(() => {
+        fetchLogs()
+    }, [search, fromDate, toDate, selectedType, selectedAction])
 
     useEffect(() => {
         if (location.state?.auditId && !loading && uacsOptions.length > 0) {
@@ -87,7 +99,14 @@ function Content() {
     const fetchLogs = async () => {
         try {
             setLoading(true)
-            const response = await fetch(`${API_BASE_URL}/audit-trail`)
+            const params = new URLSearchParams()
+            if (search) params.append('search', search)
+            if (fromDate) params.append('fromDate', fromDate)
+            if (toDate) params.append('toDate', toDate)
+            if (selectedType !== 'All') params.append('type', selectedType)
+            if (selectedAction !== 'All') params.append('action', selectedAction)
+
+            const response = await fetch(`${API_BASE_URL}/audit-trail?${params}`)
             if (!response.ok) throw new Error('Failed to fetch audit trail logs')
             const data = await response.json()
             setLogs(data)
@@ -99,6 +118,14 @@ function Content() {
         } finally {
             setLoading(false)
         }
+    }
+
+    const handleClearFilters = () => {
+        setSearch('')
+        setFromDate('')
+        setToDate('')
+        setSelectedType('All')
+        setSelectedAction('All')
     }
 
     const handleViewDetails = async (log: AuditLog) => {
@@ -160,6 +187,20 @@ function Content() {
                         <i className="bi bi-arrow-clockwise"></i> Refresh
                     </button>
                 </div>
+
+                <AuditTrailFilters
+                    search={search}
+                    setSearch={setSearch}
+                    fromDate={fromDate}
+                    setFromDate={setFromDate}
+                    toDate={toDate}
+                    setToDate={setToDate}
+                    selectedType={selectedType}
+                    setSelectedType={setSelectedType}
+                    selectedAction={selectedAction}
+                    setSelectedAction={setSelectedAction}
+                    onClear={handleClearFilters}
+                />
 
                 {loading ? (
                     <div className="text-center py-5">
@@ -245,5 +286,6 @@ function Content() {
         </div>
     )
 }
+
 
 export default Content
