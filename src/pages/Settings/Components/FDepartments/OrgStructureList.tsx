@@ -1,12 +1,15 @@
 import { useState, useEffect, useMemo } from 'react'
 import { API_BASE_URL } from '../../../../config/api'
 import OrgMemberModal from './OrgMemberModal'
+import OrgMemberActionModal from '../../../../components/OrgMemberActionModal'
+import ConfirmDeleteModal from '../../../../components/ConfirmDeleteModal'
 
 interface OrgMemberHierarchy {
     member_id: number
+    user_id?: number | null
+    branch_id?: string | null
     full_name: string
     position_title: string
-    signatory_role?: string | null
     reports_to_member_id: number | null
     level?: number
 }
@@ -15,32 +18,20 @@ interface TreeNodeData extends OrgMemberHierarchy {
     children: TreeNodeData[]
 }
 
-const TreeNode = ({
-    node,
-    onEdit,
-}: {
-    node: TreeNodeData
-    onEdit: (node: TreeNodeData) => void
-}) => {
+const TreeNode = ({ node, onViewActions }: { node: TreeNodeData; onViewActions: (node: TreeNodeData) => void }) => {
     return (
         <li>
             {node.member_id !== -1 && (
                 <div className={`node-card level-${node.level && node.level <= 4 ? node.level : 4}`}>
                     <div className="node-content">
-                        <div className="avatar-placeholder">
-                            {node.full_name.charAt(0)}
-                        </div>
+                        <div className="avatar-placeholder">{node.full_name.charAt(0)}</div>
                         <span className="member-name">{node.full_name}</span>
                         <span className="position-title">{node.position_title}</span>
                     </div>
 
                     <div className="node-actions-overlay">
-                        <button
-                            className="btn btn-sm btn-icon"
-                            title="View Actions"
-                            onClick={() => onEdit(node)}
-                        >
-                            <i className="bi bi-pencil"></i>
+                        <button className="btn btn-sm btn-icon" title="View Actions" onClick={() => onViewActions(node)}>
+                            <i className="bi bi-eye"></i>
                         </button>
                     </div>
                 </div>
@@ -49,11 +40,7 @@ const TreeNode = ({
             {node.children.length > 0 && (
                 <ul>
                     {node.children.map((child) => (
-                        <TreeNode
-                            key={child.member_id}
-                            node={child}
-                            onEdit={onEdit}
-                        />
+                        <TreeNode key={child.member_id} node={child} onViewActions={onViewActions} />
                     ))}
                 </ul>
             )}
@@ -63,16 +50,48 @@ const TreeNode = ({
 
 function OrgStructureList() {
     const [members, setMembers] = useState<OrgMemberHierarchy[]>([])
+    const [branches, setBranches] = useState<any[]>([])
+    const [selectedRegion, setSelectedRegion] = useState<string>('')
+    const [selectedBranch, setSelectedBranch] = useState<string>('')
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
     const [viewMode, setViewMode] = useState<'chart' | 'table'>('chart')
 
+    // Added missing states
+    const [actionMember, setActionMember] = useState<OrgMemberHierarchy | null>(null)
+    const [showConfirmDelete, setShowConfirmDelete] = useState(false)
+    const [memberToDelete, setMemberToDelete] = useState<OrgMemberHierarchy | null>(null)
+
+    // Derived regions list
+    const regions = useMemo(() => {
+        const uniqueRegions = Array.from(new Set(branches.map((b) => b.region).filter(Boolean)))
+        return uniqueRegions.sort()
+    }, [branches])
+
+    // Derived branches list based on selected region
+    const filteredBranches = useMemo(() => {
+        if (!selectedRegion) return branches
+        return branches.filter((b) => b.region === selectedRegion)
+    }, [branches, selectedRegion])
+
+    // Modal states
     const [showModal, setShowModal] = useState(false)
     const [editData, setEditData] = useState<OrgMemberHierarchy | null>(null)
 
     useEffect(() => {
         fetchHierarchy()
+        fetchBranches()
     }, [])
+
+    const fetchBranches = async () => {
+        try {
+            const response = await fetch(`${API_BASE_URL}/branches`)
+            const data = await response.json()
+            setBranches(Array.isArray(data) ? data : [])
+        } catch (err) {
+            console.error('Error fetching branches:', err)
+        }
+    }
 
     const fetchHierarchy = async () => {
         try {
@@ -109,6 +128,34 @@ function OrgStructureList() {
         }
     }
 
+    // called AFTER user confirms
+    const confirmDeleteMember = async () => {
+        if (!memberToDelete) return
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/org-structure/members/${memberToDelete.member_id}`, { method: 'DELETE' })
+
+            if (!response.ok) throw new Error('Failed to delete member')
+
+            setShowConfirmDelete(false)
+            setMemberToDelete(null)
+            fetchHierarchy()
+        } catch (err) {
+            alert('Error deleting member: ' + (err instanceof Error ? err.message : 'Unknown error'))
+        }
+    }
+
+    // Re-calculate tree only when members change or branch/region filter changes
+    const filteredMembers = useMemo(() => {
+        // 0. If branch is not selected, return empty as per user requirement to avoid clutter
+        if (!selectedBranch) return []
+
+        let result = members
+
+        // 1. Filter by branch (mandatory for display)
+        return result.filter((m) => String(m.branch_id) === String(selectedBranch))
+    }, [members, selectedBranch])
+
     const processedTreeData = useMemo(() => {
         const buildTree = (data: OrgMemberHierarchy[]): TreeNodeData[] => {
             const idMap: { [key: number]: TreeNodeData } = {}
@@ -133,7 +180,7 @@ function OrgStructureList() {
             })
         }
 
-        const tree = buildTree(members)
+        const tree = buildTree(filteredMembers)
 
         if (tree.length > 1) {
             const virtualRoot: TreeNodeData = {
@@ -150,7 +197,7 @@ function OrgStructureList() {
 
         calculateLevels(tree)
         return tree
-    }, [members])
+    }, [filteredMembers])
 
     if (loading)
         return (
@@ -166,30 +213,53 @@ function OrgStructureList() {
     return (
         <div className="org-structure-container">
             <div className="d-flex justify-content-between align-items-center mb-3">
-                <button
-                    className="btn btn-primary btn-sm"
-                    onClick={() => {
-                        setEditData(null)
-                        setShowModal(true)
-                    }}
-                >
-                    <i className="bi bi-plus-circle"></i> Add New Position
-                </button>
+                <div className="d-flex gap-2">
+                    <button
+                        className="btn btn-primary btn-sm"
+                        onClick={() => {
+                            setEditData(null)
+                            setShowModal(true)
+                        }}
+                        disabled={!selectedBranch}
+                    >
+                        <i className="bi bi-plus-circle"></i> Add New Position
+                    </button>
+
+                    <select
+                        className="form-select form-select-sm"
+                        style={{ width: '180px' }}
+                        value={selectedRegion}
+                        onChange={(e) => {
+                            setSelectedRegion(e.target.value)
+                            setSelectedBranch('') // Reset branch when region changes
+                        }}
+                    >
+                        <option value="">All Regions</option>
+                        {regions.map((region) => (
+                            <option key={region} value={region}>
+                                {region}
+                            </option>
+                        ))}
+                    </select>
+
+                    <select className="form-select form-select-sm" style={{ width: '180px' }} value={selectedBranch} onChange={(e) => setSelectedBranch(e.target.value)} disabled={!selectedRegion && branches.length > 0 && regions.length > 0}>
+                        <option value="">{selectedRegion ? 'All Branches' : 'Select Region First'}</option>
+                        {filteredBranches.map((b) => (
+                            <option key={b.branch_id} value={b.branch_id}>
+                                {b.branch_name}
+                            </option>
+                        ))}
+                    </select>
+                </div>
 
                 <div className="approval-queue">
                     <div className="tab-buttons">
-                        <button
-                            className={`tab-btn ${viewMode === 'chart' ? 'active' : ''}`}
-                            onClick={() => setViewMode('chart')}
-                        >
+                        <button className={`tab-btn ${viewMode === 'chart' ? 'active' : ''}`} onClick={() => setViewMode('chart')}>
                             <i className="bi bi-diagram-3 me-1"></i>
                             Chart View
                         </button>
 
-                        <button
-                            className={`tab-btn ${viewMode === 'table' ? 'active' : ''}`}
-                            onClick={() => setViewMode('table')}
-                        >
+                        <button className={`tab-btn ${viewMode === 'table' ? 'active' : ''}`} onClick={() => setViewMode('table')}>
                             <i className="bi bi-table me-1"></i>
                             Table View
                         </button>
@@ -197,21 +267,29 @@ function OrgStructureList() {
                 </div>
             </div>
 
-            {viewMode === 'chart' ? (
+            {!selectedBranch ? (
+                <div className="text-center py-5">
+                    <div className="mb-3">
+                        <i className="bi bi-diagram-3 text-muted" style={{ fontSize: '3rem' }}></i>
+                    </div>
+                    <h5 className="text-muted">Selection Required</h5>
+                    <p className="text-muted small">Please select a Region and a specific Branch to view the organizational hierarchy.</p>
+                </div>
+            ) : viewMode === 'chart' ? (
                 <div className="org-chart-container">
                     <div className="tree">
-                        <ul>
-                            {processedTreeData.map((rootNode) => (
-                                <TreeNode
-                                    key={rootNode.member_id}
-                                    node={rootNode}
-                                    onEdit={(node) => {
-                                        setEditData(node)
-                                        setShowModal(true)
-                                    }}
-                                />
-                            ))}
-                        </ul>
+                        {processedTreeData.length > 0 ? (
+                            <ul>
+                                {processedTreeData.map((rootNode) => (
+                                    <TreeNode key={rootNode.member_id} node={rootNode} onViewActions={(node) => setActionMember(node)} />
+                                ))}
+                            </ul>
+                        ) : (
+                            <div className="text-center py-5 text-muted">
+                                <i className="bi bi-diagram-3 d-block mb-3" style={{ fontSize: '2rem opacity: 0.5' }}></i>
+                                No members found for this branch.
+                            </div>
+                        )}
                     </div>
                 </div>
             ) : (
@@ -221,64 +299,31 @@ function OrgStructureList() {
                             <tr>
                                 <th>Full Name</th>
                                 <th>Position Title</th>
-                                <th>Signatory Role</th>
                                 <th>Reports To</th>
                                 <th className="text-center">Action</th>
                             </tr>
                         </thead>
 
                         <tbody>
-                            {members.length > 0 ? (
-                                members.map((member) => (
+                            {filteredMembers.length > 0 ? (
+                                filteredMembers.map((member) => (
                                     <tr key={member.member_id}>
                                         <td>
                                             <div className="fw-medium">{member.full_name}</div>
-                                            <small className="text-muted">
-                                                {member.position_title}
-                                            </small>
                                         </td>
 
                                         <td>{member.position_title}</td>
 
-                                        <td>
-                                            {member.signatory_role === 'requesting_head' && (
-                                                <span className="badge bg-info">
-                                                    Section A (Requesting)
-                                                </span>
-                                            )}
-                                            {member.signatory_role === 'budget_officer' && (
-                                                <span className="badge bg-warning text-dark">
-                                                    Section B (Budget)
-                                                </span>
-                                            )}
-                                            {member.signatory_role === 'accountant' && (
-                                                <span className="badge bg-primary">
-                                                    Section C (Accountant)
-                                                </span>
-                                            )}
-                                            {!member.signatory_role && (
-                                                <span className="text-muted small">None</span>
-                                            )}
-                                        </td>
-
-                                        <td>
-                                            {members.find(
-                                                (m) =>
-                                                    m.member_id ===
-                                                    member.reports_to_member_id
-                                            )?.full_name || (
-                                                    <span className="text-muted">N/A</span>
-                                                )}
-                                        </td>
+                                        <td>{members.find((m) => m.member_id === member.reports_to_member_id)?.full_name || <span className="text-muted">N/A</span>}</td>
 
                                         <td className="text-center">
                                             <button
                                                 className="btn btn-sm edit-btn px-3"
                                                 title="View Actions"
                                                 onClick={() => {
-                                                    setEditData(member)
-                                                    setShowModal(true)
-                                                }} >
+                                                    setActionMember(member)
+                                                }}
+                                            >
                                                 <i className="bi bi-eye me-0"></i>
                                             </button>
                                         </td>
@@ -286,10 +331,7 @@ function OrgStructureList() {
                                 ))
                             ) : (
                                 <tr>
-                                    <td
-                                        colSpan={5}
-                                        className="text-center py-4 text-muted"
-                                    >
+                                    <td colSpan={5} className="text-center py-4 text-muted">
                                         No organization members found.
                                     </td>
                                 </tr>
@@ -299,9 +341,35 @@ function OrgStructureList() {
                 </div>
             )}
 
-
-            <OrgMemberModal show={showModal} onClose={() => setShowModal(false)} onSave={handleSaveMember} allMembers={members} editData={editData} />
-
+            {actionMember && (
+                <OrgMemberActionModal
+                    memberName={actionMember.full_name}
+                    positionTitle={actionMember.position_title}
+                    onClose={() => setActionMember(null)}
+                    onEdit={() => {
+                        setEditData(actionMember)
+                        setShowModal(true)
+                        setActionMember(null)
+                    }}
+                    onDelete={() => {
+                        setActionMember(null)
+                        setMemberToDelete(actionMember)
+                        setShowConfirmDelete(true)
+                    }}
+                />
+            )}
+            <OrgMemberModal show={showModal} onClose={() => setShowModal(false)} onSave={handleSaveMember} allMembers={members} editData={editData || (selectedBranch ? ({ branch_id: selectedBranch } as any) : null)} />
+            {showConfirmDelete && memberToDelete && (
+                <ConfirmDeleteModal
+                    title="Delete Position"
+                    message={`Are you sure you want to delete "${memberToDelete.position_title}" assigned to ${memberToDelete.full_name}? This action cannot be undone.`}
+                    onCancel={() => {
+                        setShowConfirmDelete(false)
+                        setMemberToDelete(null)
+                    }}
+                    onConfirm={confirmDeleteMember}
+                />
+            )}
         </div>
     )
 }
