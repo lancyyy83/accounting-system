@@ -89,7 +89,7 @@ router.post('/', async (req, res) => {
     try {
         await client.query('BEGIN')
 
-        const { obrId, deptId, budgetAllocationId, payee, fundClusterCode, address, mfoPapCode, purpose, totalAmount, procurementType, lineItems, createdById } = req.body
+        const { obrId, deptId, budgetAllocationId, vendorId, payee, fundClusterCode, address, mfoPapCode, purpose, totalAmount, procurementType, lineItems, createdById } = req.body
 
         // Validate required field
         if (!createdById) {
@@ -102,10 +102,10 @@ router.post('/', async (req, res) => {
         // Insert into obligations table
         const obligationQuery = `
             INSERT INTO obligations (
-                obr_id, dept_id, id, payee, fund_cluster_code, 
+                obr_id, dept_id, id, vendor_id, payee, fund_cluster_code, 
                 address, mfo_pap, purpose, amount, remaining_balance, status, 
                 procurement_type, created_by_id, budget_alotment_id
-            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
             RETURNING *
         `
 
@@ -113,6 +113,7 @@ router.post('/', async (req, res) => {
             obrId,
             deptId,
             budgetAllocationId,
+            vendorId, // $4
             payee,
             fundClusterCode,
             address,
@@ -169,6 +170,7 @@ router.get('/', async (req, res) => {
             SELECT 
                 o.*,
                 d.dept_name,
+                v.company_name as vendor_name,
                 ba.allocated_amount,
                 f.fund_name,
                 b.branch_name,
@@ -178,6 +180,7 @@ router.get('/', async (req, res) => {
                 u4.username as rejected_by
             FROM obligations o
             LEFT JOIN departments d ON o.dept_id = d.dept_id
+            LEFT JOIN vendors v ON o.vendor_id = v.vendor_id
             LEFT JOIN budget_alotments ba ON o.budget_alotment_id = ba.id
             LEFT JOIN funds f ON ba.fund_id = f.fund_id
             LEFT JOIN branches b ON f.branch_id = b.branch_id
@@ -206,6 +209,7 @@ router.get('/:obrId', async (req, res) => {
             SELECT 
                 o.*,
                 d.dept_name,
+                v.company_name as vendor_name,
                 ba.allocated_amount,
                 f.fund_name,
                 b.branch_name,
@@ -215,6 +219,7 @@ router.get('/:obrId', async (req, res) => {
                 u4.username as rejected_by
             FROM obligations o
             LEFT JOIN departments d ON o.dept_id = d.dept_id
+            LEFT JOIN vendors v ON o.vendor_id = v.vendor_id
             LEFT JOIN budget_alotments ba ON o.budget_alotment_id = ba.id
             LEFT JOIN funds f ON ba.fund_id = f.fund_id
             LEFT JOIN branches b ON f.branch_id = b.branch_id

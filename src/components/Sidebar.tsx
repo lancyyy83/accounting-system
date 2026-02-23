@@ -30,6 +30,11 @@ function Sidebar({ activeButton }: { activeButton: string }) {
             path: '/obligation-requests',
         },
         {
+            label: 'Accounts Payable',
+            icon: <i className="bi bi-credit-card"></i>,
+            path: '/accounts-payable',
+        },
+        {
             label: 'Transaction Entry',
             icon: <i className="bi bi-journal-plus"></i>,
             path: '/transaction-entry',
@@ -71,7 +76,7 @@ function Sidebar({ activeButton }: { activeButton: string }) {
             <div className="row align-items-center mb-4">
                 <div className="col-12 d-flex justify-content-between align-items-center px-4">
                     {!isCollapsed && <img className="logo" src={logo} alt="Sidebar Logo" />}
-                    <button className="btn toggle-btn mx-auto" onClick={toggleSidebar}>
+                    <button className={`btn toggle-btn ${isCollapsed ? 'mx-auto' : 'ms-auto'}`} onClick={toggleSidebar}>
                         <i className={`bi ${isCollapsed ? 'bi-list' : 'bi-layout-sidebar-inset'}`}></i>
                     </button>
                 </div>

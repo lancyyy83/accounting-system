@@ -37,6 +37,13 @@ interface Branch {
     branch_name: string
 }
 
+interface Vendor {
+    vendor_id: number
+    vendor_code: string
+    company_name: string
+    address: string
+}
+
 interface BudgetAllocation {
     id: number
     fund_id: number
@@ -57,6 +64,7 @@ function Content() {
     const [departments, setDepartments] = useState<Department[]>([])
     const [funds, setFunds] = useState<Fund[]>([])
     const [branches, setBranches] = useState<Branch[]>([])
+    const [vendors, setVendors] = useState<Vendor[]>([])
     const [selectedBranchId, setSelectedBranchId] = useState('')
     const [selectedAllocation, setSelectedAllocation] = useState<BudgetAllocation | null>(null)
     const [budgetUsage, setBudgetUsage] = useState<BudgetUsage | null>(null)
@@ -90,6 +98,7 @@ function Content() {
         fund_id: '',
         dept_id: '',
         budget_allocation_id: '',
+        vendor_id: '',
         payee: '',
         fundClusterCode: '',
         address: '',
@@ -105,6 +114,7 @@ function Content() {
     useEffect(() => {
         fetchBranches()
         fetchDepartments()
+        fetchVendors()
         loadExcelData()
         fetchNextObrNumber()
         fetchValidationSettings()
@@ -128,6 +138,16 @@ function Content() {
             setBranches(data)
         } catch (error) {
             console.error('Error fetching branches:', error)
+        }
+    }
+
+    const fetchVendors = async () => {
+        try {
+            const response = await fetch(`${API_BASE_URL}/vendors`)
+            const data = await response.json()
+            setVendors(data)
+        } catch (error) {
+            console.error('Error fetching vendors:', error)
         }
     }
 
@@ -278,6 +298,31 @@ function Content() {
         }
     }
 
+    const handleVendorChange = (vendorId: string) => {
+        const selectedVendor = vendors.find((v) => v.vendor_id.toString() === vendorId)
+        if (selectedVendor) {
+            setFormData((prev) => ({
+                ...prev,
+                vendor_id: vendorId,
+                payee: selectedVendor.company_name,
+                address: selectedVendor.address,
+            }))
+        } else {
+            setFormData((prev) => ({
+                ...prev,
+                vendor_id: '',
+            }))
+        }
+
+        if (errors.vendor_id) {
+            setErrors((prev: any) => {
+                const updated = { ...prev }
+                delete updated.vendor_id
+                return updated
+            })
+        }
+    }
+
     const handleLineItemChange = (id: number, field: keyof ObrLineItem, value: string | number) => {
         if (field === 'uacsCode' && typeof value === 'string') {
             // Find the selected UACS option and auto-populate particulars with object code only
@@ -377,6 +422,7 @@ function Content() {
             { key: 'date_required', field: 'date', name: 'Date', defaultMsg: 'Date is required.' },
             { key: 'fund_required', field: 'fund_id', name: 'Fund', defaultMsg: 'Fund selection is required.' },
             { key: 'dept_required', field: 'dept_id', name: 'Department', defaultMsg: 'Department selection is required.' },
+            { key: 'vendor_required', field: 'vendor_id', name: 'Vendor', defaultMsg: 'Vendor selection is required.' },
             { key: 'payee_required', field: 'payee', name: 'Payee', defaultMsg: 'Please enter a Payee name before submitting.' },
             { key: 'cluster_required', field: 'fundClusterCode', name: 'Fund Cluster Code', defaultMsg: 'Fund Cluster Code is required.' },
             { key: 'address_required', field: 'address', name: 'Address', defaultMsg: 'Address is required.' },
@@ -497,6 +543,7 @@ function Content() {
                 obrId: formData.obrNumber,
                 deptId: formData.dept_id,
                 budgetAllocationId: formData.budget_allocation_id,
+                vendorId: formData.vendor_id,
                 payee: formData.payee,
                 fundClusterCode: formData.fundClusterCode,
                 address: formData.address,
@@ -655,6 +702,25 @@ function Content() {
                         )}
 
                         <div className="row g-3">
+                            <div className="col-md-12">
+                                <div className="form-group-modern">
+                                    <label className="form-label-modern">
+                                        <i className="bi bi-shop me-2"></i>
+                                        Vendor {isRuleEnabled('vendor_required', true) && <span className="required-asterisk">*</span>}
+                                    </label>
+                                    <select name="vendor_id" className={`form-control ${errors.vendor_id ? 'is-invalid border border-danger' : ''}`} value={formData.vendor_id} onChange={(e) => handleVendorChange(e.target.value)} required>
+                                        <option value="">Select Vendor</option>
+                                        {vendors.map((vendor) => (
+                                            <option key={vendor.vendor_id} value={vendor.vendor_id}>
+                                                {vendor.company_name} ({vendor.vendor_code})
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="row g-3 mt-1">
                             <div className="col-md-6">
                                 <div className="form-group-modern">
                                     <label className="form-label-modern">
