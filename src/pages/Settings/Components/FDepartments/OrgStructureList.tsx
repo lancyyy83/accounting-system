@@ -6,9 +6,10 @@ import ConfirmDeleteModal from '../../../../components/ConfirmDeleteModal'
 
 interface OrgMemberHierarchy {
     member_id: number
+    user_id?: number | null
+    branch_id?: string | null
     full_name: string
     position_title: string
-    signatory_role?: string | null
     reports_to_member_id: number | null
     level?: number // To be calculated or fetched
 }
@@ -68,9 +69,24 @@ const TreeNode = ({
 
 function OrgStructureList() {
     const [members, setMembers] = useState<OrgMemberHierarchy[]>([])
+    const [branches, setBranches] = useState<any[]>([])
+    const [selectedRegion, setSelectedRegion] = useState<string>('')
+    const [selectedBranch, setSelectedBranch] = useState<string>('')
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
     const [viewMode, setViewMode] = useState<'chart' | 'table'>('chart')
+
+    // Derived regions list
+    const regions = useMemo(() => {
+        const uniqueRegions = Array.from(new Set(branches.map(b => b.region).filter(Boolean)))
+        return uniqueRegions.sort()
+    }, [branches])
+
+    // Derived branches list based on selected region
+    const filteredBranches = useMemo(() => {
+        if (!selectedRegion) return branches
+        return branches.filter(b => b.region === selectedRegion)
+    }, [branches, selectedRegion])
 
     // Modal states
     const [showModal, setShowModal] = useState(false)
@@ -82,7 +98,18 @@ function OrgStructureList() {
 
     useEffect(() => {
         fetchHierarchy()
+        fetchBranches()
     }, [])
+
+    const fetchBranches = async () => {
+        try {
+            const response = await fetch(`${API_BASE_URL}/branches`)
+            const data = await response.json()
+            setBranches(Array.isArray(data) ? data : [])
+        } catch (err) {
+            console.error('Error fetching branches:', err)
+        }
+    }
 
     const fetchHierarchy = async () => {
         try {
@@ -142,7 +169,17 @@ function OrgStructureList() {
         }
     }
 
-    // Re-calculate tree only when members change
+    // Re-calculate tree only when members change or branch/region filter changes
+    const filteredMembers = useMemo(() => {
+        // 0. If branch is not selected, return empty as per user requirement to avoid clutter
+        if (!selectedBranch) return []
+
+        let result = members
+
+        // 1. Filter by branch (mandatory for display)
+        return result.filter((m) => String(m.branch_id) === String(selectedBranch))
+    }, [members, selectedBranch])
+
     const processedTreeData = useMemo(() => {
         const buildTree = (data: OrgMemberHierarchy[]): TreeNodeData[] => {
             const idMap: { [key: number]: TreeNodeData } = {}
@@ -167,7 +204,7 @@ function OrgStructureList() {
             })
         }
 
-        const tree = buildTree(members)
+        const tree = buildTree(filteredMembers)
 
         if (tree.length > 1) {
             const virtualRoot: TreeNodeData = {
@@ -184,7 +221,7 @@ function OrgStructureList() {
 
         calculateLevels(tree)
         return tree
-    }, [members])
+    }, [filteredMembers])
 
     if (loading)
         return (
@@ -200,15 +237,50 @@ function OrgStructureList() {
     return (
         <div className="org-structure-container">
             <div className="d-flex justify-content-between align-items-center mb-3">
-                <button
-                    className="btn btn-primary btn-sm"
-                    onClick={() => {
-                        setEditData(null)
-                        setShowModal(true)
-                    }}
-                >
-                    <i className="bi bi-plus-circle"></i> Add New Position
-                </button>
+                <div className="d-flex gap-2">
+                    <button
+                        className="btn btn-primary btn-sm"
+                        onClick={() => {
+                            setEditData(null)
+                            setShowModal(true)
+                        }}
+                        disabled={!selectedBranch}
+                    >
+                        <i className="bi bi-plus-circle"></i> Add New Position
+                    </button>
+
+                    <select
+                        className="form-select form-select-sm"
+                        style={{ width: '180px' }}
+                        value={selectedRegion}
+                        onChange={(e) => {
+                            setSelectedRegion(e.target.value)
+                            setSelectedBranch('') // Reset branch when region changes
+                        }}
+                    >
+                        <option value="">All Regions</option>
+                        {regions.map((region) => (
+                            <option key={region} value={region}>
+                                {region}
+                            </option>
+                        ))}
+                    </select>
+
+                    <select
+                        className="form-select form-select-sm"
+                        style={{ width: '180px' }}
+                        value={selectedBranch}
+                        onChange={(e) => setSelectedBranch(e.target.value)}
+                        disabled={!selectedRegion && branches.length > 0 && regions.length > 0}
+                    >
+                        <option value="">{selectedRegion ? 'All Branches' : 'Select Region First'}</option>
+                        {filteredBranches.map((b) => (
+                            <option key={b.branch_id} value={b.branch_id}>
+                                {b.branch_name}
+                            </option>
+                        ))}
+                    </select>
+                </div>
 
                 <div className="approval-queue">
                     <div className="tab-buttons">
@@ -231,22 +303,37 @@ function OrgStructureList() {
                 </div>
             </div>
 
-            {viewMode === 'chart' ? (
+            {!selectedBranch ? (
+                <div className="text-center py-5">
+                    <div className="mb-3">
+                        <i className="bi bi-diagram-3 text-muted" style={{ fontSize: '3rem' }}></i>
+                    </div>
+                    <h5 className="text-muted">Selection Required</h5>
+                    <p className="text-muted small">Please select a Region and a specific Branch to view the organizational hierarchy.</p>
+                </div>
+            ) : viewMode === 'chart' ? (
                 <div className="org-chart-container">
                     <div className="tree">
-                        <ul>
-                            {processedTreeData.map((rootNode) => (
-                                <TreeNode
-                                    key={rootNode.member_id}
-                                    node={rootNode}
-                                    onEdit={(node) => {
-                                        setEditData(node)
-                                        setShowModal(true)
-                                    }}
-                                    onViewActions={(node) => setActionMember(node)}
-                                />
-                            ))}
-                        </ul>
+                        {processedTreeData.length > 0 ? (
+                            <ul>
+                                {processedTreeData.map((rootNode) => (
+                                    <TreeNode
+                                        key={rootNode.member_id}
+                                        node={rootNode}
+                                        onEdit={(node) => {
+                                            setEditData(node)
+                                            setShowModal(true)
+                                        }}
+                                        onViewActions={(node) => setActionMember(node)}
+                                    />
+                                ))}
+                            </ul>
+                        ) : (
+                            <div className="text-center py-5 text-muted">
+                                <i className="bi bi-diagram-3 d-block mb-3" style={{ fontSize: '2rem opacity: 0.5' }}></i>
+                                No members found for this branch.
+                            </div>
+                        )}
                     </div>
                 </div>
             ) : (
@@ -256,45 +343,20 @@ function OrgStructureList() {
                             <tr>
                                 <th>Full Name</th>
                                 <th>Position Title</th>
-                                <th>Signatory Role</th>
                                 <th>Reports To</th>
                                 <th className="text-center">Action</th>
                             </tr>
                         </thead>
 
                         <tbody>
-                            {members.length > 0 ? (
-                                members.map((member) => (
+                            {filteredMembers.length > 0 ? (
+                                filteredMembers.map((member) => (
                                     <tr key={member.member_id}>
                                         <td>
                                             <div className="fw-medium">{member.full_name}</div>
-                                            <small className="text-muted">
-                                                {member.position_title}
-                                            </small>
                                         </td>
 
                                         <td>{member.position_title}</td>
-
-                                        <td>
-                                            {member.signatory_role === 'requesting_head' && (
-                                                <span className="badge bg-info">
-                                                    Section A (Requesting)
-                                                </span>
-                                            )}
-                                            {member.signatory_role === 'budget_officer' && (
-                                                <span className="badge bg-warning text-dark">
-                                                    Section B (Budget)
-                                                </span>
-                                            )}
-                                            {member.signatory_role === 'accountant' && (
-                                                <span className="badge bg-primary">
-                                                    Section C (Accountant)
-                                                </span>
-                                            )}
-                                            {!member.signatory_role && (
-                                                <span className="text-muted small">None</span>
-                                            )}
-                                        </td>
 
                                         <td>
                                             {members.find(
@@ -349,7 +411,13 @@ function OrgStructureList() {
                     }}
                 />
             )}
-            <OrgMemberModal show={showModal} onClose={() => setShowModal(false)} onSave={handleSaveMember} allMembers={members} editData={editData} />
+            <OrgMemberModal 
+                show={showModal} 
+                onClose={() => setShowModal(false)} 
+                onSave={handleSaveMember} 
+                allMembers={members} 
+                editData={editData || (selectedBranch ? { branch_id: selectedBranch } as any : null)} 
+            />
             {showConfirmDelete && memberToDelete && (
                 <ConfirmDeleteModal
                     title="Delete Position"

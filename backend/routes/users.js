@@ -91,13 +91,17 @@ router.get('/', async (req, res) => {
                    b.branch_name, d.dept_name,
                    m.member_id,
                    h.reports_to_member_id,
-                   rm.full_name as reports_to_name
+                   CASE 
+                       WHEN rm.user_id IS NOT NULL THEN (ru.first_name || ' ' || ru.last_name)
+                       ELSE rm.full_name 
+                   END as reports_to_name
             FROM public.users u
             LEFT JOIN public.branches b ON u.branch_id = b.branch_id
             LEFT JOIN public.departments d ON u.dept_id = d.dept_id
             LEFT JOIN public.org_members m ON u.user_id = m.user_id
             LEFT JOIN public.org_hierarchy h ON m.member_id = h.member_id
             LEFT JOIN public.org_members rm ON h.reports_to_member_id = rm.member_id
+            LEFT JOIN public.users ru ON rm.user_id = ru.user_id
             ORDER BY u.created_at DESC
         `
         const result = await pool.query(query)
@@ -161,12 +165,12 @@ router.post('/', async (req, res) => {
         const newUser = userResult.rows[0]
 
         // 3. Insert into org_members table
-        const memberResult = await client.query('INSERT INTO public.org_members (full_name, position_title, status, user_id, created_at) VALUES ($1, $2, $3, $4, NOW()) RETURNING member_id', [
-            `${first_name} ${last_name}`,
-            designation,
-            status, // Match user status
-            newUser.user_id,
-        ])
+        // Redundant fields (full_name, position_title, branch_id) are set to NULL 
+        // because user_id is NOT NULL. Data will be fetched from users table using JOIN.
+        const memberResult = await client.query(
+            'INSERT INTO public.org_members (full_name, position_title, status, user_id, branch_id, created_at) VALUES ($1, $2, $3, $4, $5, NOW()) RETURNING member_id',
+            [null, null, status, newUser.user_id, null]
+        )
         const newMember = memberResult.rows[0]
 
         // 4. Insert into org_hierarchy table
@@ -213,9 +217,18 @@ router.put('/:id', async (req, res) => {
         let memberId
         if (memberCheck.rows.length > 0) {
             memberId = memberCheck.rows[0].member_id
-            await client.query('UPDATE public.org_members SET full_name = $1, position_title = $2, status = $3 WHERE member_id = $4', [`${first_name} ${last_name}`, designation, status, memberId])
+            // Redundant fields (full_name, position_title, branch_id) are set to NULL 
+            // since user_id is provided.
+            await client.query(
+                'UPDATE public.org_members SET full_name = $1, position_title = $2, status = $3, branch_id = $4 WHERE member_id = $5',
+                [null, null, status, null, memberId]
+            )
         } else {
-            const memberInsert = await client.query('INSERT INTO public.org_members (full_name, position_title, status, user_id, created_at) VALUES ($1, $2, $3, $4, NOW()) RETURNING member_id', [`${first_name} ${last_name}`, designation, status, id])
+            // Create member with NULL redundant fields
+            const memberInsert = await client.query(
+                'INSERT INTO public.org_members (full_name, position_title, status, user_id, branch_id, created_at) VALUES ($1, $2, $3, $4, $5, NOW()) RETURNING member_id',
+                [null, null, status, id, null]
+            )
             memberId = memberInsert.rows[0].member_id
         }
 

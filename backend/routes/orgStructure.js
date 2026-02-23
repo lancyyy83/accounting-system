@@ -9,12 +9,31 @@ router.get('/hierarchy', async (req, res) => {
         const query = `
             SELECT
                 m.member_id,
-                m.full_name,
-                m.position_title,
-                m.signatory_role,
+                CASE 
+                    WHEN m.user_id IS NOT NULL THEN (u.first_name || ' ' || u.last_name)
+                    ELSE m.full_name 
+                END as full_name,
+                CASE 
+                    WHEN m.user_id IS NOT NULL THEN u.designation
+                    ELSE m.position_title 
+                END as position_title,
+                CASE 
+                    WHEN m.user_id IS NOT NULL THEN u.status
+                    ELSE m.status 
+                END as status,
+                CASE 
+                    WHEN m.user_id IS NOT NULL THEN u.branch_id
+                    ELSE m.branch_id 
+                END as branch_id,
+                CASE 
+                    WHEN m.user_id IS NOT NULL THEN u.dept_id
+                    ELSE NULL 
+                END as dept_id,
+                m.user_id,
                 h.reports_to_member_id
             FROM org_members m
             LEFT JOIN org_hierarchy h ON h.member_id = m.member_id
+            LEFT JOIN users u ON m.user_id = u.user_id
             ORDER BY h.reports_to_member_id NULLS FIRST;
         `
         const result = await pool.query(query)
@@ -28,7 +47,7 @@ router.get('/hierarchy', async (req, res) => {
 // Get all org members
 router.get('/members', async (req, res) => {
     try {
-        const result = await pool.query('SELECT * FROM public.org_members ORDER BY signatory_role DESC, created_at DESC')
+        const result = await pool.query('SELECT * FROM public.org_members ORDER BY created_at DESC')
         res.json(result.rows)
     } catch (err) {
         console.error(err)
@@ -49,16 +68,30 @@ router.get('/positions', async (req, res) => {
 
 // Create new org member and set hierarchy in one go
 router.post('/members-with-hierarchy', async (req, res) => {
-    const { full_name, position_title, signatory_role, reports_to_member_id } = req.body
+    const { full_name, position_title, reports_to_member_id, branch_id, user_id } = req.body
     const client = await pool.connect()
     try {
         await client.query('BEGIN')
 
+        // If user_id is provided, redundant fields in org_members should be null
+        const m_full_name = user_id ? null : full_name
+        const m_position_title = user_id ? null : position_title
+        const m_branch_id = user_id ? null : branch_id
+        const m_status = 1 // Default to active for new positions
+
         // 1. Insert into org_members
-        const memberResult = await client.query('INSERT INTO public.org_members (full_name, position_title, signatory_role, status) VALUES ($1, $2, $3, $4) RETURNING *', [full_name, position_title, signatory_role || null, 1])
+        const memberResult = await client.query(
+            'INSERT INTO public.org_members (full_name, position_title, branch_id, user_id, status) VALUES ($1, $2, $3, $4, $5) RETURNING *',
+            [m_full_name, m_position_title, m_branch_id || null, user_id || null, m_status]
+        )
         const newMember = memberResult.rows[0]
 
-        // 2. Insert into org_hierarchy
+        // 2. If a user is linked, sync the designation back to the user (per previous requirement)
+        if (user_id && position_title) {
+            await client.query('UPDATE public.users SET designation = $1 WHERE user_id = $2', [position_title, user_id])
+        }
+
+        // 3. Insert into org_hierarchy
         await client.query('INSERT INTO public.org_hierarchy (member_id, reports_to_member_id, effective_date) VALUES ($1, $2, $3)', [newMember.member_id, reports_to_member_id || null, new Date()])
 
         await client.query('COMMIT')
@@ -75,15 +108,28 @@ router.post('/members-with-hierarchy', async (req, res) => {
 // Update org member and hierarchy
 router.put('/members/:id', async (req, res) => {
     const { id } = req.params
-    const { full_name, position_title, signatory_role, reports_to_member_id } = req.body
+    const { full_name, position_title, reports_to_member_id, branch_id, user_id } = req.body
     const client = await pool.connect()
     try {
         await client.query('BEGIN')
 
-        // 1. Update org_members
-        await client.query('UPDATE public.org_members SET full_name = $1, position_title = $2, signatory_role = $3 WHERE member_id = $4', [full_name, position_title, signatory_role || null, id])
+        // If user_id is provided, redundant fields in org_members should be null
+        const m_full_name = user_id ? null : full_name
+        const m_position_title = user_id ? null : position_title
+        const m_branch_id = user_id ? null : branch_id
 
-        // 2. Update hierarchy
+        // 1. Update org_members
+        await client.query(
+            'UPDATE public.org_members SET full_name = $1, position_title = $2, branch_id = $3, user_id = $4 WHERE member_id = $5',
+            [m_full_name, m_position_title, m_branch_id || null, user_id || null, id]
+        )
+
+        // 2. If a user is linked, sync the designation back to the user
+        if (user_id && position_title) {
+            await client.query('UPDATE public.users SET designation = $1 WHERE user_id = $2', [position_title, user_id])
+        }
+
+        // 3. Update hierarchy
         // Check if hierarchy record exists
         const hCheck = await client.query('SELECT * FROM org_hierarchy WHERE member_id = $1', [id])
         if (hCheck.rows.length > 0) {

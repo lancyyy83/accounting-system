@@ -5,8 +5,9 @@ interface OrgMember {
     member_id?: number
     full_name: string
     position_title: string
-    signatory_role?: string | null
     reports_to_member_id: number | null
+    branch_id?: string | null
+    user_id?: number | null
 }
 
 interface User {
@@ -14,6 +15,7 @@ interface User {
     first_name: string
     last_name: string
     designation: string
+    branch_id?: string
 }
 
 interface OrgMemberModalProps {
@@ -29,15 +31,29 @@ function OrgMemberModal({ show, onClose, onSave, allMembers, editData }: OrgMemb
         full_name: '',
         position_title: '',
         reports_to_member_id: null,
+        branch_id: null,
+        user_id: null,
     })
     const [users, setUsers] = useState<User[]>([])
+    const [branches, setBranches] = useState<any[]>([])
 
-    // Fetch users when modal opens
+    // Fetch users and branches when modal opens
     useEffect(() => {
         if (show) {
             fetchUsers()
+            fetchBranches()
         }
     }, [show])
+
+    const fetchBranches = async () => {
+        try {
+            const response = await fetch(`${API_BASE_URL}/branches`)
+            const data = await response.json()
+            setBranches(Array.isArray(data) ? data : [])
+        } catch (error) {
+            console.error('Failed to fetch branches:', error)
+        }
+    }
 
     const fetchUsers = async () => {
         try {
@@ -52,13 +68,18 @@ function OrgMemberModal({ show, onClose, onSave, allMembers, editData }: OrgMemb
     }
 
     const handleUserSelect = (userId: string) => {
-        if (!userId) return
+        if (!userId) {
+            setFormData(prev => ({ ...prev, user_id: null }))
+            return
+        }
         const user = users.find((u) => u.user_id === Number(userId))
         if (user) {
             setFormData((prev) => ({
                 ...prev,
                 full_name: `${user.first_name} ${user.last_name}`,
                 position_title: user.designation || prev.position_title,
+                branch_id: user.branch_id || prev.branch_id,
+                user_id: user.user_id
             }))
         }
     }
@@ -71,15 +92,17 @@ function OrgMemberModal({ show, onClose, onSave, allMembers, editData }: OrgMemb
                     member_id: editData.member_id,
                     full_name: editData.full_name || '',
                     position_title: editData.position_title || '',
-                    signatory_role: editData.signatory_role || null,
                     reports_to_member_id: editData.reports_to_member_id,
+                    branch_id: editData.branch_id || null,
+                    user_id: editData.user_id || null,
                 })
             } else {
                 setFormData({
                     full_name: '',
                     position_title: '',
-                    signatory_role: null,
                     reports_to_member_id: null,
+                    branch_id: null,
+                    user_id: null,
                 })
             }
         }
@@ -128,24 +151,23 @@ function OrgMemberModal({ show, onClose, onSave, allMembers, editData }: OrgMemb
                                 <input type="text" className="form-control" value={formData.full_name} onChange={(e) => setFormData((prev) => ({ ...prev, full_name: e.target.value }))} placeholder="e.g. Mark Davis" required />
                             </div>
                             <div className="mb-3">
-                                <label className="form-label fw-semibold">Position Title</label>
-                                <input type="text" className="form-control" value={formData.position_title} onChange={(e) => setFormData((prev) => ({ ...prev, position_title: e.target.value }))} placeholder="e.g. CEO, Manager, Worker" required />
+                                <label className="form-label fw-semibold">Branch Assignment</label>
+                                <select 
+                                    className="form-select" 
+                                    value={formData.branch_id || ''} 
+                                    onChange={(e) => setFormData(prev => ({ ...prev, branch_id: e.target.value || null }))}
+                                    required
+                                >
+                                    <option value="">-- Select Branch --</option>
+                                    {branches.map(b => (
+                                        <option key={b.branch_id} value={b.branch_id}>{b.branch_name}</option>
+                                    ))}
+                                </select>
+                                <small className="text-muted">Determines which branch hierarchy this position appears in.</small>
                             </div>
                             <div className="mb-3">
-                                <label className="form-label fw-semibold">Signatory Role (For OBR/Reports)</label>
-                                <select className="form-select" value={formData.signatory_role || ''} onChange={(e) => setFormData((prev) => ({ ...prev, signatory_role: e.target.value || null }))}>
-                                    <option value="">None</option>
-                                    <option value="requesting_head" disabled={allMembers.some((m) => m.signatory_role === 'requesting_head' && m.member_id !== editData?.member_id)}>
-                                        Section A Head (Requesting Office) {allMembers.some((m) => m.signatory_role === 'requesting_head' && m.member_id !== editData?.member_id) ? '(Already Assigned)' : ''}
-                                    </option>
-                                    <option value="budget_officer" disabled={allMembers.some((m) => m.signatory_role === 'budget_officer' && m.member_id !== editData?.member_id)}>
-                                        Section B Head (Budget Officer) {allMembers.some((m) => m.signatory_role === 'budget_officer' && m.member_id !== editData?.member_id) ? '(Already Assigned)' : ''}
-                                    </option>
-                                    <option value="accountant" disabled={allMembers.some((m) => m.signatory_role === 'accountant' && m.member_id !== editData?.member_id)}>
-                                        Section C Head (Chief Accountant) {allMembers.some((m) => m.signatory_role === 'accountant' && m.member_id !== editData?.member_id) ? '(Already Assigned)' : ''}
-                                    </option>
-                                </select>
-                                <small className="text-muted">A signatory role can only be assigned to one person at a time.</small>
+                                <label className="form-label fw-semibold">Position Title</label>
+                                <input type="text" className="form-control" value={formData.position_title} onChange={(e) => setFormData((prev) => ({ ...prev, position_title: e.target.value }))} placeholder="e.g. CEO, Manager, Worker" required />
                             </div>
                             <div className="mb-3">
                                 <label className="form-label fw-semibold">Reports To (Parent Position)</label>
@@ -153,6 +175,7 @@ function OrgMemberModal({ show, onClose, onSave, allMembers, editData }: OrgMemb
                                     <option value="">None (Top Level)</option>
                                     {allMembers
                                         .filter((m) => m.member_id !== editData?.member_id)
+                                        .filter((m) => !formData.branch_id || !m.branch_id || m.branch_id === formData.branch_id)
                                         .map((member) => (
                                             <option key={member.member_id} value={member.member_id}>
                                                 {member.full_name} ({member.position_title})

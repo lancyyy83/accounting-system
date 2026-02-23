@@ -106,14 +106,15 @@ function Content() {
 
     const fetchSignatories = async () => {
         try {
-            const response = await fetch(`${API_BASE_URL}/org-structure/members`)
+            const response = await fetch(`${API_BASE_URL}/branches`)
             if (response.ok) {
-                const members = await response.json()
-                const sigs: any = {}
-                members.forEach((m: any) => {
-                    if (m.signatory_role === 'accountant') sigs.accountant = m.full_name
-                })
-                setSignatories(sigs)
+                const branches = await response.json()
+                // If a fund is selected, use that branch's accountant
+                // For now, just use the first active accountant if any
+                const branchWithAccountant = branches.find((b: any) => b.section_c_name)
+                if (branchWithAccountant) {
+                    setSignatories({ accountant: branchWithAccountant.section_c_name })
+                }
             }
         } catch (error) {
             console.error('Error fetching signatories:', error)

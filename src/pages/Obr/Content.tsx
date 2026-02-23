@@ -108,18 +108,26 @@ function Content() {
         loadExcelData()
         fetchNextObrNumber()
         fetchValidationSettings()
-        fetchSignatories()
     }, [])
 
     useEffect(() => {
         if (selectedBranchId) {
             fetchFundsByBranch()
+            const branch = branches.find(b => b.branch_id === selectedBranchId)
+            if (branch) {
+                setSignatories({
+                    requestingHead: branch.section_a_name || 'N/A',
+                    budgetOfficer: branch.section_b_name || 'N/A',
+                    accountant: branch.section_c_name || 'N/A'
+                })
+            }
             setFormData((prev) => ({ ...prev, fund_id: '' }))
         } else {
             setFunds([])
+            setSignatories({ requestingHead: 'N/A', budgetOfficer: 'N/A', accountant: 'N/A' })
             setFormData((prev) => ({ ...prev, fund_id: '' }))
         }
-    }, [selectedBranchId])
+    }, [selectedBranchId, branches])
 
     const fetchBranches = async () => {
         try {
@@ -141,23 +149,8 @@ function Content() {
         }
     }
 
-    const fetchSignatories = async () => {
-        try {
-            const response = await fetch(`${API_BASE_URL}/org-structure/members`)
-            if (response.ok) {
-                const members = await response.json()
-                const sigs: any = {}
-                members.forEach((m: any) => {
-                    if (m.signatory_role === 'requesting_head') sigs.requestingHead = m.full_name
-                    if (m.signatory_role === 'budget_officer') sigs.budgetOfficer = m.full_name
-                    if (m.signatory_role === 'accountant') sigs.accountant = m.full_name
-                })
-                setSignatories(sigs)
-            }
-        } catch (error) {
-            console.error('Error fetching signatories:', error)
-        }
-    }
+    // fetchSignatories is now handled by the useEffect above
+    const fetchSignatories = () => {}
 
     const fetchValidationSettings = async () => {
         try {

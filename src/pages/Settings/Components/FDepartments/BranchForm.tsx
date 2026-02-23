@@ -9,6 +9,16 @@ interface Branch {
     branch_name: string
     region: string
     status: number
+    section_a?: number | null
+    section_b?: number | null
+    section_c?: number | null
+}
+
+interface OrgMember {
+    member_id: number
+    full_name: string
+    position_title: string
+    branch_id: string
 }
 
 interface BranchFormProps {
@@ -19,10 +29,14 @@ interface BranchFormProps {
 
 function BranchForm({ branch, onSuccess, onCancel }: BranchFormProps) {
     const [regions, setRegions] = useState<RegionOption[]>([])
+    const [branchMembers, setBranchMembers] = useState<OrgMember[]>([])
     const [formData, setFormData] = useState({
         branch_name: branch?.branch_name || '',
         region: branch?.region || '',
         status: branch?.status || 1,
+        section_a: branch?.section_a || null,
+        section_b: branch?.section_b || null,
+        section_c: branch?.section_c || null,
     })
     const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -32,7 +46,25 @@ function BranchForm({ branch, onSuccess, onCancel }: BranchFormProps) {
             setRegions(data)
         }
         loadRegions()
-    }, [])
+        
+        if (branch) {
+            fetchBranchMembers()
+        }
+    }, [branch])
+
+    const fetchBranchMembers = async () => {
+        try {
+            // Fetch hierarchy and filter for this branch
+            const response = await fetch(`${API_BASE_URL}/org-structure/hierarchy`)
+            if (response.ok) {
+                const data = await response.json()
+                const filtered = data.filter((m: any) => m.branch_id === branch?.branch_id)
+                setBranchMembers(filtered)
+            }
+        } catch (error) {
+            console.error('Failed to fetch branch members:', error)
+        }
+    }
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -122,6 +154,55 @@ function BranchForm({ branch, onSuccess, onCancel }: BranchFormProps) {
                         <option value={3}>Inactive</option>
                     </select>
                 </div>
+
+                {branch && (
+                    <>
+                        <div className="col-12 mt-4 pt-3 border-top">
+                            <h6 className="fw-bold text-primary mb-3">Office Signatories</h6>
+                            <p className="small text-muted mb-3">Assign the official signatories for this branch. These members must first be added to the Organizational Structure of this branch.</p>
+                        </div>
+                        <div className="col-md-4">
+                            <label className="fw-bold small mb-1">Section A (Requesting Official)</label>
+                            <select
+                                className="form-select border-primary-subtle"
+                                value={formData.section_a || ''}
+                                onChange={(e) => setFormData({ ...formData, section_a: e.target.value ? Number(e.target.value) : null })}
+                            >
+                                <option value="">-- Not Assigned --</option>
+                                {branchMembers.map(m => (
+                                    <option key={m.member_id} value={m.member_id}>{m.full_name} ({m.position_title})</option>
+                                ))}
+                            </select>
+                        </div>
+                        <div className="col-md-4">
+                            <label className="fw-bold small mb-1">Section B (Budget Officer)</label>
+                            <select
+                                className="form-select border-primary-subtle"
+                                value={formData.section_b || ''}
+                                onChange={(e) => setFormData({ ...formData, section_b: e.target.value ? Number(e.target.value) : null })}
+                            >
+                                <option value="">-- Not Assigned --</option>
+                                {branchMembers.map(m => (
+                                    <option key={m.member_id} value={m.member_id}>{m.full_name} ({m.position_title})</option>
+                                ))}
+                            </select>
+                        </div>
+                        <div className="col-md-4">
+                            <label className="fw-bold small mb-1">Section C (Chief Accountant)</label>
+                            <select
+                                className="form-select border-primary-subtle"
+                                value={formData.section_c || ''}
+                                onChange={(e) => setFormData({ ...formData, section_c: e.target.value ? Number(e.target.value) : null })}
+                            >
+                                <option value="">-- Not Assigned --</option>
+                                {branchMembers.map(m => (
+                                    <option key={m.member_id} value={m.member_id}>{m.full_name} ({m.position_title})</option>
+                                ))}
+                            </select>
+                        </div>
+                    </>
+                )}
+
                 <div className="col-12 pt-3 border-top mt-4 d-flex gap-2">
                     <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
                         {isSubmitting ? 'Saving...' : 'Save Branch'}
