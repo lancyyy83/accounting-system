@@ -3383,8 +3383,8 @@ button:disabled {
 .charts-of-accounts-content .table-container table tbody tr {
   transition: background-color 0.2s ease;
 }
-.charts-of-accounts-content .table-container table tbody tr.account-row:hover {
-  background-color: rgba(111, 171, 35, 0.05) !important;
+.charts-of-accounts-content .table-container table tbody tr:hover {
+  background-color: rgba(111, 171, 35, 0.02);
 }
 .charts-of-accounts-content .table-container table tbody tr td {
   padding: 1rem;
@@ -3427,25 +3427,4 @@ button:disabled {
 .charts-of-accounts-content .type-badge.infrastructure-badge {
   background-color: rgba(33, 37, 41, 0.1);
   color: #212529;
-}
-.charts-of-accounts-content .obr-details-modal .modern-header {
-  background: linear-gradient(135deg, #6fab23 0%, rgb(138.3252427184, 212.0145631068, 44.9854368932) 100%);
-  color: #ffffff;
-  padding: 1.5rem;
-  border-bottom: none;
-}
-.charts-of-accounts-content .obr-details-modal .modern-header .btn-close {
-  filter: brightness(0) invert(1);
-}
-.charts-of-accounts-content .obr-details-modal .xx-small {
-  font-size: 0.65rem;
-}
-.charts-of-accounts-content .obr-details-modal .bg-light {
-  background-color: #f8f9fa !important;
-}
-.charts-of-accounts-content .obr-details-modal .section-title {
-  color: #6fab23;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
 }/*# sourceMappingURL=style.css.map */

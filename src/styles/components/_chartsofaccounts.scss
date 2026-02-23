@@ -56,8 +56,8 @@
                 tr {
                     transition: background-color 0.2s ease;
 
-                    &.account-row:hover {
-                        background-color: rgba($green, 0.05) !important;
+                    &:hover {
+                        background-color: rgba($green, 0.02);
                     }
 
                     td {
@@ -113,34 +113,6 @@
         &.infrastructure-badge {
             background-color: rgba($dark, 0.1);
             color: $dark;
-        }
-    }
-
-    .obr-details-modal {
-        .modern-header {
-            background: linear-gradient(135deg, $green 0%, lighten($green, 10%) 100%);
-            color: $white;
-            padding: 1.5rem;
-            border-bottom: none;
-
-            .btn-close {
-                filter: brightness(0) invert(1);
-            }
-        }
-
-        .xx-small {
-            font-size: 0.65rem;
-        }
-
-        .bg-light {
-            background-color: #f8f9fa !important;
-        }
-
-        .section-title {
-            color: $green;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
         }
     }
 }
