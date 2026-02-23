@@ -1,6 +1,5 @@
 import { API_BASE_URL } from '../../../../config/api'
 import { useState, useEffect } from 'react'
-import BranchActionModal from '../../../../components/BranchActionModal'
 
 interface Branch {
     branch_id: string
@@ -19,7 +18,6 @@ interface BranchesListProps {
 }
 
 function BranchesList({ onEdit, onRefresh }: BranchesListProps) {
-    const [actionBranch, setActionBranch] = useState<Branch | null>(null)
     const [branches, setBranches] = useState<Branch[]>([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
@@ -106,7 +104,7 @@ function BranchesList({ onEdit, onRefresh }: BranchesListProps) {
                                     <button
                                         className="btn btn-sm edit-btn px-3"
                                         title="Branch Actions"
-                                        onClick={() => setActionBranch(b)}
+                                        onClick={() => onEdit(b)}
                                     >
                                         <i className="bi bi-eye me-0"></i>
                                     </button>
@@ -122,16 +120,6 @@ function BranchesList({ onEdit, onRefresh }: BranchesListProps) {
                     )}
                 </tbody>
             </table>
-            {actionBranch && (
-                <BranchActionModal
-                    branchName={actionBranch.branch_name}
-                    onClose={() => setActionBranch(null)}
-                    onEdit={() => {
-                        onEdit(actionBranch)
-                        setActionBranch(null)
-                    }}
-                />
-            )}
         </div>
     )
 }

@@ -1,8 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { API_BASE_URL } from '../../../../config/api'
 import OrgMemberModal from './OrgMemberModal'
-import OrgMemberActionModal from '../../../../components/OrgMemberActionModal'
-import ConfirmDeleteModal from '../../../../components/ConfirmDeleteModal'
 
 interface OrgMemberHierarchy {
     member_id: number
@@ -10,7 +8,7 @@ interface OrgMemberHierarchy {
     position_title: string
     signatory_role?: string | null
     reports_to_member_id: number | null
-    level?: number // To be calculated or fetched
+    level?: number
 }
 
 interface TreeNodeData extends OrgMemberHierarchy {
@@ -20,11 +18,9 @@ interface TreeNodeData extends OrgMemberHierarchy {
 const TreeNode = ({
     node,
     onEdit,
-    onViewActions,
 }: {
     node: TreeNodeData
     onEdit: (node: TreeNodeData) => void
-    onViewActions: (node: TreeNodeData) => void
 }) => {
     return (
         <li>
@@ -42,7 +38,7 @@ const TreeNode = ({
                         <button
                             className="btn btn-sm btn-icon"
                             title="View Actions"
-                            onClick={() => onViewActions(node)}
+                            onClick={() => onEdit(node)}
                         >
                             <i className="bi bi-pencil"></i>
                         </button>
@@ -57,7 +53,6 @@ const TreeNode = ({
                             key={child.member_id}
                             node={child}
                             onEdit={onEdit}
-                            onViewActions={onViewActions}
                         />
                     ))}
                 </ul>
@@ -72,13 +67,8 @@ function OrgStructureList() {
     const [error, setError] = useState<string | null>(null)
     const [viewMode, setViewMode] = useState<'chart' | 'table'>('chart')
 
-    // Modal states
     const [showModal, setShowModal] = useState(false)
     const [editData, setEditData] = useState<OrgMemberHierarchy | null>(null)
-
-    const [actionMember, setActionMember] = useState<OrgMemberHierarchy | null>(null)
-    const [showConfirmDelete, setShowConfirmDelete] = useState(false)
-    const [memberToDelete, setMemberToDelete] = useState<OrgMemberHierarchy | null>(null)
 
     useEffect(() => {
         fetchHierarchy()
@@ -119,30 +109,6 @@ function OrgStructureList() {
         }
     }
 
-    // called AFTER user confirms
-    const confirmDeleteMember = async () => {
-        if (!memberToDelete) return
-
-        try {
-            const response = await fetch(
-                `${API_BASE_URL}/org-structure/members/${memberToDelete.member_id}`,
-                { method: 'DELETE' }
-            )
-
-            if (!response.ok) throw new Error('Failed to delete member')
-
-            setShowConfirmDelete(false)
-            setMemberToDelete(null)
-            fetchHierarchy()
-        } catch (err) {
-            alert(
-                'Error deleting member: ' +
-                (err instanceof Error ? err.message : 'Unknown error')
-            )
-        }
-    }
-
-    // Re-calculate tree only when members change
     const processedTreeData = useMemo(() => {
         const buildTree = (data: OrgMemberHierarchy[]): TreeNodeData[] => {
             const idMap: { [key: number]: TreeNodeData } = {}
@@ -243,7 +209,6 @@ function OrgStructureList() {
                                         setEditData(node)
                                         setShowModal(true)
                                     }}
-                                    onViewActions={(node) => setActionMember(node)}
                                 />
                             ))}
                         </ul>
@@ -310,8 +275,10 @@ function OrgStructureList() {
                                             <button
                                                 className="btn btn-sm edit-btn px-3"
                                                 title="View Actions"
-                                                onClick={() => setActionMember(member)}
-                                            >
+                                                onClick={() => {
+                                                    setEditData(member)
+                                                    setShowModal(true)
+                                                }} >
                                                 <i className="bi bi-eye me-0"></i>
                                             </button>
                                         </td>
@@ -332,35 +299,9 @@ function OrgStructureList() {
                 </div>
             )}
 
-            {actionMember && (
-                <OrgMemberActionModal
-                    memberName={actionMember.full_name}
-                    positionTitle={actionMember.position_title}
-                    onClose={() => setActionMember(null)}
-                    onEdit={() => {
-                        setEditData(actionMember)
-                        setShowModal(true)
-                        setActionMember(null)
-                    }}
-                    onDelete={() => {
-                        setActionMember(null)
-                        setMemberToDelete(actionMember)
-                        setShowConfirmDelete(true)
-                    }}
-                />
-            )}
+
             <OrgMemberModal show={showModal} onClose={() => setShowModal(false)} onSave={handleSaveMember} allMembers={members} editData={editData} />
-            {showConfirmDelete && memberToDelete && (
-                <ConfirmDeleteModal
-                    title="Delete Position"
-                    message={`Are you sure you want to delete "${memberToDelete.position_title}" assigned to ${memberToDelete.full_name}? This action cannot be undone.`}
-                    onCancel={() => {
-                        setShowConfirmDelete(false)
-                        setMemberToDelete(null)
-                    }}
-                    onConfirm={confirmDeleteMember}
-                />
-            )}
+
         </div>
     )
 }

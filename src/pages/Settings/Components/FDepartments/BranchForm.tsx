@@ -34,6 +34,16 @@ function BranchForm({ branch, onSuccess, onCancel }: BranchFormProps) {
         loadRegions()
     }, [])
 
+    const handleChange = (
+        e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+    ) => {
+        const { name, value } = e.target
+        setFormData((prev) => ({
+            ...prev,
+            [name]: value,
+        }))
+    }
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
         setIsSubmitting(true)
@@ -79,54 +89,95 @@ function BranchForm({ branch, onSuccess, onCancel }: BranchFormProps) {
     }
 
     return (
-        <div className="w-100" style={{ maxWidth: '800px' }}>
-            <h5 className="fw-bold mb-4 text-success">
-                {branch ? 'Update Branch' : 'Register New Branch'}
-            </h5>
-            <form onSubmit={handleSubmit} className="row g-4">
-                <div className="col-md-6">
-                    <label className="fw-bold small mb-1">Branch Name</label>
-                    <input
-                        type="text"
-                        className="form-control"
-                        value={formData.branch_name}
-                        onChange={(e) => setFormData({ ...formData, branch_name: e.target.value })}
-                        required
-                    />
+        <div className="settings-card p-4">
+            <h4 className="text bold mb-4">
+                {branch ? 'Edit Branch' : 'Register New Branch'}
+            </h4>
+
+            <form onSubmit={handleSubmit}>
+                <div className="row">
+
+                    {branch && (
+                        <div className="col-md-6">
+                            <div className="form-group">
+                                <label>Branch ID</label>
+                                <input
+                                    type="text"
+                                    className="form-control"
+                                    value={branch.branch_id}
+                                    disabled
+                                />
+                            </div>
+                        </div>
+                    )}
+
+                    <div className="col-md-6">
+                        <div className="form-group">
+                            <label>Branch Name *</label>
+                            <input
+                                type="text"
+                                name="branch_name"
+                                className="form-control"
+                                value={formData.branch_name}
+                                onChange={handleChange}
+                                required
+                            />
+                        </div>
+                    </div>
+
+                    <div className="col-md-6">
+                        <div className="form-group">
+                            <label>Region *</label>
+                            <select
+                                name="region"
+                                className="form-control"
+                                value={formData.region}
+                                onChange={handleChange}
+                                required
+                            >
+                                <option value="">Select Region...</option>
+                                {regions.map((reg, i) => (
+                                    <option
+                                        key={i}
+                                        value={`${reg.name} (${reg.uacs})`}
+                                    >
+                                        {reg.name} ({reg.uacs})
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div className="col-md-6">
+                        <div className="form-group">
+                            <label>Status *</label>
+                            <select
+                                name="status"
+                                className="form-control"
+                                value={formData.status}
+                                onChange={handleChange}
+                            >
+                                <option value="1">Active</option>
+                                <option value="2">Pending</option>
+                                <option value="3">Inactive</option>
+                            </select>
+                        </div>
+                    </div>
                 </div>
-                <div className="col-md-6">
-                    <label className="fw-bold small mb-1">Region</label>
-                    <select
-                        className="form-select"
-                        value={formData.region}
-                        onChange={(e) => setFormData({ ...formData, region: e.target.value })}
-                        required
+
+                <div className="form-actions mt-4">
+                    <button
+                        type="submit"
+                        className="btn btn-primary me-3"
+                        disabled={isSubmitting}
                     >
-                        <option value="">Select Region...</option>
-                        {regions.map((reg, i) => (
-                            <option key={i} value={`${reg.name} (${reg.uacs})`}>
-                                {reg.name} ({reg.uacs})
-                            </option>
-                        ))}
-                    </select>
-                </div>
-                <div className="col-md-6">
-                    <label className="fw-bold small mb-1">Status</label>
-                    <select
-                        className="form-select"
-                        value={formData.status}
-                        onChange={(e) => setFormData({ ...formData, status: Number(e.target.value) })}
-                    >
-                        <option value={1}>Active</option>
-                        <option value={2}>Pending</option>
-                        <option value={3}>Inactive</option>
-                    </select>
-                </div>
-                <div className="col-12 pt-3 border-top mt-4 d-flex gap-2">
-                    <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
                         {isSubmitting ? 'Saving...' : 'Save Branch'}
                     </button>
-                    <button type="button" className="btn btn-light px-4" onClick={onCancel}>
+                    <button
+                        type="button"
+                        className="btn btn-outline-primary"
+                        onClick={onCancel}
+                    >
                         Cancel
                     </button>
                 </div>
