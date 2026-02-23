@@ -554,6 +554,9 @@
   transition: opacity 0.3s ease;
   padding-left: 15px;
 }
+.sidebar-main-container .sidebar-header {
+  padding-right: 0 !important;
+}
 .sidebar-main-container .toggle-btn {
   padding: 0.5rem;
   height: 40px;
@@ -565,7 +568,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-right: 15px;
+  margin-right: 0px;
 }
 .sidebar-main-container .toggle-btn:hover {
   color: #ffffff;
