@@ -25,10 +25,10 @@
                 font-size: 0.9rem;
 
                 th {
-                    background-color: #f8f9fa;
+                    background-color: $auth-white;
                     color: $gray;
                     font-weight: 600;
-                    border-bottom: 2px solid #dee2e6;
+                    border-bottom: 2px solid $bright-star;
                     padding: 0.75rem;
                 }
 
@@ -59,8 +59,8 @@
             }
 
             &.badge-secondary {
-                background-color: #e9ecef;
-                color: #6c757d;
+                background-color: $icewind-dale;
+                color: $shark-gray;
             }
         }
     }
@@ -82,9 +82,9 @@
         }
 
         &.alert-danger {
-            background-color: rgba(#dc3545, 0.1);
-            color: darken(#dc3545, 10%);
-            border: 1px solid rgba(#dc3545, 0.3);
+            background-color: rgba($cruel-ruby, 0.1);
+            color: darken($cruel-ruby, 10%);
+            border: 1px solid rgba($cruel-ruby, 0.3);
         }
     }
 

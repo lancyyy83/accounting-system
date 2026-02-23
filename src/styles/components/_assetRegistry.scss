@@ -197,7 +197,7 @@
 .asset-modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.45);
+    background:$black(0, 0, 0, 0.45);
     backdrop-filter: blur(2px);
     z-index: 2000;
 }
@@ -245,9 +245,9 @@
 }
 
 .error-message-box {
-    background: #fff5f5;
-    border: 1px solid #f5c2c7;
-    color: #842029;
+    background: $sea-salt-sherbet;
+    border: 1px solid $rose-reminder;
+    color: $red-dahlia;
 
     padding: 16px 18px;
     border-radius: 14px;
@@ -261,9 +261,9 @@
 }
 
 .success-message-box {
-    background: #f0fff4;
-    border: 1px solid #badbcc;
-    color: #0f5132;
+    background: $azure-mist;
+    border: 1px solid $mirador;
+    color: $order-green;
 
     padding: 16px 18px;
     border-radius: 14px;

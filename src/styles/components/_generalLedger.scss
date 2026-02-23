@@ -61,7 +61,7 @@
                 outline: none;
                 border-color: $green;
                 box-shadow: 0 0 0 3px rgba($green, 0.15);
-                background: #ffffff;
+                background: $white;
             }
         }
     }
@@ -219,20 +219,20 @@
 
         .account-ledger-section {
             box-shadow: none !important;
-            border: 1px solid #dee2e6 !important;
+            border: 1px solid $bright-star !important;
             break-inside: avoid;
             margin-bottom: 30px !important;
         }
 
         .account-header {
             -webkit-print-color-adjust: exact;
-            background-color: #f8f9fa !important;
+            background-color: $auth-white !important;
         }
 
         .table thead th {
             -webkit-print-color-adjust: exact;
-            background-color: #6fab23 !important;
-            color: white !important;
+            background-color: $green !important;
+            color: $white !important;
         }
     }
 }

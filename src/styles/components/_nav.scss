@@ -44,8 +44,8 @@
             position: absolute;
             top: -2px;
             right: -2px;
-            background-color: #ff4757;
-            color: white;
+            background-color: $watermelon;
+            color: $white;
             font-size: 0.6rem;
             min-width: 14px;
             height: 14px;
@@ -149,7 +149,7 @@
                             font-size: 0.85rem;
                             font-weight: 600;
                             margin-bottom: 2px;
-                            color: #2f3542;
+                            color: $total-eclipse;
                         }
 
                         .notif-desc {

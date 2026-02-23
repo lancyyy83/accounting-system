@@ -86,7 +86,7 @@
         }
 
         &:disabled {
-            background-color: #adb5bd;
+            background-color: $cloud-cover;
             cursor: not-allowed;
             transform: none;
             box-shadow: none;
@@ -114,8 +114,8 @@
         }
 
         &:disabled {
-            border-color: #adb5bd;
-            color: #adb5bd;
+            border-color: $cloud-cover;
+            color: $cloud-cover;
             cursor: not-allowed;
             transform: none;
             box-shadow: none;
@@ -196,10 +196,10 @@
         }
 
         &.disabled .page-link {
-            color: #b0b0b0;
+            color: $dark-silver;
             pointer-events: none;
-            background-color: #f8f9fa;
-            border-color: #d3d3d3;
+            background-color: $auth-white;
+            border-color: $pinball;
             opacity: 0.6;
         }
     }
@@ -279,7 +279,7 @@
         width: 100%;
         padding: 0.75rem 1rem;
         font-size: 1rem;
-        border: 1px solid #dee2e6;
+        border: 1px solid $bright-star;
         border-radius: 8px;
         transition: all 0.3s ease;
 
@@ -290,22 +290,22 @@
         }
 
         &::placeholder {
-            color: #adb5bd;
+            color: $cloud-cover;
         }
 
         &.error {
-            border-color: #dc3545;
+            border-color: $cruel-ruby;
 
             &:focus {
-                border-color: #dc3545;
-                box-shadow: 0 0 0 3px rgba(#dc3545, 0.1);
+                border-color: $cruel-ruby;
+                box-shadow: 0 0 0 3px rgba($cruel-ruby, 0.1);
             }
         }
     }
 
     .error-message {
         display: block;
-        color: #dc3545;
+        color: $cruel-ruby;
         font-size: 0.85rem;
         margin-top: 0.5rem;
     }
@@ -331,8 +331,8 @@
     }
 
     &.badge-secondary {
-        background-color: #e9ecef;
-        color: #6c757d;
+        background-color: $icewind-dale;
+        color: $pompeii-ash;
     }
 }
 
