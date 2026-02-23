@@ -1,16 +1,22 @@
 import { useState, useEffect } from 'react'
 import { API_BASE_URL } from '../../config/api'
+import ObligationDetailsModal from '../BudgetMonitoring/ObligationDetailsModal'
 
 interface ChartOfAccountItem {
     uacs_code: string
     account_title: string
     procurement_type: string
     amount: number | string
+    obr_id: string
 }
 
 function Content() {
     const [data, setData] = useState<ChartOfAccountItem[]>([])
     const [loading, setLoading] = useState(true)
+
+    // Modal state
+    const [selectedObr, setSelectedObr] = useState<any | null>(null)
+    const [showModal, setShowModal] = useState(false)
 
     // Pagination states
     const [currentPage, setCurrentPage] = useState(1)
@@ -103,6 +109,19 @@ function Content() {
     const handleFilterChange = (e: React.ChangeEvent<HTMLSelectElement | HTMLInputElement>) => {
         const { name, value } = e.target
         setFilters((prev) => ({ ...prev, [name]: value }))
+    }
+
+    const handleRowClick = async (obrId: string) => {
+        try {
+            const response = await fetch(`${API_BASE_URL}/obligations/${obrId}`)
+            if (response.ok) {
+                const data = await response.json()
+                setSelectedObr(data)
+                setShowModal(true)
+            }
+        } catch (error) {
+            console.error('Error fetching obligation details:', error)
+        }
     }
 
     const formatCurrency = (amount: number | string) => {
@@ -207,7 +226,7 @@ function Content() {
                                 </tr>
                             ) : data.length > 0 ? (
                                 data.map((item, index) => (
-                                    <tr key={index}>
+                                    <tr key={index} onClick={() => handleRowClick(item.obr_id)} style={{ cursor: 'pointer' }} className="account-row">
                                         <td className="ps-4 fw-semibold uacs-text">{item.uacs_code}</td>
                                         <td className="fw-medium">{item.account_title}</td>
                                         <td>
@@ -272,6 +291,9 @@ function Content() {
                     </div>
                 )}
             </div>
+
+            {/* Obligation Details Modal */}
+            <ObligationDetailsModal show={showModal} onHide={() => setShowModal(false)} obligation={selectedObr} />
         </div>
     )
 }
