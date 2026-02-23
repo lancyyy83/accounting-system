@@ -4,6 +4,9 @@ import SearchableSelect from '../../components/SearchableSelect'
 import SuccessModal from '../../components/SuccessModal'
 import FailedModal from '../../components/FailedModal'
 import { parseUacsExcel, parseFundClusterExcel, parseProgramProjectExcel } from '../../utils/excelParser'
+import { parseRegionExcel } from '../../utils/excelParser'
+import type { RegionOption } from '../../utils/excelParser'
+import regionFile from '../../assets/List of Region - 20260219.xlsx'
 import type { UacsOption, FundClusterOption, ProgramProjectOption } from '../../utils/excelParser'
 import { generateObrPdf } from '../../utils/obrPdfGenerator'
 import { getCurrentUserActionPermissions, getUserAccessLevel } from '../../config/routeAccess'
@@ -32,9 +35,15 @@ interface Fund {
     budget: number
 }
 
+interface Region {
+    region_id: string
+    region_name: string
+}
+
 interface Branch {
     branch_id: string
     branch_name: string
+    region: string
 }
 
 interface Vendor {
@@ -61,6 +70,9 @@ function Content() {
     const permissions = getCurrentUserActionPermissions()
     const accessLevel = getUserAccessLevel()
     const canCreateObr = permissions?.obligationRequest?.canCreate ?? false
+    const [regions, setRegions] = useState<RegionOption[]>([])
+    const [selectedRegion, setSelectedRegion] = useState('')
+    const [filteredBranches, setFilteredBranches] = useState<Branch[]>([])
     const [departments, setDepartments] = useState<Department[]>([])
     const [funds, setFunds] = useState<Fund[]>([])
     const [branches, setBranches] = useState<Branch[]>([])
@@ -112,6 +124,12 @@ function Content() {
     const [errors, setErrors] = useState<any>({})
 
     useEffect(() => {
+        const loadRegions = async () => {
+            const data = await parseRegionExcel(regionFile)
+            setRegions(data)
+        }
+
+        loadRegions()
         fetchBranches()
         fetchDepartments()
         fetchVendors()
@@ -140,6 +158,23 @@ function Content() {
             console.error('Error fetching branches:', error)
         }
     }
+
+    useEffect(() => {
+        if (!selectedRegion) {
+            setFilteredBranches([])
+            setSelectedBranchId('')
+            return
+        }
+
+        const filtered = branches.filter(
+            (b) => b.region === selectedRegion
+        )
+
+        setFilteredBranches(filtered)
+        setSelectedBranchId('')
+        setFunds([])
+        setFormData(prev => ({ ...prev, fund_id: '' }))
+    }, [selectedRegion, branches])
 
     const fetchVendors = async () => {
         try {
@@ -420,6 +455,8 @@ function Content() {
         // List of basic fields and their corresponding validation rule keys
         const fieldRules = [
             { key: 'date_required', field: 'date', name: 'Date', defaultMsg: 'Date is required.' },
+            { key: 'region_required', field: 'region', name: 'Region', defaultMsg: 'Region selection is required.' },
+            { key: 'branch_required', field: 'branch', name: 'Branch', defaultMsg: 'Branch selection is required.' },
             { key: 'fund_required', field: 'fund_id', name: 'Fund', defaultMsg: 'Fund selection is required.' },
             { key: 'dept_required', field: 'dept_id', name: 'Department', defaultMsg: 'Department selection is required.' },
             { key: 'vendor_required', field: 'vendor_id', name: 'Vendor', defaultMsg: 'Vendor selection is required.' },
@@ -431,10 +468,14 @@ function Content() {
             { key: 'purpose_required', field: 'purpose', name: 'Purpose', defaultMsg: 'Purpose is required.' },
         ]
 
-        // Check for specific rule failures sequentially to show specific DB messages
         for (const rule of fieldRules) {
-            const isFieldEmpty = !formData[rule.field as keyof typeof formData]
-            const isMandatory = isRuleEnabled(rule.key, true) // Default to true if not in DB
+            const isFieldEmpty =
+                rule.field === 'region'
+                    ? !selectedRegion
+                    : rule.field === 'branch'
+                        ? !selectedBranchId
+                        : !formData[rule.field as keyof typeof formData]
+            const isMandatory = isRuleEnabled(rule.key, true)
 
             if (isMandatory && isFieldEmpty) {
                 setFailedModalContent({
@@ -442,7 +483,7 @@ function Content() {
                     message: getRuleMessage(rule.key, rule.defaultMsg),
                 })
                 setShowFailedModal(true)
-                setErrors((prev: any) => ({ ...prev, [rule.field]: true }))
+                setErrors((prev: any) => ({ ...prev, [rule.field === 'region' ? 'region' : rule.field === 'branch' ? 'branch' : rule.field]: true, }))
                 return
             }
         }
@@ -617,24 +658,78 @@ function Content() {
                         </h6>
 
                         <div className="row g-3">
+                            {/* Date */}
                             <div className="col-md-3">
                                 <div className="form-group-modern">
                                     <label className="form-label-modern">
                                         <i className="bi bi-calendar3 me-2"></i>
                                         Date {isRuleEnabled('date_required', true) && <span className="required-asterisk">*</span>}
                                     </label>
-                                    <input type="date" name="date" className={`form-control ${errors.date ? 'is-invalid' : ''}`} value={formData.date} onChange={handleInputChange} required />
+                                    <input
+                                        type="date"
+                                        name="date"
+                                        className={`form-control ${errors.date ? 'is-invalid' : ''}`}
+                                        value={formData.date}
+                                        onChange={handleInputChange}
+                                    />
                                 </div>
                             </div>
+
+                            {/* Region */}
+                            <div className="col-md-3">
+                                <div className="form-group-modern">
+                                    <label className="form-label-modern">
+                                        <i className="bi bi-globe me-2"></i>
+                                        Region <span className="required-asterisk">*</span>
+                                    </label>
+                                    <select
+                                        className={`form-control ${errors.region ? 'is-invalid border border-danger' : ''}`}
+                                        value={selectedRegion}
+                                        onChange={(e) => {
+                                            setSelectedRegion(e.target.value)
+                                            if (errors.region) {
+                                                setErrors((prev: any) => {
+                                                    const updated = { ...prev }
+                                                    delete updated.region
+                                                    return updated
+                                                })
+                                            }
+                                        }}
+                                    >
+                                        <option value="">Select Region</option>
+                                        {regions.map((reg, i) => (
+                                            <option key={i} value={`${reg.name} (${reg.uacs})`}>
+                                                {reg.name} ({reg.uacs})
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                            </div>
+
+                            {/* Branch */}
                             <div className="col-md-3">
                                 <div className="form-group-modern">
                                     <label className="form-label-modern">
                                         <i className="bi bi-geo me-2"></i>
                                         Branch <span className="required-asterisk">*</span>
                                     </label>
-                                    <select className="form-control" value={selectedBranchId} onChange={(e) => setSelectedBranchId(e.target.value)}>
+                                    <select
+                                        className={`form-control ${errors.branch ? 'is-invalid border border-danger' : ''}`}
+                                        value={selectedBranchId}
+                                        onChange={(e) => {
+                                            setSelectedBranchId(e.target.value)
+                                            if (errors.branch) {
+                                                setErrors((prev: any) => {
+                                                    const updated = { ...prev }
+                                                    delete updated.branch
+                                                    return updated
+                                                })
+                                            }
+                                        }}
+                                        disabled={!selectedRegion}
+                                    >
                                         <option value="">Select Branch</option>
-                                        {branches.map((branch) => (
+                                        {filteredBranches.map(branch => (
                                             <option key={branch.branch_id} value={branch.branch_id}>
                                                 {branch.branch_name}
                                             </option>
@@ -642,15 +737,23 @@ function Content() {
                                     </select>
                                 </div>
                             </div>
+
+                            {/* Fund */}
                             <div className="col-md-3">
                                 <div className="form-group-modern">
                                     <label className="form-label-modern">
                                         <i className="bi bi-wallet2 me-2"></i>
                                         Fund {isRuleEnabled('fund_required', true) && <span className="required-asterisk">*</span>}
                                     </label>
-                                    <select name="fund_id" className={`form-control ${errors.fund_id ? 'is-invalid border border-danger' : ''}`} value={formData.fund_id} onChange={handleInputChange} required disabled={!selectedBranchId}>
+                                    <select
+                                        name="fund_id"
+                                        className={`form-control ${errors.fund_id ? 'is-invalid border border-danger' : ''}`}
+                                        value={formData.fund_id}
+                                        onChange={handleInputChange}
+                                        disabled={!selectedBranchId}
+                                    >
                                         <option value="">Select Fund</option>
-                                        {funds.map((fund) => (
+                                        {funds.map(fund => (
                                             <option key={fund.fund_id} value={fund.fund_id}>
                                                 {fund.fund_name}
                                             </option>
@@ -658,17 +761,50 @@ function Content() {
                                     </select>
                                 </div>
                             </div>
-                            <div className="col-md-3">
+                        </div>
+
+                        <div className="row g-3 mt-2">
+                            {/* Department */}
+                            <div className="col-md-6">
                                 <div className="form-group-modern">
                                     <label className="form-label-modern">
                                         <i className="bi bi-building me-2"></i>
                                         Department {isRuleEnabled('dept_required', true) && <span className="required-asterisk">*</span>}
                                     </label>
-                                    <select name="dept_id" className={`form-control ${errors.dept_id ? 'is-invalid border border-danger' : ''}`} value={formData.dept_id} onChange={handleInputChange} required disabled={!formData.fund_id}>
+                                    <select
+                                        name="dept_id"
+                                        className={`form-control ${errors.dept_id ? 'is-invalid border border-danger' : ''}`}
+                                        value={formData.dept_id}
+                                        onChange={handleInputChange}
+                                        disabled={!formData.fund_id}
+                                    >
                                         <option value="">Select Department</option>
                                         {departments.map((dept) => (
                                             <option key={dept.dept_id} value={dept.dept_id}>
                                                 {dept.dept_name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                            </div>
+
+                            {/* Vendor */}
+                            <div className="col-md-6">
+                                <div className="form-group-modern">
+                                    <label className="form-label-modern">
+                                        <i className="bi bi-shop me-2"></i>
+                                        Vendor {isRuleEnabled('vendor_required', true) && <span className="required-asterisk">*</span>}
+                                    </label>
+                                    <select
+                                        name="vendor_id"
+                                        className={`form-control ${errors.vendor_id ? 'is-invalid border border-danger' : ''}`}
+                                        value={formData.vendor_id}
+                                        onChange={(e) => handleVendorChange(e.target.value)}
+                                    >
+                                        <option value="">Select Vendor</option>
+                                        {vendors.map((vendor) => (
+                                            <option key={vendor.vendor_id} value={vendor.vendor_id}>
+                                                {vendor.company_name} ({vendor.vendor_code})
                                             </option>
                                         ))}
                                     </select>
@@ -700,25 +836,6 @@ function Content() {
                                 </div>
                             </div>
                         )}
-
-                        <div className="row g-3">
-                            <div className="col-md-12">
-                                <div className="form-group-modern">
-                                    <label className="form-label-modern">
-                                        <i className="bi bi-shop me-2"></i>
-                                        Vendor {isRuleEnabled('vendor_required', true) && <span className="required-asterisk">*</span>}
-                                    </label>
-                                    <select name="vendor_id" className={`form-control ${errors.vendor_id ? 'is-invalid border border-danger' : ''}`} value={formData.vendor_id} onChange={(e) => handleVendorChange(e.target.value)} required>
-                                        <option value="">Select Vendor</option>
-                                        {vendors.map((vendor) => (
-                                            <option key={vendor.vendor_id} value={vendor.vendor_id}>
-                                                {vendor.company_name} ({vendor.vendor_code})
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
 
                         <div className="row g-3 mt-1">
                             <div className="col-md-6">
