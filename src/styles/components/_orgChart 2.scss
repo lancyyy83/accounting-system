@@ -2,7 +2,7 @@
 .org-chart-container {
     padding: 2rem;
     overflow-x: auto;
-    background-color: #fcfcfc;
+    background-color: $emptiness;
     border-radius: 8px;
     min-height: 500px;
     display: flex;
@@ -38,7 +38,7 @@
                 position: absolute;
                 top: 0;
                 right: 50%;
-                border-top: 1px solid #333;
+                border-top: 1px solid $carbon;
                 width: 50%;
                 height: 20px;
             }
@@ -46,7 +46,7 @@
             &::after {
                 right: auto;
                 left: 50%;
-                border-left: 1px solid #333;
+                border-left: 1px solid $carbon;
             }
 
             // Remove connectors for single child
@@ -65,7 +65,7 @@
             }
 
             &:last-child::before {
-                border-right: 1px solid #333;
+                border-right: 1px solid $carbon;
                 border-radius: 0 5px 0 0;
             }
 
@@ -79,33 +79,33 @@
                 position: absolute;
                 top: 0;
                 left: 50%;
-                border-left: 1px solid #333;
+                border-left: 1px solid $carbon;
                 width: 0;
                 height: 20px;
             }
         }
 
         .node-card {
-            border: 1px solid #333;
+            border: 1px solid $carbon;
             padding: 10px;
             display: inline-block;
             border-radius: 4px;
             transition: all 0.5s;
-            background-color: #fff;
+            background-color: $white;
             min-width: 160px;
             box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
             position: relative;
             z-index: 10;
 
             &:hover {
-                background: #f0f0f0;
+                background: $seashell;
                 transform: translateY(-2px);
                 box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
             }
 
             .member-name {
                 font-weight: 700;
-                color: #2c3e50;
+                color: $snap-chat;
                 font-size: 0.9rem;
                 display: block;
                 margin-bottom: 2px;
@@ -113,37 +113,37 @@
 
             .position-title {
                 font-size: 0.75rem;
-                color: #555;
+                color: $stone-cold;
                 font-style: italic;
             }
 
             // Level-based colors matching the user's image
             &.level-1 {
-                background-color: #406282; // Dark blue
-                border-color: #2c3e50;
+                background-color: $blue-ashes; // Dark blue
+                border-color: $snap-chat;
                 .member-name,
                 .position-title {
-                    color: #fff;
+                    color: $white;
                 }
             }
 
             &.level-2 {
-                background-color: #5b8fb9; // Medium blue
-                border-color: #406282;
+                background-color: $cliff-blue; // Medium blue
+                border-color: $blue-ashes;
                 .member-name,
                 .position-title {
-                    color: #fff;
+                    color: $white;
                 }
             }
 
             &.level-3 {
-                background-color: #d1e5f4; // Light blue
-                border-color: #5b8fb9;
+                background-color: $new-heights; // Light blue
+                border-color: $cliff-blue;
                 .member-name {
-                    color: #2c3e50;
+                    color: $snap-chat;
                 }
                 .position-title {
-                    color: #555;
+                    color: $stone-cold;
                 }
             }
 
@@ -151,10 +151,10 @@
                 background-color: #e3f2fd; // Very light blue
                 border-color: #90caf9;
                 .member-name {
-                    color: #2c3e50;
+                    color: $snap-chat;
                 }
                 .position-title {
-                    color: #666;
+                    color: $cursed-gray;
                 }
             }
 
@@ -181,8 +181,8 @@
                 font-size: 0.7rem;
                 border: 1px solid transparent;
                 &:hover {
-                    background: #eee;
-                    border-color: #ccc;
+                    background: $super-silver;
+                    border-color: $cerebral-gray;
                 }
             }
         }
