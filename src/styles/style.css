@@ -336,7 +336,7 @@
   top: -2px;
   right: -2px;
   background-color: #ff4757;
-  color: white;
+  color: #ffffff;
   font-size: 0.6rem;
   min-width: 14px;
   height: 14px;
@@ -1116,7 +1116,7 @@
 .budget-monitoring .pagination-controls .pagination-modern .page-item.disabled .page-link {
   background-color: #ececec;
   border-color: #dcdcdc;
-  color: #b5b5b5;
+  color: #e0e0e0;
   pointer-events: none;
 }
 
@@ -1150,7 +1150,7 @@
   padding: 8px 10px;
   border-radius: 14px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
-  border: 1px solid #eef1f4;
+  border: 1px solid #e9ecef;
 }
 
 .obr-container .form-label {
@@ -3129,7 +3129,7 @@ button:disabled {
   .general-ledger-content .table thead th {
     -webkit-print-color-adjust: exact;
     background-color: #6fab23 !important;
-    color: white !important;
+    color: #ffffff !important;
   }
 }
 
@@ -3209,7 +3209,7 @@ button:disabled {
   display: inline-block;
   border-radius: 4px;
   transition: all 0.5s;
-  background-color: #fff;
+  background-color: #ffffff;
   min-width: 160px;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
   position: relative;
@@ -3229,7 +3229,7 @@ button:disabled {
 }
 .org-chart-container .tree .node-card .position-title {
   font-size: 0.75rem;
-  color: #555;
+  color: #666;
   font-style: italic;
 }
 .org-chart-container .tree .node-card.level-1 {
@@ -3238,7 +3238,7 @@ button:disabled {
 }
 .org-chart-container .tree .node-card.level-1 .member-name,
 .org-chart-container .tree .node-card.level-1 .position-title {
-  color: #fff;
+  color: #ffffff;
 }
 .org-chart-container .tree .node-card.level-2 {
   background-color: #5b8fb9;
@@ -3246,7 +3246,7 @@ button:disabled {
 }
 .org-chart-container .tree .node-card.level-2 .member-name,
 .org-chart-container .tree .node-card.level-2 .position-title {
-  color: #fff;
+  color: #ffffff;
 }
 .org-chart-container .tree .node-card.level-3 {
   background-color: #d1e5f4;
@@ -3256,7 +3256,7 @@ button:disabled {
   color: #2c3e50;
 }
 .org-chart-container .tree .node-card.level-3 .position-title {
-  color: #555;
+  color: #666;
 }
 .org-chart-container .tree .node-card.level-4 {
   background-color: #e3f2fd;

@@ -10,6 +10,7 @@ $light-gray: #f2f2f2 !default;
 $green: #6fab23 !default;
 $red: #ff4d4f !default;
 $Seashell: #f0f0f0 !default;
+$seashell: #f0f0f0 !default;
 $silver-lining: #eef2ec !default;
 $medium-spring: #9ad000 !default;
 $apple-green: #86bf00 !default;
@@ -26,7 +27,7 @@ $gainsboro: #dcdcdc;
 $snow-white: #f4f7fa;
 $order-green: #0f5132;
 $mirador: #badbcc;
-$azure-mist:#f0fff4;
+$azure-mist: #f0fff4;
 $red-dahlia: #842029;
 $rose-reminder: #f5c2c7;
 $sea-salt-sherbet: #fff5f5;
@@ -48,7 +49,7 @@ $quarry: #8c939a;
 $icewind-dale: #e9ecef;
 $snap-chat: #2c3e50;
 $dynamic-black: #1e1e1e;
-$dr-white: #f9fafb; 
+$dr-white: #f9fafb;
 $white-solid: #f4f7fa;
 $bright-star: #dee2e6;
 $cruel-ruby: #dc3545;
@@ -57,7 +58,7 @@ $pinball: #d3d3d3;
 $watermelon: #ff4757;
 $total-eclipse: #2f3542;
 $emptiness: #fcfcfc;
-$carbom: #333;
+$carbon: #333;
 $stone-cold: #555;
 $blue-ashes: #406282;
 $cliff-blue: #5b8fb9;
@@ -68,10 +69,7 @@ $cerebral-gray: #ccc;
 $wizard-white: #e3f2fd;
 $clear-sky: #90caf9;
 
-
-
-
-
 // box shadows
-$shadow-main: rgba(0, 0, 0, 0.15) 0px 15px 25px,
+$shadow-main:
+    rgba(0, 0, 0, 0.15) 0px 15px 25px,
     rgba(0, 0, 0, 0.05) 0px 5px 10px !important;
