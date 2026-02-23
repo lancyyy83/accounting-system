@@ -1,5 +1,3 @@
-import { time } from 'framer-motion'
-import { desc, path } from 'framer-motion/client'
 import { Link } from 'react-router-dom'
 
 function Content() {
@@ -70,7 +68,7 @@ function Content() {
             action: 'Manage Departments',
             path: '/settings/departments',
         },
-                {
+        {
             title: 'Vendors',
             description: 'Manage vendor information and supplier details',
             action: 'Manage Vendors',

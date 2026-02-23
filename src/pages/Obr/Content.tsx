@@ -40,6 +40,9 @@ interface Branch {
     branch_id: string
     branch_name: string
     region: string
+    section_a_name?: string
+    section_b_name?: string
+    section_c_name?: string
 }
 
 interface Vendor {
@@ -166,18 +169,26 @@ function Content() {
         loadExcelData()
         fetchNextObrNumber()
         fetchValidationSettings()
-        fetchSignatories()
     }, [])
 
     useEffect(() => {
         if (selectedBranchId) {
             fetchFundsByBranch()
+            const branch = branches.find((b) => b.branch_id === selectedBranchId)
+            if (branch) {
+                setSignatories({
+                    requestingHead: branch.section_a_name || 'N/A',
+                    budgetOfficer: branch.section_b_name || 'N/A',
+                    accountant: branch.section_c_name || 'N/A',
+                })
+            }
             setFormData((prev) => ({ ...prev, fund_id: '' }))
         } else {
             setFunds([])
+            setSignatories({ requestingHead: 'N/A', budgetOfficer: 'N/A', accountant: 'N/A' })
             setFormData((prev) => ({ ...prev, fund_id: '' }))
         }
-    }, [selectedBranchId])
+    }, [selectedBranchId, branches])
 
     const fetchBranches = async () => {
         try {
@@ -196,14 +207,12 @@ function Content() {
             return
         }
 
-        const filtered = branches.filter(
-            (b) => b.region === selectedRegion
-        )
+        const filtered = branches.filter((b) => b.region === selectedRegion)
 
         setFilteredBranches(filtered)
         setSelectedBranchId('')
         setFunds([])
-        setFormData(prev => ({ ...prev, fund_id: '' }))
+        setFormData((prev) => ({ ...prev, fund_id: '' }))
     }, [selectedRegion, branches])
 
     const fetchVendors = async () => {
@@ -223,24 +232,6 @@ function Content() {
             setFunds(data)
         } catch (error) {
             console.error('Error fetching funds by branch:', error)
-        }
-    }
-
-    const fetchSignatories = async () => {
-        try {
-            const response = await fetch(`${API_BASE_URL}/org-structure/members`)
-            if (response.ok) {
-                const members = await response.json()
-                const sigs: any = {}
-                members.forEach((m: any) => {
-                    if (m.signatory_role === 'requesting_head') sigs.requestingHead = m.full_name
-                    if (m.signatory_role === 'budget_officer') sigs.budgetOfficer = m.full_name
-                    if (m.signatory_role === 'accountant') sigs.accountant = m.full_name
-                })
-                setSignatories(sigs)
-            }
-        } catch (error) {
-            console.error('Error fetching signatories:', error)
         }
     }
 
@@ -500,12 +491,7 @@ function Content() {
         ]
 
         for (const rule of fieldRules) {
-            const isFieldEmpty =
-                rule.field === 'region'
-                    ? !selectedRegion
-                    : rule.field === 'branch'
-                        ? !selectedBranchId
-                        : !formData[rule.field as keyof typeof formData]
+            const isFieldEmpty = rule.field === 'region' ? !selectedRegion : rule.field === 'branch' ? !selectedBranchId : !formData[rule.field as keyof typeof formData]
             const isMandatory = isRuleEnabled(rule.key, true)
 
             if (isMandatory && isFieldEmpty) {
@@ -514,7 +500,7 @@ function Content() {
                     message: getRuleMessage(rule.key, rule.defaultMsg),
                 })
                 setShowFailedModal(true)
-                setErrors((prev: any) => ({ ...prev, [rule.field === 'region' ? 'region' : rule.field === 'branch' ? 'branch' : rule.field]: true, }))
+                setErrors((prev: any) => ({ ...prev, [rule.field === 'region' ? 'region' : rule.field === 'branch' ? 'branch' : rule.field]: true }))
                 return
             }
         }
@@ -694,13 +680,7 @@ function Content() {
                                         <i className="bi bi-calendar3 me-2"></i>
                                         Date {isRuleEnabled('date_required', true) && <span className="required-asterisk">*</span>}
                                     </label>
-                                    <input
-                                        type="date"
-                                        name="date"
-                                        className={`form-control ${errors.date ? 'is-invalid' : ''}`}
-                                        value={formData.date}
-                                        onChange={handleInputChange}
-                                    />
+                                    <input type="date" name="date" className={`form-control ${errors.date ? 'is-invalid' : ''}`} value={formData.date} onChange={handleInputChange} />
                                 </div>
                             </div>
 
@@ -758,7 +738,7 @@ function Content() {
                                         disabled={!selectedRegion}
                                     >
                                         <option value="">Select Branch</option>
-                                        {filteredBranches.map(branch => (
+                                        {filteredBranches.map((branch) => (
                                             <option key={branch.branch_id} value={branch.branch_id}>
                                                 {branch.branch_name}
                                             </option>
@@ -774,15 +754,9 @@ function Content() {
                                         <i className="bi bi-wallet2 me-2"></i>
                                         Fund {isRuleEnabled('fund_required', true) && <span className="required-asterisk">*</span>}
                                     </label>
-                                    <select
-                                        name="fund_id"
-                                        className={`form-control ${errors.fund_id ? 'is-invalid border border-danger' : ''}`}
-                                        value={formData.fund_id}
-                                        onChange={handleInputChange}
-                                        disabled={!selectedBranchId}
-                                    >
+                                    <select name="fund_id" className={`form-control ${errors.fund_id ? 'is-invalid border border-danger' : ''}`} value={formData.fund_id} onChange={handleInputChange} disabled={!selectedBranchId}>
                                         <option value="">Select Fund</option>
-                                        {funds.map(fund => (
+                                        {funds.map((fund) => (
                                             <option key={fund.fund_id} value={fund.fund_id}>
                                                 {fund.fund_name}
                                             </option>
@@ -800,13 +774,7 @@ function Content() {
                                         <i className="bi bi-building me-2"></i>
                                         Department {isRuleEnabled('dept_required', true) && <span className="required-asterisk">*</span>}
                                     </label>
-                                    <select
-                                        name="dept_id"
-                                        className={`form-control ${errors.dept_id ? 'is-invalid border border-danger' : ''}`}
-                                        value={formData.dept_id}
-                                        onChange={handleInputChange}
-                                        disabled={!formData.fund_id}
-                                    >
+                                    <select name="dept_id" className={`form-control ${errors.dept_id ? 'is-invalid border border-danger' : ''}`} value={formData.dept_id} onChange={handleInputChange} disabled={!formData.fund_id}>
                                         <option value="">Select Department</option>
                                         {departments.map((dept) => (
                                             <option key={dept.dept_id} value={dept.dept_id}>
@@ -824,12 +792,7 @@ function Content() {
                                         <i className="bi bi-shop me-2"></i>
                                         Vendor {isRuleEnabled('vendor_required', true) && <span className="required-asterisk">*</span>}
                                     </label>
-                                    <select
-                                        name="vendor_id"
-                                        className={`form-control ${errors.vendor_id ? 'is-invalid border border-danger' : ''}`}
-                                        value={formData.vendor_id}
-                                        onChange={(e) => handleVendorChange(e.target.value)}
-                                    >
+                                    <select name="vendor_id" className={`form-control ${errors.vendor_id ? 'is-invalid border border-danger' : ''}`} value={formData.vendor_id} onChange={(e) => handleVendorChange(e.target.value)}>
                                         <option value="">Select Vendor</option>
                                         {vendors.map((vendor) => (
                                             <option key={vendor.vendor_id} value={vendor.vendor_id}>

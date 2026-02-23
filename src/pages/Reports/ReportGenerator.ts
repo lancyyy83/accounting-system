@@ -83,13 +83,12 @@ export const generateReportFile = (params: GenerateReportParams) => {
         doc.setFont('helvetica', 'normal')
         doc.setTextColor(100, 100, 100)
         doc.text(`For the period: ${new Date(startDate).toLocaleDateString()} to ${new Date(endDate).toLocaleDateString()}`, pageWidth / 2, 44, { align: 'center' })
-        
+
         // Check if there are multiple different currencies
         const uniqueCurrencies = new Set(Object.values(tableCurrencies))
         const isMixedCurrency = uniqueCurrencies.size > 1 || (uniqueCurrencies.size === 1 && !uniqueCurrencies.has(currency))
-        const displayCurrency = isMixedCurrency ? 'Mixed Currencies' : currency
         const hasNonPHPCurrency = currency !== 'PHP' || isMixedCurrency
-        
+
         if (reportType === 'ledger' && hasNonPHPCurrency) {
             doc.setFontSize(9)
             doc.setTextColor(111, 171, 35)
@@ -185,12 +184,12 @@ export const generateReportFile = (params: GenerateReportParams) => {
                 margin: { left: marginLeft, right: marginRight },
             })
         } else if (reportType === 'ledger') {
-            const accounts = Array.from(new Set(data.map((item: any) => item.uacs_code)))
+            const accounts = Array.from(new Set(data.map((item: any) => item.uacs_code))) as string[]
 
             accounts.forEach((code, index) => {
                 const accountEntries = data.filter((e: any) => e.uacs_code === code)
                 const accountName = accountEntries[0]?.account_name
-                
+
                 // Use table-specific currency if set, otherwise use global currency
                 const tableCurrency = tableCurrencies[code] || currency
                 const tableFactor = exchangeRates[tableCurrency] || conversionFactor
@@ -209,14 +208,7 @@ export const generateReportFile = (params: GenerateReportParams) => {
                 const accountDisplay = accountName ? `${code} - ${accountName}` : code
                 doc.text(`ACCOUNT: ${accountDisplay}`, marginLeft, yPos - 3)
 
-                const tableRows = accountEntries.map((entry: any) => [
-                    new Date(entry.jev_date).toLocaleDateString(),
-                    entry.jev_id,
-                    entry.payee,
-                    ((parseFloat(entry.debit) || 0) * tableFactor).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-                    ((parseFloat(entry.credit) || 0) * tableFactor).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-                    entry.credit_status ? 'PAID' : parseFloat(entry.credit) > 0 ? 'UNPAID' : '-'
-                ])
+                const tableRows = accountEntries.map((entry: any) => [new Date(entry.jev_date).toLocaleDateString(), entry.jev_id, entry.payee, ((parseFloat(entry.debit) || 0) * tableFactor).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }), ((parseFloat(entry.credit) || 0) * tableFactor).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }), entry.credit_status ? 'PAID' : parseFloat(entry.credit) > 0 ? 'UNPAID' : '-'])
 
                 const totalDebit = accountEntries.reduce((sum: number, e: any) => sum + (parseFloat(e.debit) || 0), 0) * tableFactor
                 const totalCredit = accountEntries.reduce((sum: number, e: any) => sum + (parseFloat(e.credit) || 0), 0) * tableFactor

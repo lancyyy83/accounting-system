@@ -17,6 +17,10 @@ interface User {
     sex: string
     company_id: string
     phone_number: string
+    branch_id?: string
+    dept_id?: string
+    member_id?: number
+    reports_to_member_id?: number
 }
 
 interface EditUserFormProps {
@@ -39,9 +43,34 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
         sex: user.sex,
         company_id: user.company_id || '',
         phone_number: user.phone_number || '',
+        branch_id: user.branch_id || '',
+        dept_id: user.dept_id || '',
+        reports_to_member_id: user.reports_to_member_id?.toString() || '',
         password: '',
         confirmPassword: '',
     })
+
+    const [branches, setBranches] = useState<any[]>([])
+    const [departments, setDepartments] = useState<any[]>([])
+    const [approvers, setApprovers] = useState<any[]>([])
+
+    useEffect(() => {
+        const fetchMetadata = async () => {
+            try {
+                const [branchesRes, deptsRes, membersRes] = await Promise.all([fetch(`${API_BASE_URL}/branches`), fetch(`${API_BASE_URL}/departments`), fetch(`${API_BASE_URL}/org-structure/members`)])
+                const branchesData = await branchesRes.json()
+                const deptsData = await deptsRes.json()
+                const membersData = await membersRes.json()
+
+                setBranches(Array.isArray(branchesData) ? branchesData.filter((b: any) => Number(b.status) === 1) : [])
+                setDepartments(Array.isArray(deptsData) ? deptsData.filter((d: any) => Number(d.status) === 1) : [])
+                setApprovers(Array.isArray(membersData) ? membersData.filter((m: any) => Number(m.status) === 1 && m.member_id !== user.member_id) : [])
+            } catch (error) {
+                console.error('Error fetching metadata:', error)
+            }
+        }
+        fetchMetadata()
+    }, [user.member_id])
 
     const [errors, setErrors] = useState<Partial<typeof formData>>({})
     const [isSubmitting, setIsSubmitting] = useState(false)
@@ -63,6 +92,9 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
             sex: user.sex,
             company_id: user.company_id || '',
             phone_number: user.phone_number || '',
+            branch_id: user.branch_id || '',
+            dept_id: user.dept_id || '',
+            reports_to_member_id: user.reports_to_member_id?.toString() || '',
             password: '',
             confirmPassword: '',
         })
@@ -98,6 +130,9 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
         if (!formData.last_name.trim()) newErrors.last_name = 'Last name is required'
         if (!formData.birthdate) newErrors.birthdate = 'Birthdate is required'
         if (!formData.company_id.trim()) newErrors.company_id = 'Company ID is required'
+        if (!formData.branch_id) newErrors.branch_id = 'Branch is required'
+        if (!formData.dept_id) newErrors.dept_id = 'Department is required'
+        if (!formData.reports_to_member_id) newErrors.reports_to_member_id = 'Reporting manager is required'
         if (!formData.phone_number.trim()) newErrors.phone_number = 'Phone number is required'
         if (!formData.designation.trim()) newErrors.designation = 'Designation is required'
 
@@ -130,6 +165,7 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
                     ...formData,
                     access_level: parseInt(formData.access_level),
                     status: parseInt(formData.status),
+                    reports_to_member_id: formData.reports_to_member_id ? parseInt(formData.reports_to_member_id) : null,
                 }),
             })
 
@@ -287,6 +323,54 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
                             <label htmlFor="designation">Designation *</label>
                             <input type="text" id="designation" name="designation" className={`form-control ${errors.designation ? 'error' : ''}`} value={formData.designation} onChange={handleChange} placeholder="Enter designation" />
                             {errors.designation && <span className="error-message">{errors.designation}</span>}
+                        </div>
+                    </div>
+
+                    {/* Branch */}
+                    <div className="col-md-6">
+                        <div className="form-group">
+                            <label htmlFor="branch_id">Branch *</label>
+                            <select id="branch_id" name="branch_id" className={`form-control ${errors.branch_id ? 'error' : ''}`} value={formData.branch_id} onChange={handleChange}>
+                                <option value="">Select Branch</option>
+                                {branches.map((b) => (
+                                    <option key={b.branch_id} value={b.branch_id}>
+                                        {b.branch_name}
+                                    </option>
+                                ))}
+                            </select>
+                            {errors.branch_id && <span className="error-message">{errors.branch_id}</span>}
+                        </div>
+                    </div>
+
+                    {/* Department */}
+                    <div className="col-md-6">
+                        <div className="form-group">
+                            <label htmlFor="dept_id">Department *</label>
+                            <select id="dept_id" name="dept_id" className={`form-control ${errors.dept_id ? 'error' : ''}`} value={formData.dept_id} onChange={handleChange}>
+                                <option value="">Select Department</option>
+                                {departments.map((d) => (
+                                    <option key={d.dept_id} value={d.dept_id}>
+                                        {d.dept_name}
+                                    </option>
+                                ))}
+                            </select>
+                            {errors.dept_id && <span className="error-message">{errors.dept_id}</span>}
+                        </div>
+                    </div>
+
+                    {/* Reports To */}
+                    <div className="col-md-6">
+                        <div className="form-group">
+                            <label htmlFor="reports_to_member_id">Reports To *</label>
+                            <select id="reports_to_member_id" name="reports_to_member_id" className={`form-control ${errors.reports_to_member_id ? 'error' : ''}`} value={formData.reports_to_member_id} onChange={handleChange}>
+                                <option value="">Select Supervisor/Manager</option>
+                                {approvers.map((m) => (
+                                    <option key={m.member_id} value={m.member_id}>
+                                        {m.full_name} ({m.position_title})
+                                    </option>
+                                ))}
+                            </select>
+                            {errors.reports_to_member_id && <span className="error-message">{errors.reports_to_member_id}</span>}
                         </div>
                     </div>
 
