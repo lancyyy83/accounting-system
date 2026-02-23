@@ -15,6 +15,7 @@ interface ObrData {
     payee: string
     address: string
     fundName: string
+    regionName: string
     branchName: string
     departmentName: string
     fundClusterCode: string
@@ -38,19 +39,36 @@ export const generateObrPdf = (data: ObrData) => {
     const contentWidth = pageWidth - marginLeft - marginRight
 
     // Header
-    doc.setFontSize(10)
-    doc.text('Republic of the Philippines', pageWidth / 2, 15, { align: 'center' })
-    doc.text('[Agency/Entity Name]', pageWidth / 2, 20, { align: 'center' })
-    doc.text('[Office Name]', pageWidth / 2, 25, { align: 'center' })
+    let headerY = 15
 
-    doc.setFontSize(12)
+    doc.setFont('helvetica', 'normal')
+    doc.setFontSize(10)
+    doc.text('Republic of the Philippines', pageWidth / 2, headerY, { align: 'center' })
+    headerY += 5
+
+    doc.text('[Agency/Entity Name]', pageWidth / 2, headerY, { align: 'center' })
+    headerY += 5
+
     doc.setFont('helvetica', 'bold')
-    doc.text('OBLIGATION REQUEST', pageWidth / 2, 35, { align: 'center' })
+    doc.text(data.departmentName || '[Office Name]', pageWidth / 2, headerY, { align: 'center' })
+    headerY += 5
+
+    doc.setFont('helvetica', 'normal')
+    doc.setFontSize(9)
+    const regionBranch = [data.regionName, data.branchName].filter(Boolean).join('  |  ')
+    if (regionBranch) {
+        doc.text(regionBranch, pageWidth / 2, headerY, { align: 'center' })
+        headerY += 8
+    }
+
+    doc.setFont('helvetica', 'bold')
+    doc.setFontSize(12)
+    doc.text('OBLIGATION REQUEST', pageWidth / 2, headerY, { align: 'center' })
 
     // OBR Number and Date
     doc.setFontSize(9)
     doc.setFont('helvetica', 'normal')
-    let yPos = 45
+    let yPos = headerY + 5
 
     doc.text(`OBR No.: ${data.obrId || '_________________'}`, marginLeft, yPos)
     doc.text(`Date: ${data.date || '_________________'}`, pageWidth - marginRight - 60, yPos)
