@@ -25,6 +25,7 @@ import Departments from './pages/Settings/Components/FDepartments/Departments'
 import Liability from './pages/Liability/Liability'
 import Vendors from './pages/Settings/Components/FVendors/Vendors'
 import Ledger from './pages/GeneralLedger/Ledger'
+import AccountsPayable from './pages/AccountsPayable/Templates'
 
 function App() {
     return (
@@ -103,6 +104,14 @@ function App() {
                         element={
                             <ProtectedRoute>
                                 <Ledger />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/accounts-payable"
+                        element={
+                            <ProtectedRoute>
+                                <AccountsPayable />
                             </ProtectedRoute>
                         }
                     />
@@ -196,14 +205,14 @@ function App() {
                             </ProtectedRoute>
                         }
                     />
-                                <Route
-                    path="/settings/Vendors"
-                    element={
-                        <ProtectedRoute>
-                            <Vendors />
-                        </ProtectedRoute>
-                    }
-                />
+                    <Route
+                        path="/settings/Vendors"
+                        element={
+                            <ProtectedRoute>
+                                <Vendors />
+                            </ProtectedRoute>
+                        }
+                    />
                 </Routes>
             </SidebarProvider>
         </BrowserRouter>
