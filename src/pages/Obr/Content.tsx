@@ -22,6 +22,7 @@ interface ObrLineItem {
     description?: string
     quantity?: number
     amount: number
+    amountInput?: string
 }
 
 interface Department {
@@ -33,11 +34,6 @@ interface Fund {
     fund_id: number
     fund_name: string
     budget: number
-}
-
-interface Region {
-    region_id: string
-    region_name: string
 }
 
 interface Branch {
@@ -102,6 +98,40 @@ function Content() {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2,
         })
+    }
+
+    const formatNumber = (value: number | string) => {
+        if (value === '' || value === null || value === undefined) return ''
+        const num = typeof value === 'number'
+            ? value
+            : Number(value.toString().replace(/,/g, ''))
+        if (isNaN(num)) return ''
+        return num.toLocaleString('en-PH')
+    }
+
+    const parseNumber = (value: string) => {
+        const parsed = Number(value.replace(/,/g, ''))
+        return isNaN(parsed) ? 0 : parsed
+    }
+
+    const stripNonNumeric = (value: string) => {
+        return value.replace(/[^0-9.]/g, '')
+    }
+
+    const formatWithCommas = (value: string) => {
+        if (!value) return ''
+
+        const endsWithDot = value.endsWith('.')
+        const [intPart, decimalPart] = value.split('.')
+        const formattedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+
+        if (endsWithDot) return `${formattedInt}.`
+
+        if (decimalPart !== undefined) {
+            return `${formattedInt}.${decimalPart}`
+        }
+
+        return formattedInt
     }
 
     const initialFormData = {
@@ -317,7 +347,7 @@ function Content() {
         }
     }
 
-    const [lineItems, setLineItems] = useState<ObrLineItem[]>([{ id: 1, particulars: '', uacsCode: '', description: '', amount: 0 }])
+    const [lineItems, setLineItems] = useState<ObrLineItem[]>([{ id: 1, particulars: '', uacsCode: '', description: '', amount: 0, amountInput: '' }])
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
         const { name, value } = e.target
@@ -375,12 +405,12 @@ function Content() {
                 return
             }
         }
-        setLineItems((prev) => prev.map((item) => (item.id === id ? { ...item, [field]: value } : item)))
+        setLineItems((prev) => prev.map((item) => (item.id === id ? { ...item, amountInput: item.amountInput ?? '', [field]: value, } : item)))
     }
 
     const addLineItem = () => {
         const newId = Math.max(...lineItems.map((i) => i.id), 0) + 1
-        setLineItems([...lineItems, { id: newId, particulars: '', uacsCode: '', description: '', amount: 0 }])
+        setLineItems([...lineItems, { id: newId, particulars: '', uacsCode: '', description: '', amount: 0, amountInput: '' }])
     }
 
     const removeLineItem = (id: number) => {
@@ -432,6 +462,7 @@ function Content() {
         const pdfData = {
             obrId: formData.obrNumber,
             date: formData.date,
+            regionName: selectedRegion || '',
             payee: formData.payee,
             address: formData.address,
             fundName: selectedFund?.fund_name || '',
@@ -627,8 +658,6 @@ function Content() {
             setShowFailedModal(true)
         }
     }
-
-    const isProcurementNotSelected = !formData.procurementType
 
     return (
         <div className="page-surface p-4">
@@ -967,7 +996,7 @@ function Content() {
                                                     <div className="col-6">
                                                         <div className="form-group-modern">
                                                             <label className="form-label-modern">Quantity</label>
-                                                            <input type="number" className="form-control form-control-sm" disabled={!formData.procurementType} placeholder="0" value={item.quantity || ''} onChange={(e) => handleLineItemChange(item.id, 'quantity', parseFloat(e.target.value) || 0)} required min="0" />
+                                                            <input type="text" inputMode="numeric" className="form-control form-control-sm" placeholder="0" value={formatNumber(item.quantity ?? '')} onChange={(e) => handleLineItemChange(item.id, 'quantity', parseNumber(e.target.value))} />
                                                         </div>
                                                     </div>
                                                 )}
@@ -975,7 +1004,24 @@ function Content() {
                                                 <div className="col-6">
                                                     <div className="form-group-modern">
                                                         <label className="form-label-modern">Amount</label>
-                                                        <input type="number" className="form-control form-control-sm" disabled={!formData.procurementType} placeholder="0.00" value={item.amount || ''} onChange={(e) => handleLineItemChange(item.id, 'amount', parseFloat(e.target.value) || 0)} required />
+                                                        <input type="text" inputMode="decimal" className="form-control form-control-sm" placeholder="0.00" value={item.amountInput ?? ''} onChange={(e) => {
+                                                            const raw = stripNonNumeric(e.target.value)
+
+                                                            if ((raw.match(/\./g) || []).length > 1) return
+
+                                                            const formatted = formatWithCommas(raw)
+
+                                                            handleLineItemChange(item.id, 'amountInput', formatted)
+                                                            handleLineItemChange(
+                                                                item.id,
+                                                                'amount',
+                                                                raw === '' || raw === '.'
+                                                                    ? 0
+                                                                    : Number(raw))
+                                                        }}
+
+                                                            onBlur={() => { handleLineItemChange(item.id, 'amountInput', formatCurrency(item.amount)) }}
+                                                        />
                                                     </div>
                                                 </div>
                                             </div>
