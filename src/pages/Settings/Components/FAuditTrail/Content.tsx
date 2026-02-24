@@ -26,17 +26,14 @@ function Content() {
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
 
-    // Excel data states
     const [uacsOptions, setUacsOptions] = useState<UacsOption[]>([])
     const [fundClusterOptions, setFundClusterOptions] = useState<FundClusterOption[]>([])
     const [programProjectOptions, setProgramProjectOptions] = useState<ProgramProjectOption[]>([])
 
-    // States for modals
     const [selectedObligation, setSelectedObligation] = useState<ObligationDetail | null>(null)
     const [selectedJev, setSelectedJev] = useState<any | null>(null)
     const [isFetchingDetail, setIsFetchingDetail] = useState(false)
 
-    // Filter states
     const [search, setSearch] = useState('')
     const [fromDate, setFromDate] = useState('')
     const [toDate, setToDate] = useState('')
@@ -64,8 +61,6 @@ function Content() {
                 transactionId: auditId,
                 action: action || '',
             } as AuditLog)
-
-            // Clear location state to prevent modal from re-opening
             window.history.replaceState({}, document.title)
         }
     }, [location.state, loading, uacsOptions])
@@ -216,9 +211,9 @@ function Content() {
                     </div>
                 ) : (
                     <>
-                        <div className="table-responsive">
-                            <table className="table table-hover">
-                                <thead>
+                        <div className="approval-queue">
+                            <table className="table align-middle">
+                                <thead className="table-header-green">
                                     <tr>
                                         <th>Timestamp</th>
                                         <th>Actor</th>
@@ -281,7 +276,6 @@ function Content() {
             </div>
 
             {selectedObligation && <ObligationDetailsModal selectedObligation={selectedObligation} setSelectedObligation={setSelectedObligation} getFundClusterDescription={getFundClusterDescription} getProgramProjectDescription={getProgramProjectDescription} getUacsDescription={getUacsDescription} />}
-
             {selectedJev && <JevDetailsModal selectedJev={selectedJev} setSelectedJev={setSelectedJev} getUacsDescription={getUacsDescription} />}
         </div>
     )

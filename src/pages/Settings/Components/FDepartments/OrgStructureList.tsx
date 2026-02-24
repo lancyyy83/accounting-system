@@ -1,8 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { API_BASE_URL } from '../../../../config/api'
 import OrgMemberModal from './OrgMemberModal'
-import OrgMemberActionModal from '../../../../components/OrgMemberActionModal'
-import ConfirmDeleteModal from '../../../../components/ConfirmDeleteModal'
 
 interface OrgMemberHierarchy {
     member_id: number
@@ -57,24 +55,16 @@ function OrgStructureList() {
     const [error, setError] = useState<string | null>(null)
     const [viewMode, setViewMode] = useState<'chart' | 'table'>('chart')
 
-    // Added missing states
-    const [actionMember, setActionMember] = useState<OrgMemberHierarchy | null>(null)
-    const [showConfirmDelete, setShowConfirmDelete] = useState(false)
-    const [memberToDelete, setMemberToDelete] = useState<OrgMemberHierarchy | null>(null)
-
-    // Derived regions list
     const regions = useMemo(() => {
         const uniqueRegions = Array.from(new Set(branches.map((b) => b.region).filter(Boolean)))
         return uniqueRegions.sort()
     }, [branches])
 
-    // Derived branches list based on selected region
     const filteredBranches = useMemo(() => {
         if (!selectedRegion) return branches
         return branches.filter((b) => b.region === selectedRegion)
     }, [branches, selectedRegion])
 
-    // Modal states
     const [showModal, setShowModal] = useState(false)
     const [editData, setEditData] = useState<OrgMemberHierarchy | null>(null)
 
@@ -128,31 +118,11 @@ function OrgStructureList() {
         }
     }
 
-    // called AFTER user confirms
-    const confirmDeleteMember = async () => {
-        if (!memberToDelete) return
-
-        try {
-            const response = await fetch(`${API_BASE_URL}/org-structure/members/${memberToDelete.member_id}`, { method: 'DELETE' })
-
-            if (!response.ok) throw new Error('Failed to delete member')
-
-            setShowConfirmDelete(false)
-            setMemberToDelete(null)
-            fetchHierarchy()
-        } catch (err) {
-            alert('Error deleting member: ' + (err instanceof Error ? err.message : 'Unknown error'))
-        }
-    }
-
-    // Re-calculate tree only when members change or branch/region filter changes
     const filteredMembers = useMemo(() => {
-        // 0. If branch is not selected, return empty as per user requirement to avoid clutter
         if (!selectedBranch) return []
 
         let result = members
 
-        // 1. Filter by branch (mandatory for display)
         return result.filter((m) => String(m.branch_id) === String(selectedBranch))
     }, [members, selectedBranch])
 
@@ -212,8 +182,31 @@ function OrgStructureList() {
 
     return (
         <div className="org-structure-container">
-            <div className="d-flex justify-content-between align-items-center mb-3">
-                <div className="d-flex gap-2">
+            <div className="d-flex justify-content-between align-items-center">
+                <div className="d-flex gap-2 modern-filters">
+                    <select
+                        className="form-select form-select-sm"
+                        style={{ width: '180px' }}
+                        value={selectedRegion}
+                        onChange={(e) => {
+                            setSelectedRegion(e.target.value)
+                            setSelectedBranch('')
+                        }} >
+                        <option value="">All Regions</option>
+                        {regions.map((region) => (
+                            <option key={region} value={region}>
+                                {region}
+                            </option>
+                        ))}
+                    </select>
+                    <select className="form-select form-select-sm" style={{ width: '180px' }} value={selectedBranch} onChange={(e) => setSelectedBranch(e.target.value)} disabled={!selectedRegion && branches.length > 0 && regions.length > 0}>
+                        <option value="">{selectedRegion ? 'All Branches' : 'Select Region First'}</option>
+                        {filteredBranches.map((b) => (
+                            <option key={b.branch_id} value={b.branch_id}>
+                                {b.branch_name}
+                            </option>
+                        ))}
+                    </select>
                     <button
                         className="btn btn-primary btn-sm"
                         onClick={() => {
@@ -224,32 +217,6 @@ function OrgStructureList() {
                     >
                         <i className="bi bi-plus-circle"></i> Add New Position
                     </button>
-
-                    <select
-                        className="form-select form-select-sm"
-                        style={{ width: '180px' }}
-                        value={selectedRegion}
-                        onChange={(e) => {
-                            setSelectedRegion(e.target.value)
-                            setSelectedBranch('') // Reset branch when region changes
-                        }}
-                    >
-                        <option value="">All Regions</option>
-                        {regions.map((region) => (
-                            <option key={region} value={region}>
-                                {region}
-                            </option>
-                        ))}
-                    </select>
-
-                    <select className="form-select form-select-sm" style={{ width: '180px' }} value={selectedBranch} onChange={(e) => setSelectedBranch(e.target.value)} disabled={!selectedRegion && branches.length > 0 && regions.length > 0}>
-                        <option value="">{selectedRegion ? 'All Branches' : 'Select Region First'}</option>
-                        {filteredBranches.map((b) => (
-                            <option key={b.branch_id} value={b.branch_id}>
-                                {b.branch_name}
-                            </option>
-                        ))}
-                    </select>
                 </div>
 
                 <div className="approval-queue">
@@ -281,7 +248,14 @@ function OrgStructureList() {
                         {processedTreeData.length > 0 ? (
                             <ul>
                                 {processedTreeData.map((rootNode) => (
-                                    <TreeNode key={rootNode.member_id} node={rootNode} onViewActions={(node) => setActionMember(node)} />
+                                    <TreeNode
+                                        key={rootNode.member_id}
+                                        node={rootNode}
+                                        onViewActions={(node) => {
+                                            setEditData(node)
+                                            setShowModal(true)
+                                        }}
+                                    />
                                 ))}
                             </ul>
                         ) : (
@@ -321,7 +295,8 @@ function OrgStructureList() {
                                                 className="btn btn-sm edit-btn px-3"
                                                 title="View Actions"
                                                 onClick={() => {
-                                                    setActionMember(member)
+                                                    setEditData(member)
+                                                    setShowModal(true)
                                                 }}
                                             >
                                                 <i className="bi bi-eye me-0"></i>
@@ -341,35 +316,7 @@ function OrgStructureList() {
                 </div>
             )}
 
-            {actionMember && (
-                <OrgMemberActionModal
-                    memberName={actionMember.full_name}
-                    positionTitle={actionMember.position_title}
-                    onClose={() => setActionMember(null)}
-                    onEdit={() => {
-                        setEditData(actionMember)
-                        setShowModal(true)
-                        setActionMember(null)
-                    }}
-                    onDelete={() => {
-                        setActionMember(null)
-                        setMemberToDelete(actionMember)
-                        setShowConfirmDelete(true)
-                    }}
-                />
-            )}
             <OrgMemberModal show={showModal} onClose={() => setShowModal(false)} onSave={handleSaveMember} allMembers={members} editData={editData || (selectedBranch ? ({ branch_id: selectedBranch } as any) : null)} />
-            {showConfirmDelete && memberToDelete && (
-                <ConfirmDeleteModal
-                    title="Delete Position"
-                    message={`Are you sure you want to delete "${memberToDelete.position_title}" assigned to ${memberToDelete.full_name}? This action cannot be undone.`}
-                    onCancel={() => {
-                        setShowConfirmDelete(false)
-                        setMemberToDelete(null)
-                    }}
-                    onConfirm={confirmDeleteMember}
-                />
-            )}
         </div>
     )
 }

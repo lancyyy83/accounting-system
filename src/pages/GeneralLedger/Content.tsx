@@ -31,21 +31,15 @@ function Content() {
     const [loading, setLoading] = useState(false)
     const [funds, setFunds] = useState<Fund[]>([])
     const [departments, setDepartments] = useState<Department[]>([])
-
-    // Filters
     const [selectedFundId, setSelectedFundId] = useState('')
     const [selectedDeptId, setSelectedDeptId] = useState('')
     const [startDate, setStartDate] = useState('')
     const [endDate, setEndDate] = useState('')
     const [accountCode, setAccountCode] = useState('')
-
-    // Currencies and Exchange Rates
     const [selectedCurrency, setSelectedCurrency] = useState('PHP')
     const [tableCurrencies, setTableCurrencies] = useState<Record<string, string>>({})
     const [exchangeRates, setExchangeRates] = useState<Record<string, number>>({ PHP: 1 })
     const supportedCurrencies = ['PHP', 'USD', 'EUR', 'JPY', 'GBP', 'AUD', 'CAD', 'SGD', 'CNY', 'HKD']
-
-    // Signatories
     const [signatories, setSignatories] = useState<{ accountant?: string }>({})
 
     useEffect(() => {
@@ -109,8 +103,6 @@ function Content() {
             const response = await fetch(`${API_BASE_URL}/branches`)
             if (response.ok) {
                 const branches = await response.json()
-                // If a fund is selected, use that branch's accountant
-                // For now, just use the first active accountant if any
                 const branchWithAccountant = branches.find((b: any) => b.section_c_name)
                 if (branchWithAccountant) {
                     setSignatories({ accountant: branchWithAccountant.section_c_name })
@@ -142,7 +134,6 @@ function Content() {
         }
     }
 
-    // Grouping data by UACS code for the ledger view
     const accounts = Array.from(new Set(ledgerData.map((item) => item.uacs_code)))
 
     const conversionFactor = exchangeRates[selectedCurrency] || 1
@@ -201,10 +192,7 @@ function Content() {
                 <div className="ledger-filter-grid">
 
                     <div className="ledger-filter-item">
-                        <label>
-                            <i className="bi bi-folder2-open"></i>
-                            Fund
-                        </label>
+                        <label><i className="bi bi-folder2-open"></i>Fund</label>
                         <select
                             value={selectedFundId}
                             onChange={(e) => setSelectedFundId(e.target.value)}
@@ -219,10 +207,7 @@ function Content() {
                     </div>
 
                     <div className="ledger-filter-item">
-                        <label>
-                            <i className="bi bi-building"></i>
-                            Department
-                        </label>
+                        <label><i className="bi bi-building"></i>Department </label>
                         <select
                             value={selectedDeptId}
                             onChange={(e) => setSelectedDeptId(e.target.value)}
@@ -237,10 +222,7 @@ function Content() {
                     </div>
 
                     <div className="ledger-filter-item">
-                        <label>
-                            <i className="bi bi-cash-stack"></i>
-                            Currency
-                        </label>
+                        <label><i className="bi bi-cash-stack"></i>Currency</label>
                         <select
                             value={selectedCurrency}
                             onChange={(e) => setSelectedCurrency(e.target.value)}
@@ -263,10 +245,7 @@ function Content() {
                     </div>
 
                     <div className="ledger-filter-item">
-                        <label>
-                            <i className="bi bi-upc-scan"></i>
-                            UACS Code
-                        </label>
+                        <label><i className="bi bi-upc-scan"></i>UACS Code</label>
                         <input
                             type="text"
                             placeholder="Search code..."
@@ -276,10 +255,7 @@ function Content() {
                     </div>
 
                     <div className="ledger-filter-item">
-                        <label>
-                            <i className="bi bi-calendar-date"></i>
-                            Start Date
-                        </label>
+                        <label><i className="bi bi-calendar-date"></i>Start Date</label>
                         <input
                             type="date"
                             value={startDate}
@@ -288,10 +264,7 @@ function Content() {
                     </div>
 
                     <div className="ledger-filter-item">
-                        <label>
-                            <i className="bi bi-calendar-date"></i>
-                            End Date
-                        </label>
+                        <label><i className="bi bi-calendar-date"></i>End Date</label>
                         <input
                             type="date"
                             value={endDate}
@@ -309,7 +282,7 @@ function Content() {
                                 setAccountCode('')
                                 setSelectedCurrency('PHP')
                                 setTableCurrencies({})
-                            }} > Clear
+                            }} > Clear Filters
                         </button>
                     </div>
 

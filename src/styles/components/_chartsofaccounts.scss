@@ -1,33 +1,105 @@
 .charts-of-accounts-content {
-    .filters-container {
-        border: 1px solid rgba($black, 0.05);
 
-        .form-label {
-            letter-spacing: 0.5px;
-            margin-bottom: 0.5rem;
+    .coa-filter-modern {
+        background: $white;
+        border-radius: 14px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+        border: 1px solid $christmas-silver;
+        transition: all 0.25s ease;
+
+        &:hover {
+            box-shadow: 0 6px 22px rgba(0, 0, 0, 0.06);
         }
+    }
 
-        .form-select-sm,
-        .form-control-sm {
-            border-radius: 8px;
-            border: 1px solid rgba($black, 0.1);
-            padding: 0.5rem 0.75rem;
-            font-size: 0.85rem;
+    .coa-filter-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.25rem;
+        align-items: end;
+    }
 
-            &:focus {
-                border-color: $green;
-                box-shadow: 0 0 0 0.2rem rgba($green, 0.15);
+    .coa-filter-item {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+
+        label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: $gray;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            letter-spacing: 0.5px;
+
+            i {
+                font-size: 0.8rem;
+                color: $green;
             }
         }
 
-        .input-group-text {
-            border-radius: 8px 0 0 8px;
-            border: 1px solid rgba($black, 0.1);
-            background-color: transparent;
-        }
+        select,
+        input {
+            height: 44px;
+            border-radius: 12px;
+            border: 1.5px solid $light-steel;
+            padding: 0 14px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            background: $white;
+            color: $metalic-black;
+            transition: all 0.2s ease;
 
-        .form-control {
-            border-radius: 0 8px 8px 0;
+            &::placeholder {
+                color: $sea-gray;
+                font-weight: 400;
+            }
+
+            &:focus {
+                outline: none;
+                border-color: $green;
+                box-shadow: 0 0 0 3px rgba($green, 0.15);
+            }
+        }
+    }
+
+    .coa-filter-actions {
+        grid-column: 3;
+        justify-self: end;
+        display: flex;
+        align-items: end;
+
+        button {
+            height: 44px;
+            border-radius: 12px;
+            border: none;
+            padding: 0 20px;
+            background: linear-gradient(135deg, $green 0%, $apple-green 100%);
+            color: $white;
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 4px 14px rgba($green, 0.25);
+            transition: all 0.2s ease;
+
+            &:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 18px rgba($green, 0.35);
+            }
+        }
+    }
+
+    @media (max-width: 1200px) {
+        .coa-filter-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 650px) {
+        .coa-filter-grid {
+            grid-template-columns: 1fr;
         }
     }
 

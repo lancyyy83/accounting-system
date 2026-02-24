@@ -73,7 +73,9 @@ function BranchesList({ onEdit, onRefresh }: BranchesListProps) {
                     <tr>
                         <th>Branch</th>
                         <th>Region (UACS)</th>
-                        <th>Signatories (A, B, C)</th>
+                        <th>Section A</th>
+                        <th>Section B</th>
+                        <th>Section C</th>
                         <th>Status</th>
                         <th className="text-center">Action</th>
                     </tr>
@@ -91,10 +93,23 @@ function BranchesList({ onEdit, onRefresh }: BranchesListProps) {
                                 <td className="text-muted">{b.region}</td>
 
                                 <td>
-                                    <div className="d-flex flex-column small">
-                                        <span title="Section A"><i className="bi bi-person-fill text-primary"></i> {b.section_a_name || <em className="text-muted">Unassigned</em>}</span>
-                                        <span title="Section B"><i className="bi bi-person-fill text-success"></i> {b.section_b_name || <em className="text-muted">Unassigned</em>}</span>
-                                        <span title="Section C"><i className="bi bi-person-fill text-warning"></i> {b.section_c_name || <em className="text-muted">Unassigned</em>}</span>
+                                    <div className="d-flex align-items-center gap-2">
+                                        <i className="bi bi-person-fill text-primary"></i>
+                                        {b.section_a_name || <em className="text-muted">Unassigned</em>}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div className="d-flex align-items-center gap-2">
+                                        <i className="bi bi-person-fill text-success"></i>
+                                        {b.section_b_name || <em className="text-muted">Unassigned</em>}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div className="d-flex align-items-center gap-2">
+                                        <i className="bi bi-person-fill text-warning"></i>
+                                        {b.section_c_name || <em className="text-muted">Unassigned</em>}
                                     </div>
                                 </td>
 

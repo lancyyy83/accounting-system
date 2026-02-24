@@ -26,96 +26,73 @@ function AuditTrailFilters({
     onClear
 }: AuditTrailFiltersProps) {
     return (
-        <div className="d-flex align-items-end gap-2 mb-3 flex-nowrap overflow-x-auto pb-1">
-            {/* Search Filter */}
-            <div className="position-relative flex-grow-1" style={{ minWidth: '180px', maxWidth: '250px' }}>
-                <input
-                    type="text"
-                    className="form-control ps-5 rounded-pill"
-                    placeholder="Search actor or ID..."
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                />
-                <i className="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
-            </div>
+        <div className="charts-of-accounts-content">
+            <div className="coa-filter-modern">
+                <div className="coa-filter-grid">
 
-            {/* Date From Filter */}
-            <div className="filter-group" style={{ minWidth: '140px' }}>
-                <label className="filter-label small mb-1">
-                    <i className="bi bi-calendar-event me-1"></i>
-                    From
-                </label>
-                <input
-                    type="date"
-                    className="form-control filter-select form-control-sm"
-                    value={fromDate}
-                    onChange={(e) => setFromDate(e.target.value)}
-                />
-            </div>
+                    <div className="coa-filter-item">
+                        <label><i className="bi bi-search"></i>Search</label>
+                        <input
+                            type="text"
+                            placeholder="Search actor or ID..."
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                        />
+                    </div>
 
-            {/* Date To Filter */}
-            <div className="filter-group" style={{ minWidth: '140px' }}>
-                <label className="filter-label small mb-1">
-                    <i className="bi bi-calendar-event-fill me-1"></i>
-                    To
-                </label>
-                <input
-                    type="date"
-                    className="form-control filter-select form-control-sm"
-                    value={toDate}
-                    onChange={(e) => setToDate(e.target.value)}
-                />
-            </div>
+                    <div className="coa-filter-item">
+                        <label><i className="bi bi-calendar-event"></i>From</label>
+                        <input
+                            type="date"
+                            value={fromDate}
+                            onChange={(e) => setFromDate(e.target.value)}
+                        />
+                    </div>
 
-            {/* Type Filter */}
-            <div className="filter-group" style={{ minWidth: '130px' }}>
-                <label className="filter-label small mb-1">
-                    <i className="bi bi-tag me-1"></i>
-                    Type
-                </label>
-                <select
-                    className="form-control filter-select form-control-sm"
-                    value={selectedType}
-                    onChange={(e) => setSelectedType(e.target.value)}
-                >
-                    <option value="All">All Types</option>
-                    <option value="ObR Only">ObR Only</option>
-                    <option value="JEV Only">JEV Only</option>
-                </select>
-            </div>
+                    <div className="coa-filter-item">
+                        <label><i className="bi bi-calendar-event-fill"></i>To</label>
+                        <input
+                            type="date"
+                            value={toDate}
+                            onChange={(e) => setToDate(e.target.value)}
+                        />
+                    </div>
 
-            {/* Action Filter */}
-            <div className="filter-group" style={{ minWidth: '130px' }}>
-                <label className="filter-label small mb-1">
-                    <i className="bi bi-lightning-charge me-1"></i>
-                    Action
-                </label>
-                <select
-                    className="form-control filter-select form-control-sm"
-                    value={selectedAction}
-                    onChange={(e) => setSelectedAction(e.target.value)}
-                >
-                    <option value="All">All Actions</option>
-                    <option value="Created">Created</option>
-                    <option value="Verified">Verified</option>
-                    <option value="Approved">Approved</option>
-                    <option value="Returned">Returned</option>
-                    <option value="Rejected">Rejected</option>
-                </select>
-            </div>
+                    <div className="coa-filter-item">
+                        <label><i className="bi bi-tag"></i>Type</label>
+                        <select
+                            value={selectedType}
+                            onChange={(e) => setSelectedType(e.target.value)}
+                        >
+                            <option value="All">All Types</option>
+                            <option value="ObR Only">ObR Only</option>
+                            <option value="JEV Only">JEV Only</option>
+                        </select>
+                    </div>
 
-            {/* Reset Button */}
-            <button
-                className="btn btn-outline-secondary btn-sm rounded-pill px-3 flex-shrink-0"
-                onClick={onClear}
-                style={{ height: '38px', backgroundColor: '#6fab23', color: '#ffffff', border: 'none' }}
-            >
-                <i className="bi bi-arrow-counterclockwise me-1"></i>
-                Reset
-            </button>
+                    <div className="coa-filter-item">
+                        <label><i className="bi bi-lightning-charge"></i>Action</label>
+                        <select
+                            value={selectedAction}
+                            onChange={(e) => setSelectedAction(e.target.value)}
+                        >
+                            <option value="All">All Actions</option>
+                            <option value="Created">Created</option>
+                            <option value="Verified">Verified</option>
+                            <option value="Approved">Approved</option>
+                            <option value="Returned">Returned</option>
+                            <option value="Rejected">Rejected</option>
+                        </select>
+                    </div>
+
+                    <div className="coa-filter-actions">
+                        <button onClick={onClear}>Clear Filters</button>
+                    </div>
+
+                </div>
+            </div>
         </div>
     )
 }
-
 
 export default AuditTrailFilters

@@ -29,7 +29,6 @@
     }
 
     .toggle-btn {
-        padding: 0.5rem;
         height: 40px;
         width: 40px;
         border-radius: 50%;
@@ -39,7 +38,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        margin-right: 15px;
+        margin-right: -8px;
 
         &:hover {
             color: $white;

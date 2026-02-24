@@ -393,7 +393,7 @@ export default function AssetRegistry() {
                     </div>
                 </div>
 
-                <div className="table-responsive">
+                <div className="approval-queue">
                     <table className="table align-middle">
                         <thead className="table-header-green">
                             <tr>
@@ -478,7 +478,6 @@ export default function AssetRegistry() {
                         className="jev-modal-box modern-obligation-modal register-modal-enterprise"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        {/* HEADER */}
                         <div className="modal-header-modern">
                             <div>
                                 <div className="modal-title">Register New Assets</div>
@@ -486,7 +485,6 @@ export default function AssetRegistry() {
                                     Select an OBR and complete asset details for registration
                                 </div>
                             </div>
-
                             <button
                                 className="btn-close-modern"
                                 onClick={() => {
@@ -500,11 +498,7 @@ export default function AssetRegistry() {
                                 ✕
                             </button>
                         </div>
-
-                        {/* BODY */}
                         <div className="modal-body-modern">
-
-                            {/* SEARCH */}
                             <div className="search-modern mb-3 position-relative">
                                 <input
                                     className="form-control pe-5"
@@ -571,8 +565,6 @@ export default function AssetRegistry() {
                                     </div>
                                 )}
                             </div>
-
-                            {/* TABLE SECTION */}
                             <div className="unified-draft-table-box">
                                 {!selectedObrId ? (
                                     <div className="empty-state">
@@ -669,8 +661,6 @@ export default function AssetRegistry() {
                                 )}
                             </div>
                         </div>
-
-                        {/* FOOTER — NOW FIXED */}
                         {selectedObrId && !loadingParticulars && (
                             <div className="modal-footer-modern">
                                 <button
@@ -812,7 +802,6 @@ export default function AssetRegistry() {
             )}
 
             <SuccessModal isOpen={showSuccessModal} onClose={() => setShowSuccessModal(false)} title="Assets Registered" message={successMessage} />
-
             {showErrorModal && (
                 <>
                     <div

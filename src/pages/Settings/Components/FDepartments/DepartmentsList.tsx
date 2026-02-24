@@ -87,8 +87,7 @@ function DepartmentsList({ onEdit, onRefresh }: DepartmentsListProps) {
 
     return (
         <>
-            <div className="d-flex justify-content-between align-items-center mb-4">
-                <h4 className="text bold mb-0">Departments List</h4>
+            <div className="d-flex justify-content-end">
                 <button
                     className="btn btn-outline-primary btn-sm"
                     onClick={fetchDepartments}

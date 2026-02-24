@@ -29,7 +29,7 @@ function ExpenseTable({
 
     return (
         <div className="rounded-4">
-            <div className="table-responsive">
+            <div className="approval-queue">
                 <table className="table align-middle mb-0">
                     <thead className="table-header-green">
                         <tr>

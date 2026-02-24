@@ -7,13 +7,18 @@ function Content() {
     const [data, setData] = useState<UacsOption[]>([])
     const [filteredData, setFilteredData] = useState<UacsOption[]>([])
     const [loading, setLoading] = useState(true)
-
-    // Pagination states
     const [currentPage, setCurrentPage] = useState(1)
     const itemsPerPage = 20
-
-    // Search state
     const [search, setSearch] = useState('')
+    const [selectedClassification, setSelectedClassification] = useState('')
+    const [selectedSubClass, setSelectedSubClass] = useState('')
+    const [selectedGroup, setSelectedGroup] = useState('')
+    const [selectedObjectCode, setSelectedObjectCode] = useState('')
+    const [selectedAccountTitle, setSelectedAccountTitle] = useState('')
+
+    const getUniqueValues = (key: keyof UacsOption) => {
+        return [...new Set(data.map(item => item[key]).filter(Boolean))]
+    }
 
     useEffect(() => {
         loadExcelData()
@@ -22,18 +27,51 @@ function Content() {
     useEffect(() => {
         const filtered = data.filter((item) => {
             const searchLower = search.toLowerCase()
-            return (
+
+            const matchesSearch =
                 item.uacs.toLowerCase().includes(searchLower) ||
                 item.subObjectCode.toLowerCase().includes(searchLower) ||
                 item.classification.toLowerCase().includes(searchLower) ||
                 item.subClass.toLowerCase().includes(searchLower) ||
                 item.group.toLowerCase().includes(searchLower) ||
                 item.objectCode.toLowerCase().includes(searchLower)
+
+            const matchesClassification =
+                !selectedClassification || item.classification === selectedClassification
+
+            const matchesSubClass =
+                !selectedSubClass || item.subClass === selectedSubClass
+
+            const matchesGroup =
+                !selectedGroup || item.group === selectedGroup
+
+            const matchesObjectCode =
+                !selectedObjectCode || item.objectCode === selectedObjectCode
+
+            const matchesAccountTitle =
+                !selectedAccountTitle || item.subObjectCode === selectedAccountTitle
+
+            return (
+                matchesSearch &&
+                matchesClassification &&
+                matchesSubClass &&
+                matchesGroup &&
+                matchesObjectCode &&
+                matchesAccountTitle
             )
         })
+
         setFilteredData(filtered)
         setCurrentPage(1)
-    }, [search, data])
+    }, [
+        search,
+        selectedClassification,
+        selectedSubClass,
+        selectedGroup,
+        selectedObjectCode,
+        selectedAccountTitle,
+        data
+    ])
 
     const loadExcelData = async () => {
         try {
@@ -52,7 +90,6 @@ function Content() {
         setSearch(e.target.value)
     }
 
-    // Pagination calculations
     const indexOfLastItem = currentPage * itemsPerPage
     const indexOfFirstItem = indexOfLastItem - itemsPerPage
     const currentItems = filteredData.slice(indexOfFirstItem, indexOfLastItem)
@@ -68,17 +105,110 @@ function Content() {
                 </div>
             </div>
 
-            <div className="filters-container bg-white p-4 rounded-4 shadow-sm mb-4">
-                <div className="row g-3 align-items-end">
-                    <div className="col-md-12">
-                        <label className="form-label small fw-bold text-muted text-uppercase">Search Accounts</label>
-                        <div className="input-group">
-                            <span className="input-group-text bg-white border-end-0">
-                                <i className="bi bi-search text-muted"></i>
-                            </span>
-                            <input type="text" className="form-control border-start-0 ps-0" placeholder="Search by UACS code, account title, or classification..." value={search} onChange={handleSearchChange} />
-                        </div>
+            <div className="coa-filter-modern mb-4">
+                <div className="coa-filter-grid">
+                    <div className="coa-filter-item">
+                        <label>
+                            <i className="bi bi-diagram-3"></i>
+                            Classification
+                        </label>
+                        <select
+                            value={selectedClassification}
+                            onChange={(e) => setSelectedClassification(e.target.value)}
+                        >
+                            <option value="">All Classifications</option>
+                            {getUniqueValues('classification').map((value, index) => (
+                                <option key={index} value={value}>{value}</option>
+                            ))}
+                        </select>
                     </div>
+                    <div className="coa-filter-item">
+                        <label>
+                            <i className="bi bi-layers"></i>
+                            Sub-Class
+                        </label>
+                        <select
+                            value={selectedSubClass}
+                            onChange={(e) => setSelectedSubClass(e.target.value)}
+                        >
+                            <option value="">All Sub-Classes</option>
+                            {getUniqueValues('subClass').map((value, index) => (
+                                <option key={index} value={value}>{value}</option>
+                            ))}
+                        </select>
+                    </div>
+                    <div className="coa-filter-item">
+                        <label>
+                            <i className="bi bi-collection"></i>
+                            Group
+                        </label>
+                        <select
+                            value={selectedGroup}
+                            onChange={(e) => setSelectedGroup(e.target.value)}
+                        >
+                            <option value="">All Groups</option>
+                            {getUniqueValues('group').map((value, index) => (
+                                <option key={index} value={value}>{value}</option>
+                            ))}
+                        </select>
+                    </div>
+                    <div className="coa-filter-item">
+                        <label>
+                            <i className="bi bi-upc-scan"></i>
+                            Object Code
+                        </label>
+                        <select
+                            value={selectedObjectCode}
+                            onChange={(e) => setSelectedObjectCode(e.target.value)}
+                        >
+                            <option value="">All Object Codes</option>
+                            {getUniqueValues('objectCode').map((value, index) => (
+                                <option key={index} value={value}>{value}</option>
+                            ))}
+                        </select>
+                    </div>
+                    <div className="coa-filter-item">
+                        <label>
+                            <i className="bi bi-journal-text"></i>
+                            Account Title
+                        </label>
+                        <select
+                            value={selectedAccountTitle}
+                            onChange={(e) => setSelectedAccountTitle(e.target.value)}
+                        >
+                            <option value="">All Account Titles</option>
+                            {getUniqueValues('subObjectCode').map((value, index) => (
+                                <option key={index} value={value}>{value}</option>
+                            ))}
+                        </select>
+                    </div>
+                    <div className="coa-filter-item">
+                        <label>
+                            <i className="bi bi-search"></i>
+                            Search
+                        </label>
+                        <input
+                            type="text"
+                            placeholder="Search anything..."
+                            value={search}
+                            onChange={handleSearchChange}
+                        />
+                    </div>
+                    <div className="coa-filter-actions">
+                        <button
+                            onClick={() => {
+                                setSelectedClassification('')
+                                setSelectedSubClass('')
+                                setSelectedGroup('')
+                                setSelectedObjectCode('')
+                                setSelectedAccountTitle('')
+                                setSearch('')
+                            }}
+                        >
+                            Clear Filters
+                        </button>
+                    </div>
+
                 </div>
             </div>
 
@@ -129,8 +259,6 @@ function Content() {
                         </tbody>
                     </table>
                 </div>
-
-                {/* Pagination Controls */}
                 {!loading && filteredData.length > 0 && (
                     <div className="pagination-wrapper p-3 d-flex justify-content-between align-items-center border-top">
                         <div className="pagination-info small text-muted">
