@@ -112,6 +112,39 @@ router.get('/', async (req, res) => {
     }
 })
 
+// Get single user by ID
+router.get('/:id', async (req, res) => {
+    const { id } = req.params
+    try {
+        const query = `
+            SELECT u.user_id, u.username, u.email, u.first_name, u.last_name, u.birthdate, 
+                   u.access_level, u.designation, u.status, u.sex, u.company_id, u.phone_number, 
+                   u.created_at, u.branch_id, u.dept_id,
+                   m.member_id,
+                   h.reports_to_member_id,
+                   CASE 
+                       WHEN m.member_id = b.section_a THEN 'section_a'
+                       WHEN m.member_id = b.section_b THEN 'section_b'
+                       WHEN m.member_id = b.section_c THEN 'section_c'
+                       ELSE NULL
+                   END as signatory_type
+            FROM public.users u
+            LEFT JOIN public.org_members m ON u.user_id = m.user_id
+            LEFT JOIN public.org_hierarchy h ON m.member_id = h.member_id
+            LEFT JOIN public.branches b ON (u.branch_id = b.branch_id OR m.branch_id = b.branch_id)
+            WHERE u.user_id = $1
+        `
+        const result = await pool.query(query, [id])
+        if (result.rows.length === 0) {
+            return res.status(404).json({ error: 'User not found' })
+        }
+        res.json(result.rows[0])
+    } catch (err) {
+        console.error(err)
+        res.status(500).json({ error: 'Database error' })
+    }
+})
+
 // Login endpoint
 router.post('/login', async (req, res) => {
     const { email, password } = req.body
@@ -190,7 +223,7 @@ router.post('/', async (req, res) => {
 // Update user
 router.put('/:id', async (req, res) => {
     const { id } = req.params
-    const { username, email, first_name, last_name, birthdate, access_level, designation, status, sex, company_id, phone_number, password, branch_id, dept_id, reports_to_member_id } = req.body
+    const { username, email, first_name, last_name, birthdate, access_level, designation, status, sex, company_id, phone_number, password, branch_id, dept_id, reports_to_member_id, signatory_type } = req.body
     const client = await pool.connect()
     try {
         await client.query('BEGIN')
@@ -232,26 +265,34 @@ router.put('/:id', async (req, res) => {
             memberId = memberInsert.rows[0].member_id
         }
 
-        // If making inactive (status 0), clear signatory roles and orphan subordinates
+        // If making inactive (status 0), orphan subordinates
         if (Number(status) === 0) {
-            // 1. Clear signatory roles in any branch
-            await client.query(
-                `UPDATE public.branches 
-                 SET section_a = CASE WHEN section_a = $1 THEN NULL ELSE section_a END,
-                     section_b = CASE WHEN section_b = $1 THEN NULL ELSE section_b END,
-                     section_c = CASE WHEN section_c = $1 THEN NULL ELSE section_c END`,
-                [memberId]
-            )
-
-            // 2. Orphan subordinates (members who report to this member)
+            // Orphan subordinates (members who report to this member)
             await client.query('UPDATE public.org_hierarchy SET reports_to_member_id = NULL WHERE reports_to_member_id = $1', [memberId])
             
-            // 3. Optional: Clear their own reports_to_member_id in the hierarchy record
+            // Clear their own reports_to_member_id in the hierarchy record
             await client.query('UPDATE public.org_hierarchy SET reports_to_member_id = NULL WHERE member_id = $1', [memberId])
         }
 
+        // 1.5 Handle Signatory Update (Always done now since it might be changed during edit)
+        // First, clear this member from any signatory roles in any branch
+        await client.query(
+            `UPDATE public.branches 
+             SET section_a = CASE WHEN section_a = $1 THEN NULL ELSE section_a END,
+                 section_b = CASE WHEN section_b = $1 THEN NULL ELSE section_b END,
+                 section_c = CASE WHEN section_c = $1 THEN NULL ELSE section_c END`,
+            [memberId]
+        )
+
+        // Then, if a signatory type is provided and status is active, assign them to their branch
+        if (signatory_type && Number(status) !== 0 && branch_id) {
+            await client.query(
+                `UPDATE public.branches SET ${signatory_type} = $1 WHERE branch_id = $2`,
+                [memberId, branch_id]
+            )
+        }
+
         // Sync with org_hierarchy (if status is not 0, or even if it is, we might update who they report to if provided)
-        // If status is 0, we already cleared their reports_to above. If status is 1, we update it from the request.
         if (Number(status) !== 0) {
             const hierarchyCheck = await client.query('SELECT hierarchy_id FROM public.org_hierarchy WHERE member_id = $1', [memberId])
             if (hierarchyCheck.rows.length > 0) {

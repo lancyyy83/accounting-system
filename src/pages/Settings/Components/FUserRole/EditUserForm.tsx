@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react'
 import SuccessModal from '../../../../components/SuccessModal'
 import FailedModal from '../../../../components/FailedModal'
 
-interface User {
+export interface User {
     user_id: number
     username: string
     email: string
@@ -21,15 +21,17 @@ interface User {
     dept_id?: string
     member_id?: number
     reports_to_member_id?: number
+    signatory_type?: string | null
 }
 
 interface EditUserFormProps {
     user: User
     onSuccess?: () => void
     onCancel: () => void
+    isOrgMode?: boolean
 }
 
-function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
+function EditUserForm({ user, onSuccess, onCancel, isOrgMode = false }: EditUserFormProps) {
     const [formData, setFormData] = useState({
         username: user.username,
         email: user.email,
@@ -46,6 +48,7 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
         branch_id: user.branch_id || '',
         dept_id: user.dept_id || '',
         reports_to_member_id: user.reports_to_member_id?.toString() || '',
+        signatory_type: user.signatory_type || '',
         password: '',
         confirmPassword: '',
     })
@@ -95,37 +98,67 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
             branch_id: user.branch_id || '',
             dept_id: user.dept_id || '',
             reports_to_member_id: user.reports_to_member_id?.toString() || '',
+            signatory_type: user.signatory_type || '',
             password: '',
             confirmPassword: '',
         })
     }, [user])
 
-    useEffect(() => {
-        const fetchBranchSpecificData = async () => {
-            if (!formData.branch_id) return
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+        const { name, value } = e.target
 
-            try {
-                const deptResponse = await fetch(`${API_BASE_URL}/budget-monitoring/departments-by-fund?branchId=${formData.branch_id}`)
-                if (deptResponse.ok) {
-                    const deptData = await deptResponse.json()
-                    setDepartments(deptData)
+        // Logic for Signatory Type Change
+        if (name === 'signatory_type') {
+            if (value && value !== user.signatory_type) {
+                if (!window.confirm('Are you sure you want to change the current assigned official for this section?')) {
+                    return
                 }
-            } catch (error) {
-                console.error('Error fetching branch-specific departments:', error)
             }
         }
 
-        fetchBranchSpecificData()
-    }, [formData.branch_id])
-
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-        const { name, value } = e.target
-        setFormData((prev) => ({ ...prev, [name]: value }))
-
-        // Clear dependent fields if branch changes
+        // Logic for Branch Change
         if (name === 'branch_id') {
-            setFormData((prev) => ({ ...prev, reports_to_member_id: '', dept_id: '' }))
+            if (value !== user.branch_id) {
+                // Check if others report to this person
+                const hasSubordinates = approvers.some(m => m.reports_to_member_id === user.member_id)
+                if (hasSubordinates) {
+                    if (!window.confirm('Someone is assigned or reporting to this person. Are you sure you want to move them to another branch?')) {
+                        return
+                    }
+                }
+
+                // Check if they are currently assigned to a signatory role
+                if (user.signatory_type) {
+                    if (!window.confirm('This person is currently assigned to a signatory role. Moving them to another branch will clear this assignment. Are you sure you want to proceed?')) {
+                        return
+                    }
+                }
+                
+                // Clear dependent fields if branch changes
+                setFormData((prev) => ({ ...prev, [name]: value, reports_to_member_id: '', dept_id: '', signatory_type: '' }))
+                return
+            }
         }
+
+        // Logic for Status Change
+        if (name === 'status' && value === '0' && user.status !== 0) {
+            // Check if others report to this person
+            const hasSubordinates = approvers.some(m => m.reports_to_member_id === user.member_id)
+            if (hasSubordinates) {
+                if (!window.confirm('Someone is assigned or reporting to this person. Making them inactive will remove them as their supervisor. Are you sure you want to proceed?')) {
+                    return
+                }
+            }
+
+            // Check if they are currently assigned to a signatory role
+            if (user.signatory_type) {
+                if (!window.confirm('This person is currently assigned to a signatory role. Making them inactive will clear this assignment. Are you sure you want to proceed?')) {
+                    return
+                }
+            }
+        }
+
+        setFormData((prev) => ({ ...prev, [name]: value }))
 
         if (errors[name as keyof typeof formData]) {
             setErrors((prev) => ({ ...prev, [name]: '' }))
@@ -147,24 +180,27 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
     const validateForm = (): boolean => {
         const newErrors: Partial<typeof formData> = {}
 
-        if (!formData.username.trim()) newErrors.username = 'Username is required'
-        if (!formData.email.trim()) newErrors.email = 'Email is required'
-        else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) newErrors.email = 'Invalid email format'
+        if (!isOrgMode) {
+            if (!formData.username.trim()) newErrors.username = 'Username is required'
+            if (!formData.email.trim()) newErrors.email = 'Email is required'
+            else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) newErrors.email = 'Invalid email format'
+            if (!formData.birthdate) newErrors.birthdate = 'Birthdate is required'
+            if (!formData.company_id.trim()) newErrors.company_id = 'Company ID is required'
+            if (!formData.phone_number.trim()) newErrors.phone_number = 'Phone number is required'
+        }
+
         if (!formData.first_name.trim()) newErrors.first_name = 'First name is required'
         if (!formData.last_name.trim()) newErrors.last_name = 'Last name is required'
-        if (!formData.birthdate) newErrors.birthdate = 'Birthdate is required'
-        if (!formData.company_id.trim()) newErrors.company_id = 'Company ID is required'
         if (!formData.branch_id) newErrors.branch_id = 'Branch is required'
         if (!formData.dept_id) newErrors.dept_id = 'Department is required'
         if (!formData.reports_to_member_id) newErrors.reports_to_member_id = 'Reporting manager is required'
-        if (!formData.phone_number.trim()) newErrors.phone_number = 'Phone number is required'
         if (!formData.designation.trim()) newErrors.designation = 'Designation is required'
 
-        // Validate password only if provided
-        if (formData.password && formData.password.length < 8) {
+        // Validate password only if provided and not in org mode
+        if (!isOrgMode && formData.password && formData.password.length < 8) {
             newErrors.password = 'Password must be at least 8 characters'
         }
-        if (formData.password && formData.password !== formData.confirmPassword) {
+        if (!isOrgMode && formData.password && formData.password !== formData.confirmPassword) {
             newErrors.confirmPassword = 'Passwords do not match'
         }
 
@@ -176,28 +212,6 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
         e.preventDefault()
 
         if (!validateForm()) return
-
-        // Safety Checks for Deactivation
-        if (parseInt(formData.status) === 0 && user.status !== 0) {
-            // Check if user is a signatory in any branch
-            if (user.member_id) {
-                const isSignatory = branches.some((b) => Number(b.section_a) === user.member_id || Number(b.section_b) === user.member_id || Number(b.section_c) === user.member_id)
-
-                if (isSignatory) {
-                    if (!window.confirm('This user is currently assigned as an official signatory for a branch. Deactivating this account will remove them from that role. Proceed?')) {
-                        return
-                    }
-                }
-
-                // Check if others report to this person
-                const hasSubordinates = approvers.some((m) => m.reports_to_member_id === user.member_id)
-                if (hasSubordinates) {
-                    if (!window.confirm('This user is currently a supervisor for other employees. Deactivating this account will remove them as their supervisor. Proceed?')) {
-                        return
-                    }
-                }
-            }
-        }
 
         setIsSubmitting(true)
 
@@ -271,23 +285,27 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
 
             <form onSubmit={handleSubmit}>
                 <div className="row">
-                    {/* Username */}
-                    <div className="col-md-6">
-                        <div className="form-group">
-                            <label htmlFor="username">Username *</label>
-                            <input type="text" id="username" name="username" className={`form-control ${errors.username ? 'error' : ''}`} value={formData.username} onChange={handleChange} placeholder="Enter username" />
-                            {errors.username && <span className="error-message">{errors.username}</span>}
-                        </div>
-                    </div>
+                    {!isOrgMode && (
+                        <>
+                            {/* Username */}
+                            <div className="col-md-6">
+                                <div className="form-group">
+                                    <label htmlFor="username">Username *</label>
+                                    <input type="text" id="username" name="username" className={`form-control ${errors.username ? 'error' : ''}`} value={formData.username} onChange={handleChange} placeholder="Enter username" />
+                                    {errors.username && <span className="error-message">{errors.username}</span>}
+                                </div>
+                            </div>
 
-                    {/* Email */}
-                    <div className="col-md-6">
-                        <div className="form-group">
-                            <label htmlFor="email">Email *</label>
-                            <input type="email" id="email" name="email" className={`form-control ${errors.email ? 'error' : ''}`} value={formData.email} onChange={handleChange} placeholder="Enter email" />
-                            {errors.email && <span className="error-message">{errors.email}</span>}
-                        </div>
-                    </div>
+                            {/* Email */}
+                            <div className="col-md-6">
+                                <div className="form-group">
+                                    <label htmlFor="email">Email *</label>
+                                    <input type="email" id="email" name="email" className={`form-control ${errors.email ? 'error' : ''}`} value={formData.email} onChange={handleChange} placeholder="Enter email" />
+                                    {errors.email && <span className="error-message">{errors.email}</span>}
+                                </div>
+                            </div>
+                        </>
+                    )}
 
                     {/* First Name */}
                     <div className="col-md-6">
@@ -307,61 +325,65 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
                         </div>
                     </div>
 
-                    {/* Birthdate */}
-                    <div className="col-md-6">
-                        <div className="form-group">
-                            <label htmlFor="birthdate">Birthdate *</label>
-                            <div className="d-flex gap-2 align-items-end">
-                                <div className="flex-grow-1">
-                                    <input type="date" id="birthdate" name="birthdate" className={`form-control ${errors.birthdate ? 'error' : ''}`} value={formData.birthdate} onChange={handleChange} />
-                                    {errors.birthdate && <span className="error-message">{errors.birthdate}</span>}
-                                </div>
-                                {formData.birthdate && calculateAge(formData.birthdate) !== null && (
-                                    <div className="badge" style={{ backgroundColor: 'rgba(107, 171, 35, 0.15)', color: '#4a6b1a', whiteSpace: 'nowrap', padding: '0.5rem 0.75rem', borderRadius: '12px', fontWeight: 600 }}>
-                                        Age: {calculateAge(formData.birthdate)}
+                    {!isOrgMode && (
+                        <>
+                            {/* Birthdate */}
+                            <div className="col-md-6">
+                                <div className="form-group">
+                                    <label htmlFor="birthdate">Birthdate *</label>
+                                    <div className="d-flex gap-2 align-items-end">
+                                        <div className="flex-grow-1">
+                                            <input type="date" id="birthdate" name="birthdate" className={`form-control ${errors.birthdate ? 'error' : ''}`} value={formData.birthdate} onChange={handleChange} />
+                                            {errors.birthdate && <span className="error-message">{errors.birthdate}</span>}
+                                        </div>
+                                        {formData.birthdate && calculateAge(formData.birthdate) !== null && (
+                                            <div className="badge" style={{ backgroundColor: 'rgba(107, 171, 35, 0.15)', color: '#4a6b1a', whiteSpace: 'nowrap', padding: '0.5rem 0.75rem', borderRadius: '12px', fontWeight: 600 }}>
+                                                Age: {calculateAge(formData.birthdate)}
+                                            </div>
+                                        )}
                                     </div>
-                                )}
+                                </div>
                             </div>
-                        </div>
-                    </div>
 
-                    {/* Contact Number */}
-                    <div className="col-md-6">
-                        <div className="form-group">
-                            <label htmlFor="contact_number">Contact Number</label>
-                            <input type="text" id="contact_number" name="contact_number" className={`form-control ${errors.contact_number ? 'error' : ''}`} value={formData.contact_number} onChange={handleChange} placeholder="Enter contact number" />
-                            {errors.contact_number && <span className="error-message">{errors.contact_number}</span>}
-                        </div>
-                    </div>
+                            {/* Contact Number */}
+                            <div className="col-md-6">
+                                <div className="form-group">
+                                    <label htmlFor="contact_number">Contact Number</label>
+                                    <input type="text" id="contact_number" name="contact_number" className={`form-control ${errors.contact_number ? 'error' : ''}`} value={formData.contact_number} onChange={handleChange} placeholder="Enter contact number" />
+                                    {errors.contact_number && <span className="error-message">{errors.contact_number}</span>}
+                                </div>
+                            </div>
 
-                    {/* Sex */}
-                    <div className="col-md-6">
-                        <div className="form-group">
-                            <label htmlFor="sex">Sex *</label>
-                            <select id="sex" name="sex" className="form-control" value={formData.sex} onChange={handleChange}>
-                                <option value="M">Male</option>
-                                <option value="F">Female</option>
-                            </select>
-                        </div>
-                    </div>
+                            {/* Sex */}
+                            <div className="col-md-6">
+                                <div className="form-group">
+                                    <label htmlFor="sex">Sex *</label>
+                                    <select id="sex" name="sex" className="form-control" value={formData.sex} onChange={handleChange}>
+                                        <option value="M">Male</option>
+                                        <option value="F">Female</option>
+                                    </select>
+                                </div>
+                            </div>
 
-                    {/* Company ID */}
-                    <div className="col-md-6">
-                        <div className="form-group">
-                            <label htmlFor="company_id">Company ID *</label>
-                            <input type="text" id="company_id" name="company_id" className={`form-control ${errors.company_id ? 'error' : ''}`} value={formData.company_id} onChange={handleChange} placeholder="Enter company ID" />
-                            {errors.company_id && <span className="error-message">{errors.company_id}</span>}
-                        </div>
-                    </div>
+                            {/* Company ID */}
+                            <div className="col-md-6">
+                                <div className="form-group">
+                                    <label htmlFor="company_id">Company ID *</label>
+                                    <input type="text" id="company_id" name="company_id" className={`form-control ${errors.company_id ? 'error' : ''}`} value={formData.company_id} onChange={handleChange} placeholder="Enter company ID" />
+                                    {errors.company_id && <span className="error-message">{errors.company_id}</span>}
+                                </div>
+                            </div>
 
-                    {/* Phone Number */}
-                    <div className="col-md-6">
-                        <div className="form-group">
-                            <label htmlFor="phone_number">Phone Number *</label>
-                            <input type="text" id="phone_number" name="phone_number" className={`form-control ${errors.phone_number ? 'error' : ''}`} value={formData.phone_number} onChange={handleChange} placeholder="Enter phone number" />
-                            {errors.phone_number && <span className="error-message">{errors.phone_number}</span>}
-                        </div>
-                    </div>
+                            {/* Phone Number */}
+                            <div className="col-md-6">
+                                <div className="form-group">
+                                    <label htmlFor="phone_number">Phone Number *</label>
+                                    <input type="text" id="phone_number" name="phone_number" className={`form-control ${errors.phone_number ? 'error' : ''}`} value={formData.phone_number} onChange={handleChange} placeholder="Enter phone number" />
+                                    {errors.phone_number && <span className="error-message">{errors.phone_number}</span>}
+                                </div>
+                            </div>
+                        </>
+                    )}
 
                     {/* Designation */}
                     <div className="col-md-6">
@@ -426,18 +448,46 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
                         </div>
                     </div>
 
-                    {/* Access Level */}
-                    <div className="col-md-6">
-                        <div className="form-group">
-                            <label htmlFor="access_level">Access Level *</label>
-                            <select id="access_level" name="access_level" className="form-control" value={formData.access_level} onChange={handleChange}>
-                                <option value="0">Level 0 - Admin</option>
-                                <option value="1">Level 1 - Approver</option>
-                                <option value="2">Level 2 - Verifier</option>
-                                <option value="3">Level 3 - Encoder</option>
-                            </select>
+                    {isOrgMode && (
+                        <div className="col-md-6">
+                            <div className="form-group">
+                                <label htmlFor="signatory_type">Office Signatory</label>
+                                <select id="signatory_type" name="signatory_type" className="form-control" value={formData.signatory_type} onChange={handleChange}>
+                                    <option value="">None</option>
+                                    <option value="section_a">
+                                        Section A (Budget/Accounting) 
+                                        {branches.find(b => String(b.branch_id) === String(formData.branch_id))?.section_a_name && 
+                                         ` - Current: ${branches.find(b => String(b.branch_id) === String(formData.branch_id))?.section_a_name}`}
+                                    </option>
+                                    <option value="section_b">
+                                        Section B (Cashier/Treasury)
+                                        {branches.find(b => String(b.branch_id) === String(formData.branch_id))?.section_b_name && 
+                                         ` - Current: ${branches.find(b => String(b.branch_id) === String(formData.branch_id))?.section_b_name}`}
+                                    </option>
+                                    <option value="section_c">
+                                        Section C (Head of Office)
+                                        {branches.find(b => String(b.branch_id) === String(formData.branch_id))?.section_c_name && 
+                                         ` - Current: ${branches.find(b => String(b.branch_id) === String(formData.branch_id))?.section_c_name}`}
+                                    </option>
+                                </select>
+                            </div>
                         </div>
-                    </div>
+                    )}
+
+                    {!isOrgMode && (
+                        /* Access Level */
+                        <div className="col-md-6">
+                            <div className="form-group">
+                                <label htmlFor="access_level">Access Level *</label>
+                                <select id="access_level" name="access_level" className="form-control" value={formData.access_level} onChange={handleChange}>
+                                    <option value="0">Level 0 - Admin</option>
+                                    <option value="1">Level 1 - Approver</option>
+                                    <option value="2">Level 2 - Verifier</option>
+                                    <option value="3">Level 3 - Encoder</option>
+                                </select>
+                            </div>
+                        </div>
+                    )}
 
                     {/* Status */}
                     <div className="col-md-6">
@@ -451,23 +501,27 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
                         </div>
                     </div>
 
-                    {/* Password */}
-                    <div className="col-md-6">
-                        <div className="form-group">
-                            <label htmlFor="password">New Password (optional)</label>
-                            <input type="password" id="password" name="password" className={`form-control ${errors.password ? 'error' : ''}`} value={formData.password} onChange={handleChange} placeholder="Leave blank to keep current password" />
-                            {errors.password && <span className="error-message">{errors.password}</span>}
-                        </div>
-                    </div>
+                    {!isOrgMode && (
+                        <>
+                            {/* Password */}
+                            <div className="col-md-6">
+                                <div className="form-group">
+                                    <label htmlFor="password">New Password (optional)</label>
+                                    <input type="password" id="password" name="password" className={`form-control ${errors.password ? 'error' : ''}`} value={formData.password} onChange={handleChange} placeholder="Leave blank to keep current password" />
+                                    {errors.password && <span className="error-message">{errors.password}</span>}
+                                </div>
+                            </div>
 
-                    {/* Confirm Password */}
-                    <div className="col-md-6">
-                        <div className="form-group">
-                            <label htmlFor="confirmPassword">Confirm New Password</label>
-                            <input type="password" id="confirmPassword" name="confirmPassword" className={`form-control ${errors.confirmPassword ? 'error' : ''}`} value={formData.confirmPassword} onChange={handleChange} placeholder="Confirm new password" />
-                            {errors.confirmPassword && <span className="error-message">{errors.confirmPassword}</span>}
-                        </div>
-                    </div>
+                            {/* Confirm Password */}
+                            <div className="col-md-6">
+                                <div className="form-group">
+                                    <label htmlFor="confirmPassword">Confirm New Password</label>
+                                    <input type="password" id="confirmPassword" name="confirmPassword" className={`form-control ${errors.confirmPassword ? 'error' : ''}`} value={formData.confirmPassword} onChange={handleChange} placeholder="Confirm new password" />
+                                    {errors.confirmPassword && <span className="error-message">{errors.confirmPassword}</span>}
+                                </div>
+                            </div>
+                        </>
+                    )}
                 </div>
 
                 <div className="form-actions mt-4">

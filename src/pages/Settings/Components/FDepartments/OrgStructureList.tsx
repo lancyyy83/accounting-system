@@ -1,6 +1,8 @@
 import { useState, useEffect, useMemo } from 'react'
 import { API_BASE_URL } from '../../../../config/api'
 import OrgMemberModal from './OrgMemberModal'
+import EditUserForm from '../FUserRole/EditUserForm'
+import type { User } from '../FUserRole/EditUserForm'
 
 interface OrgMemberHierarchy {
     member_id: number
@@ -25,7 +27,12 @@ const TreeNode = ({ node, onViewActions }: { node: TreeNodeData; onViewActions: 
                 <div className={`node-card level-${node.level && node.level <= 4 ? node.level : 4}`}>
                     <div className="node-content">
                         <div className="avatar-placeholder">{node.full_name.charAt(0)}</div>
-                        <span className="member-name">{node.full_name}</span>
+                        <span className="member-name d-flex align-items-center justify-content-center gap-1">
+                            {node.full_name}
+                            {node.user_id && (
+                                <i className="bi bi-patch-check-fill text-primary" title="Linked System User" style={{ fontSize: '0.8rem' }}></i>
+                            )}
+                        </span>
                         <span className="position-title">{node.position_title}</span>
                     </div>
 
@@ -70,6 +77,28 @@ function OrgStructureList() {
 
     const [showModal, setShowModal] = useState(false)
     const [editData, setEditData] = useState<OrgMemberHierarchy | null>(null)
+    const [showUserModal, setShowUserModal] = useState(false)
+    const [selectedUser, setSelectedUser] = useState<User | null>(null)
+
+    const handleEditMember = async (member: OrgMemberHierarchy) => {
+        if (member.user_id) {
+            try {
+                setLoading(true)
+                const response = await fetch(`${API_BASE_URL}/users/${member.user_id}`)
+                if (!response.ok) throw new Error('Failed to fetch user details')
+                const userData = await response.json()
+                setSelectedUser(userData)
+                setShowUserModal(true)
+            } catch (err) {
+                alert('Error fetching user details: ' + (err instanceof Error ? err.message : 'Unknown error'))
+            } finally {
+                setLoading(false)
+            }
+        } else {
+            setEditData(member)
+            setShowModal(true)
+        }
+    }
 
     useEffect(() => {
         fetchHierarchy()
@@ -118,41 +147,6 @@ function OrgStructureList() {
             fetchHierarchy()
         } catch (err) {
             alert('Error saving member: ' + (err instanceof Error ? err.message : 'Unknown error'))
-        }
-    }
-
-    const handleDeactivate = async (member: OrgMemberHierarchy) => {
-        // Check if others report to this person
-        const hasSubordinates = members.some(m => m.reports_to_member_id === member.member_id && m.status !== 0)
-        if (hasSubordinates) {
-            if (!window.confirm('Someone is assigned or reporting to this person. Making them inactive will remove them as their supervisor. Are you sure you want to proceed?')) {
-                return
-            }
-        }
-
-        // Check if they are currently assigned to a signatory role
-        if (member.signatory_type) {
-            if (!window.confirm('This person is currently assigned to a signatory role. Making them inactive will clear this assignment. Are you sure you want to proceed?')) {
-                return
-            }
-        }
-
-        try {
-            const response = await fetch(`${API_BASE_URL}/org-structure/members/${member.member_id}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    ...member,
-                    status: 0,
-                    signatory_type: null,
-                    reports_to_member_id: null
-                }),
-            })
-
-            if (!response.ok) throw new Error('Failed to deactivate member')
-            fetchHierarchy()
-        } catch (err) {
-            alert('Error deactivating member: ' + (err instanceof Error ? err.message : 'Unknown error'))
         }
     }
 
@@ -306,10 +300,7 @@ function OrgStructureList() {
                                     <TreeNode
                                         key={rootNode.member_id}
                                         node={rootNode}
-                                        onViewActions={(node) => {
-                                            setEditData(node)
-                                            setShowModal(true)
-                                        }}
+                                        onViewActions={(node) => handleEditMember(node)}
                                     />
                                 ))}
                             </ul>
@@ -339,7 +330,12 @@ function OrgStructureList() {
                                 filteredMembers.map((member) => (
                                     <tr key={member.member_id}>
                                         <td>
-                                            <div className="fw-medium text-dark">{member.full_name}</div>
+                                            <div className="fw-medium text-dark d-flex align-items-center gap-2">
+                                                {member.full_name}
+                                                {member.user_id && (
+                                                    <span className="badge bg-primary text-white" style={{ fontSize: '0.65rem' }}>Account</span>
+                                                )}
+                                            </div>
                                         </td>
 
                                         <td>{member.position_title}</td>
@@ -370,10 +366,7 @@ function OrgStructureList() {
                                                 <button
                                                     className="btn btn-sm btn-outline-primary px-3"
                                                     title={activeTab === 'active' ? 'Edit Position' : 'Restore Position'}
-                                                    onClick={() => {
-                                                        setEditData(member)
-                                                        setShowModal(true)
-                                                    }}
+                                                    onClick={() => handleEditMember(member)}
                                                 >
                                                     <i className={`bi bi-${activeTab === 'active' ? 'pencil' : 'arrow-clockwise'} me-1`}></i>
                                                     {activeTab === 'active' ? 'Edit' : 'Restore'}
@@ -395,6 +388,31 @@ function OrgStructureList() {
             )}
 
             <OrgMemberModal show={showModal} onClose={() => setShowModal(false)} onSave={handleSaveMember} allMembers={members} editData={editData || (selectedBranch ? ({ branch_id: selectedBranch } as any) : null)} />
+
+            {/* System User Edit Modal */}
+            {showUserModal && selectedUser && (
+                <div className="modal show d-block" style={{ backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1060 }}>
+                    <div className="modal-dialog modal-lg modal-dialog-centered">
+                        <div className="modal-content shadow-lg border-0">
+                            <div className="modal-header modern-header">
+                                <h5 className="modal-title fw-bold">Edit System User Accounts</h5>
+                                <button type="button" className="btn-close btn-close-white" onClick={() => setShowUserModal(false)}></button>
+                            </div>
+                            <div className="modal-body p-0" style={{ maxHeight: '80vh', overflowY: 'auto' }}>
+                                <EditUserForm 
+                                    user={selectedUser} 
+                                    isOrgMode={true}
+                                    onSuccess={() => {
+                                        setShowUserModal(false)
+                                        fetchHierarchy()
+                                    }} 
+                                    onCancel={() => setShowUserModal(false)} 
+                                />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     )
 }

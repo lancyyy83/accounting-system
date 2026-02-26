@@ -50,35 +50,6 @@ function Signup() {
         fetchMetadata()
     }, [])
 
-    useEffect(() => {
-        const fetchBranchSpecificData = async () => {
-            if (!formData.branch_id) {
-                // If no branch, fetch all active departments (default behavior)
-                try {
-                    const deptsRes = await fetch(`${API_BASE_URL}/departments`)
-                    const deptsData = await deptsRes.json()
-                    setDepartments(Array.isArray(deptsData) ? deptsData.filter((d: any) => Number(d.status) === 1) : [])
-                } catch (error) {
-                    console.error('Error fetching departments:', error)
-                }
-                return
-            }
-
-            try {
-                // Fetch departments available in this branch (those with budget allocations)
-                const deptResponse = await fetch(`${API_BASE_URL}/budget-monitoring/departments-by-fund?branchId=${formData.branch_id}`)
-                if (deptResponse.ok) {
-                    const deptData = await deptResponse.json()
-                    setDepartments(deptData)
-                }
-            } catch (error) {
-                console.error('Error fetching branch-specific departments:', error)
-            }
-        }
-
-        fetchBranchSpecificData()
-    }, [formData.branch_id])
-
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         const { name, value } = e.target
         setFormData((prev) => ({ ...prev, [name]: value }))

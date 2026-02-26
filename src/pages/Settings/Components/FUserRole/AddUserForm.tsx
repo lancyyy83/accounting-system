@@ -72,24 +72,6 @@ function AddUserForm({ onSuccess, onCancel }: AddUserFormProps) {
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [showSuccessModal, setShowSuccessModal] = useState(false)
 
-    useEffect(() => {
-        const fetchBranchSpecificData = async () => {
-            if (!formData.branch_id) return
-
-            try {
-                const deptResponse = await fetch(`${API_BASE_URL}/budget-monitoring/departments-by-fund?branchId=${formData.branch_id}`)
-                if (deptResponse.ok) {
-                    const deptData = await deptResponse.json()
-                    setDepartments(deptData)
-                }
-            } catch (error) {
-                console.error('Error fetching branch-specific departments:', error)
-            }
-        }
-
-        fetchBranchSpecificData()
-    }, [formData.branch_id])
-
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         const { name, value } = e.target
         setFormData((prev) => ({ ...prev, [name]: value }))
