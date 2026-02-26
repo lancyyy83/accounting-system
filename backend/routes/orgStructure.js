@@ -30,10 +30,17 @@ router.get('/hierarchy', async (req, res) => {
                     ELSE NULL 
                 END as dept_id,
                 m.user_id,
-                h.reports_to_member_id
+                h.reports_to_member_id,
+                CASE 
+                    WHEN m.member_id = b.section_a THEN 'section_a'
+                    WHEN m.member_id = b.section_b THEN 'section_b'
+                    WHEN m.member_id = b.section_c THEN 'section_c'
+                    ELSE NULL
+                END as signatory_type
             FROM org_members m
             LEFT JOIN org_hierarchy h ON h.member_id = m.member_id
             LEFT JOIN users u ON m.user_id = u.user_id
+            LEFT JOIN branches b ON m.branch_id = b.branch_id OR u.branch_id = b.branch_id
             ORDER BY full_name ASC;
         `
         const result = await pool.query(query)
@@ -64,7 +71,13 @@ router.get('/members', async (req, res) => {
                 END as position_title,
                 u.email,
                 u.username,
-                b.branch_name
+                b.branch_name,
+                CASE 
+                    WHEN m.member_id = b.section_a THEN 'section_a'
+                    WHEN m.member_id = b.section_b THEN 'section_b'
+                    WHEN m.member_id = b.section_c THEN 'section_c'
+                    ELSE NULL
+                END as signatory_type
             FROM public.org_members m
             LEFT JOIN public.users u ON m.user_id = u.user_id
             LEFT JOIN public.branches b ON m.branch_id = b.branch_id OR u.branch_id = b.branch_id
@@ -91,7 +104,7 @@ router.get('/positions', async (req, res) => {
 
 // Create new org member and set hierarchy in one go
 router.post('/members-with-hierarchy', async (req, res) => {
-    const { full_name, position_title, reports_to_member_id, branch_id, user_id } = req.body
+    const { full_name, position_title, reports_to_member_id, branch_id, user_id, signatory_type } = req.body
     const client = await pool.connect()
     try {
         await client.query('BEGIN')
@@ -108,6 +121,16 @@ router.post('/members-with-hierarchy', async (req, res) => {
             [m_full_name, m_position_title, m_branch_id || null, user_id || null, m_status]
         )
         const newMember = memberResult.rows[0]
+
+        // 1.5 Handle Signatory Assignment
+        const effectiveBranchId = branch_id || (user_id ? await client.query('SELECT branch_id FROM users WHERE user_id = $1', [user_id]).then(r => r.rows[0]?.branch_id) : null)
+        
+        if (effectiveBranchId && signatory_type) {
+            await client.query(
+                `UPDATE public.branches SET ${signatory_type} = $1 WHERE branch_id = $2`,
+                [newMember.member_id, effectiveBranchId]
+            )
+        }
 
         // 2. If a user is linked, sync the designation back to the user (per previous requirement)
         if (user_id && position_title) {
@@ -131,7 +154,7 @@ router.post('/members-with-hierarchy', async (req, res) => {
 // Update org member and hierarchy
 router.put('/members/:id', async (req, res) => {
     const { id } = req.params
-    const { full_name, position_title, reports_to_member_id, branch_id, user_id } = req.body
+    const { full_name, position_title, reports_to_member_id, branch_id, user_id, signatory_type, status } = req.body
     const client = await pool.connect()
     try {
         await client.query('BEGIN')
@@ -143,9 +166,40 @@ router.put('/members/:id', async (req, res) => {
 
         // 1. Update org_members
         await client.query(
-            'UPDATE public.org_members SET full_name = $1, position_title = $2, branch_id = $3, user_id = $4 WHERE member_id = $5',
-            [m_full_name, m_position_title, m_branch_id || null, user_id || null, id]
+            'UPDATE public.org_members SET full_name = $1, position_title = $2, branch_id = $3, user_id = $4, status = $5 WHERE member_id = $6',
+            [m_full_name, m_position_title, m_branch_id || null, user_id || null, status ?? 1, id]
         )
+
+        // Sync status with user if linked
+        if (user_id) {
+            await client.query('UPDATE public.users SET status = $1 WHERE user_id = $2', [status ?? 1, user_id])
+        }
+
+        // If making inactive, also remove them as a supervisor for others
+        if (Number(status) === 0) {
+            await client.query('UPDATE public.org_hierarchy SET reports_to_member_id = NULL WHERE reports_to_member_id = $1', [id])
+        }
+
+        // 1.5 Handle Signatory Update
+        // First, clear this member from any signatory roles in any branch
+        await client.query(
+            `UPDATE public.branches 
+             SET section_a = CASE WHEN section_a = $1 THEN NULL ELSE section_a END,
+                 section_b = CASE WHEN section_b = $1 THEN NULL ELSE section_b END,
+                 section_c = CASE WHEN section_c = $1 THEN NULL ELSE section_c END`,
+            [id]
+        )
+
+        // Then, if a signatory type and branch are provided, assign them
+        // We need the effective branch_id (even if user_id is provided)
+        const effectiveBranchId = branch_id || (user_id ? await client.query('SELECT branch_id FROM users WHERE user_id = $1', [user_id]).then(r => r.rows[0]?.branch_id) : null)
+        
+        if (effectiveBranchId && signatory_type) {
+            await client.query(
+                `UPDATE public.branches SET ${signatory_type} = $1 WHERE branch_id = $2`,
+                [id, effectiveBranchId]
+            )
+        }
 
         // 2. If a user is linked, sync the designation back to the user
         if (user_id && position_title) {
@@ -181,6 +235,15 @@ router.delete('/members/:id', async (req, res) => {
 
         // 1. Delete from hierarchy first (Foreign key constraint)
         await client.query('DELETE FROM org_hierarchy WHERE member_id = $1 OR reports_to_member_id = $1', [id])
+
+        // 1.5 Clear from branch signatories
+        await client.query(
+            `UPDATE public.branches 
+             SET section_a = CASE WHEN section_a = $1 THEN NULL ELSE section_a END,
+                 section_b = CASE WHEN section_b = $1 THEN NULL ELSE section_b END,
+                 section_c = CASE WHEN section_c = $1 THEN NULL ELSE section_c END`,
+            [id]
+        )
 
         // 2. Delete from members
         await client.query('DELETE FROM org_members WHERE member_id = $1', [id])

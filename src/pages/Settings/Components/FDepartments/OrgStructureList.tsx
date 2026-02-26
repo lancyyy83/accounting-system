@@ -9,6 +9,8 @@ interface OrgMemberHierarchy {
     full_name: string
     position_title: string
     reports_to_member_id: number | null
+    signatory_type?: 'section_a' | 'section_b' | 'section_c' | null
+    status?: number
     level?: number
 }
 
@@ -54,6 +56,7 @@ function OrgStructureList() {
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
     const [viewMode, setViewMode] = useState<'chart' | 'table'>('chart')
+    const [activeTab, setActiveTab] = useState<'active' | 'inactive'>('active')
 
     const regions = useMemo(() => {
         const uniqueRegions = Array.from(new Set(branches.map((b) => b.region).filter(Boolean)))
@@ -118,13 +121,55 @@ function OrgStructureList() {
         }
     }
 
+    const handleDeactivate = async (member: OrgMemberHierarchy) => {
+        // Check if others report to this person
+        const hasSubordinates = members.some(m => m.reports_to_member_id === member.member_id && m.status !== 0)
+        if (hasSubordinates) {
+            if (!window.confirm('Someone is assigned or reporting to this person. Making them inactive will remove them as their supervisor. Are you sure you want to proceed?')) {
+                return
+            }
+        }
+
+        // Check if they are currently assigned to a signatory role
+        if (member.signatory_type) {
+            if (!window.confirm('This person is currently assigned to a signatory role. Making them inactive will clear this assignment. Are you sure you want to proceed?')) {
+                return
+            }
+        }
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/org-structure/members/${member.member_id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    ...member,
+                    status: 0,
+                    signatory_type: null,
+                    reports_to_member_id: null
+                }),
+            })
+
+            if (!response.ok) throw new Error('Failed to deactivate member')
+            fetchHierarchy()
+        } catch (err) {
+            alert('Error deactivating member: ' + (err instanceof Error ? err.message : 'Unknown error'))
+        }
+    }
+
     const filteredMembers = useMemo(() => {
         if (!selectedBranch) return []
 
-        let result = members
+        let result = members.filter((m) => String(m.branch_id) === String(selectedBranch))
+        
+        if (viewMode === 'chart') {
+            return result.filter((m) => m.status !== 0)
+        }
 
-        return result.filter((m) => String(m.branch_id) === String(selectedBranch))
-    }, [members, selectedBranch])
+        return result.filter((m) => {
+            if (activeTab === 'active') return m.status !== 0
+            return m.status === 0
+        })
+    }, [members, selectedBranch, viewMode, activeTab])
 
     const processedTreeData = useMemo(() => {
         const buildTree = (data: OrgMemberHierarchy[]): TreeNodeData[] => {
@@ -151,19 +196,6 @@ function OrgStructureList() {
         }
 
         const tree = buildTree(filteredMembers)
-
-        if (tree.length > 1) {
-            const virtualRoot: TreeNodeData = {
-                member_id: -1,
-                full_name: 'Organization',
-                position_title: '',
-                reports_to_member_id: null,
-                level: 0,
-                children: tree,
-            }
-            calculateLevels([virtualRoot])
-            return [virtualRoot]
-        }
 
         calculateLevels(tree)
         return tree
@@ -234,6 +266,29 @@ function OrgStructureList() {
                 </div>
             </div>
 
+            {selectedBranch && viewMode === 'table' && (
+                <ul className="nav nav-tabs mb-3 border-0 mt-3" style={{ fontSize: '0.9rem' }}>
+                    <li className="nav-item">
+                        <button 
+                            className={`nav-link border-0 ${activeTab === 'active' ? 'active text-primary fw-bold border-bottom border-primary' : 'text-muted'}`}
+                            onClick={() => setActiveTab('active')}
+                            style={{ background: 'transparent' }}
+                        >
+                            Active Positions
+                        </button>
+                    </li>
+                    <li className="nav-item">
+                        <button 
+                            className={`nav-link border-0 ${activeTab === 'inactive' ? 'active text-primary fw-bold border-bottom border-primary' : 'text-muted'}`}
+                            onClick={() => setActiveTab('inactive')}
+                            style={{ background: 'transparent' }}
+                        >
+                            Inactive Positions
+                        </button>
+                    </li>
+                </ul>
+            )}
+
             {!selectedBranch ? (
                 <div className="text-center py-5">
                     <div className="mb-3">
@@ -274,6 +329,7 @@ function OrgStructureList() {
                                 <th>Full Name</th>
                                 <th>Position Title</th>
                                 <th>Reports To</th>
+                                <th>Signatory Role</th>
                                 <th className="text-center">Action</th>
                             </tr>
                         </thead>
@@ -283,31 +339,53 @@ function OrgStructureList() {
                                 filteredMembers.map((member) => (
                                     <tr key={member.member_id}>
                                         <td>
-                                            <div className="fw-medium">{member.full_name}</div>
+                                            <div className="fw-medium text-dark">{member.full_name}</div>
                                         </td>
 
                                         <td>{member.position_title}</td>
 
-                                        <td>{members.find((m) => m.member_id === member.reports_to_member_id)?.full_name || <span className="text-muted">N/A</span>}</td>
+                                        <td>
+                                            {member.reports_to_member_id ? (
+                                                <div className="small">
+                                                    <div className="fw-bold">{members.find((m) => m.member_id === member.reports_to_member_id)?.full_name}</div>
+                                                    <div className="text-muted" style={{ fontSize: '0.9em' }}>{members.find((m) => m.member_id === member.reports_to_member_id)?.position_title}</div>
+                                                </div>
+                                            ) : (
+                                                <span className="text-muted">N/A</span>
+                                            )}
+                                        </td>
+
+                                        <td>
+                                            {member.signatory_type ? (
+                                                <span className="badge bg-success text-white py-1 px-3">
+                                                    Section {member.signatory_type.split('_')[1].toUpperCase()}
+                                                </span>
+                                            ) : (
+                                                <span className="text-muted small italic">None Assigned</span>
+                                            )}
+                                        </td>
 
                                         <td className="text-center">
-                                            <button
-                                                className="btn btn-sm edit-btn px-3"
-                                                title="View Actions"
-                                                onClick={() => {
-                                                    setEditData(member)
-                                                    setShowModal(true)
-                                                }}
-                                            >
-                                                <i className="bi bi-eye me-0"></i>
-                                            </button>
+                                            <div className="d-flex justify-content-center gap-2">
+                                                <button
+                                                    className="btn btn-sm btn-outline-primary px-3"
+                                                    title={activeTab === 'active' ? 'Edit Position' : 'Restore Position'}
+                                                    onClick={() => {
+                                                        setEditData(member)
+                                                        setShowModal(true)
+                                                    }}
+                                                >
+                                                    <i className={`bi bi-${activeTab === 'active' ? 'pencil' : 'arrow-clockwise'} me-1`}></i>
+                                                    {activeTab === 'active' ? 'Edit' : 'Restore'}
+                                                </button>
+                                            </div>
                                         </td>
                                     </tr>
                                 ))
                             ) : (
                                 <tr>
-                                    <td colSpan={5} className="text-center py-4 text-muted">
-                                        No organization members found.
+                                    <td colSpan={6} className="text-center py-4 text-muted">
+                                        No organization members found for this branch.
                                     </td>
                                 </tr>
                             )}

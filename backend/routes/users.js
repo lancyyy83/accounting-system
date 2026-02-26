@@ -232,12 +232,33 @@ router.put('/:id', async (req, res) => {
             memberId = memberInsert.rows[0].member_id
         }
 
-        // Sync with org_hierarchy
-        const hierarchyCheck = await client.query('SELECT hierarchy_id FROM public.org_hierarchy WHERE member_id = $1', [memberId])
-        if (hierarchyCheck.rows.length > 0) {
-            await client.query('UPDATE public.org_hierarchy SET reports_to_member_id = $1 WHERE member_id = $2', [reports_to_member_id || null, memberId])
-        } else {
-            await client.query('INSERT INTO public.org_hierarchy (member_id, reports_to_member_id, effective_date, created_at) VALUES ($1, $2, CURRENT_DATE, NOW())', [memberId, reports_to_member_id || null])
+        // If making inactive (status 0), clear signatory roles and orphan subordinates
+        if (Number(status) === 0) {
+            // 1. Clear signatory roles in any branch
+            await client.query(
+                `UPDATE public.branches 
+                 SET section_a = CASE WHEN section_a = $1 THEN NULL ELSE section_a END,
+                     section_b = CASE WHEN section_b = $1 THEN NULL ELSE section_b END,
+                     section_c = CASE WHEN section_c = $1 THEN NULL ELSE section_c END`,
+                [memberId]
+            )
+
+            // 2. Orphan subordinates (members who report to this member)
+            await client.query('UPDATE public.org_hierarchy SET reports_to_member_id = NULL WHERE reports_to_member_id = $1', [memberId])
+            
+            // 3. Optional: Clear their own reports_to_member_id in the hierarchy record
+            await client.query('UPDATE public.org_hierarchy SET reports_to_member_id = NULL WHERE member_id = $1', [memberId])
+        }
+
+        // Sync with org_hierarchy (if status is not 0, or even if it is, we might update who they report to if provided)
+        // If status is 0, we already cleared their reports_to above. If status is 1, we update it from the request.
+        if (Number(status) !== 0) {
+            const hierarchyCheck = await client.query('SELECT hierarchy_id FROM public.org_hierarchy WHERE member_id = $1', [memberId])
+            if (hierarchyCheck.rows.length > 0) {
+                await client.query('UPDATE public.org_hierarchy SET reports_to_member_id = $1 WHERE member_id = $2', [reports_to_member_id || null, memberId])
+            } else {
+                await client.query('INSERT INTO public.org_hierarchy (member_id, reports_to_member_id, effective_date, created_at) VALUES ($1, $2, CURRENT_DATE, NOW())', [memberId, reports_to_member_id || null])
+            }
         }
 
         await client.query('COMMIT')

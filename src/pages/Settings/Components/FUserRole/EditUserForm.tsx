@@ -62,8 +62,8 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
                 const deptsData = await deptsRes.json()
                 const membersData = await membersRes.json()
 
-                setBranches(Array.isArray(branchesData) ? branchesData.filter((b: any) => Number(b.status) === 1) : [])
-                setDepartments(Array.isArray(deptsData) ? deptsData.filter((d: any) => Number(d.status) === 1) : [])
+                setBranches(Array.isArray(branchesData) ? branchesData : [])
+                setDepartments(Array.isArray(deptsData) ? deptsData : [])
                 setApprovers(Array.isArray(membersData) ? membersData.filter((m: any) => Number(m.status) === 1 && m.member_id !== user.member_id) : [])
             } catch (error) {
                 console.error('Error fetching metadata:', error)
@@ -176,6 +176,28 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
         e.preventDefault()
 
         if (!validateForm()) return
+
+        // Safety Checks for Deactivation
+        if (parseInt(formData.status) === 0 && user.status !== 0) {
+            // Check if user is a signatory in any branch
+            if (user.member_id) {
+                const isSignatory = branches.some((b) => Number(b.section_a) === user.member_id || Number(b.section_b) === user.member_id || Number(b.section_c) === user.member_id)
+
+                if (isSignatory) {
+                    if (!window.confirm('This user is currently assigned as an official signatory for a branch. Deactivating this account will remove them from that role. Proceed?')) {
+                        return
+                    }
+                }
+
+                // Check if others report to this person
+                const hasSubordinates = approvers.some((m) => m.reports_to_member_id === user.member_id)
+                if (hasSubordinates) {
+                    if (!window.confirm('This user is currently a supervisor for other employees. Deactivating this account will remove them as their supervisor. Proceed?')) {
+                        return
+                    }
+                }
+            }
+        }
 
         setIsSubmitting(true)
 
@@ -356,11 +378,13 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
                             <label htmlFor="branch_id">Branch *</label>
                             <select id="branch_id" name="branch_id" className={`form-control ${errors.branch_id ? 'error' : ''}`} value={formData.branch_id} onChange={handleChange}>
                                 <option value="">Select Branch</option>
-                                {branches.map((b) => (
-                                    <option key={b.branch_id} value={b.branch_id}>
-                                        {b.branch_name}
-                                    </option>
-                                ))}
+                                {branches
+                                    .filter((b) => b.status === 1 || b.branch_id === formData.branch_id)
+                                    .map((b) => (
+                                        <option key={b.branch_id} value={b.branch_id}>
+                                            {b.branch_name}
+                                        </option>
+                                    ))}
                             </select>
                             {errors.branch_id && <span className="error-message">{errors.branch_id}</span>}
                         </div>
@@ -372,11 +396,13 @@ function EditUserForm({ user, onSuccess, onCancel }: EditUserFormProps) {
                             <label htmlFor="dept_id">Department *</label>
                             <select id="dept_id" name="dept_id" className={`form-control ${errors.dept_id ? 'error' : ''}`} value={formData.dept_id} onChange={handleChange}>
                                 <option value="">Select Department</option>
-                                {departments.map((d) => (
-                                    <option key={d.dept_id} value={d.dept_id}>
-                                        {d.dept_name}
-                                    </option>
-                                ))}
+                                {departments
+                                    .filter((d) => d.status === 1 || d.dept_id === formData.dept_id)
+                                    .map((d) => (
+                                        <option key={d.dept_id} value={d.dept_id}>
+                                            {d.dept_name}
+                                        </option>
+                                    ))}
                             </select>
                             {errors.dept_id && <span className="error-message">{errors.dept_id}</span>}
                         </div>
