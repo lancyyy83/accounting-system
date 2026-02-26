@@ -3,28 +3,45 @@ import { pool } from '../db.js'
 
 const router = express.Router()
 
-// Get departments that have allocations in a specific fund
+// Get departments that have allocations in a specific fund or branch
 router.get('/departments-by-fund', async (req, res) => {
     try {
-        const { fundId } = req.query
+        const { fundId, branchId } = req.query
 
-        if (!fundId || fundId === '') {
-            // If no fund is selected, return all departments
+        if ((!fundId || fundId === '') && (!branchId || branchId === '')) {
+            // If no fund or branch is selected, return all departments
             const query = 'SELECT dept_id, dept_name FROM departments ORDER BY dept_name'
             const result = await pool.query(query)
             return res.json(result.rows)
         }
 
-        // Get departments that have allocations in the specified fund
-        const query = `
-            SELECT DISTINCT d.dept_id, d.dept_name
-            FROM departments d
-            INNER JOIN budget_alotments ba ON d.dept_id = ba.dept_id
-            WHERE ba.fund_id = $1
-            ORDER BY d.dept_name
-        `
+        let query = ''
+        let params = []
 
-        const result = await pool.query(query, [parseInt(fundId)])
+        if (fundId) {
+            // Get departments that have allocations in the specified fund
+            query = `
+                SELECT DISTINCT d.dept_id, d.dept_name
+                FROM departments d
+                INNER JOIN budget_alotments ba ON d.dept_id = ba.dept_id
+                WHERE ba.fund_id = $1
+                ORDER BY d.dept_name
+            `
+            params = [parseInt(fundId)]
+        } else if (branchId) {
+            // Get departments that have allocations in any fund belonging to the specified branch
+            query = `
+                SELECT DISTINCT d.dept_id, d.dept_name
+                FROM departments d
+                INNER JOIN budget_alotments ba ON d.dept_id = ba.dept_id
+                INNER JOIN funds f ON ba.fund_id = f.fund_id
+                WHERE f.branch_id = $1
+                ORDER BY d.dept_name
+            `
+            params = [branchId]
+        }
+
+        const result = await pool.query(query, params)
         res.json(result.rows)
     } catch (err) {
         console.error('Error fetching departments by fund:', err)

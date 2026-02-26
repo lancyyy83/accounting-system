@@ -11,7 +11,7 @@ router.get('/', async (req, res) => {
             FROM public.budget_alotments ba
             JOIN public.funds f ON ba.fund_id = f.fund_id
             JOIN public.departments d ON ba.dept_id = d.dept_id
-            ORDER BY ba.created_at DESC
+            ORDER BY f.fund_name ASC, d.dept_name ASC
         `)
         res.json(result.rows)
     } catch (err) {

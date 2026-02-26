@@ -34,7 +34,7 @@ router.get('/hierarchy', async (req, res) => {
             FROM org_members m
             LEFT JOIN org_hierarchy h ON h.member_id = m.member_id
             LEFT JOIN users u ON m.user_id = u.user_id
-            ORDER BY h.reports_to_member_id NULLS FIRST;
+            ORDER BY full_name ASC;
         `
         const result = await pool.query(query)
         res.json(result.rows)
@@ -47,7 +47,30 @@ router.get('/hierarchy', async (req, res) => {
 // Get all org members
 router.get('/members', async (req, res) => {
     try {
-        const result = await pool.query('SELECT * FROM public.org_members ORDER BY created_at DESC')
+        const query = `
+            SELECT 
+                m.member_id,
+                m.branch_id,
+                m.user_id,
+                m.status,
+                m.created_at,
+                CASE 
+                    WHEN m.user_id IS NOT NULL THEN (u.first_name || ' ' || u.last_name)
+                    ELSE m.full_name 
+                END as full_name,
+                CASE 
+                    WHEN m.user_id IS NOT NULL THEN u.designation
+                    ELSE m.position_title 
+                END as position_title,
+                u.email,
+                u.username,
+                b.branch_name
+            FROM public.org_members m
+            LEFT JOIN public.users u ON m.user_id = u.user_id
+            LEFT JOIN public.branches b ON m.branch_id = b.branch_id OR u.branch_id = b.branch_id
+            ORDER BY full_name ASC
+        `
+        const result = await pool.query(query)
         res.json(result.rows)
     } catch (err) {
         console.error(err)

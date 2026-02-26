@@ -102,7 +102,7 @@ router.get('/', async (req, res) => {
             LEFT JOIN public.org_hierarchy h ON m.member_id = h.member_id
             LEFT JOIN public.org_members rm ON h.reports_to_member_id = rm.member_id
             LEFT JOIN public.users ru ON rm.user_id = ru.user_id
-            ORDER BY u.created_at DESC
+            ORDER BY u.first_name ASC, u.last_name ASC
         `
         const result = await pool.query(query)
         res.json(result.rows)

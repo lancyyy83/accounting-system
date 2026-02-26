@@ -72,9 +72,33 @@ function AddUserForm({ onSuccess, onCancel }: AddUserFormProps) {
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [showSuccessModal, setShowSuccessModal] = useState(false)
 
+    useEffect(() => {
+        const fetchBranchSpecificData = async () => {
+            if (!formData.branch_id) return
+
+            try {
+                const deptResponse = await fetch(`${API_BASE_URL}/budget-monitoring/departments-by-fund?branchId=${formData.branch_id}`)
+                if (deptResponse.ok) {
+                    const deptData = await deptResponse.json()
+                    setDepartments(deptData)
+                }
+            } catch (error) {
+                console.error('Error fetching branch-specific departments:', error)
+            }
+        }
+
+        fetchBranchSpecificData()
+    }, [formData.branch_id])
+
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         const { name, value } = e.target
         setFormData((prev) => ({ ...prev, [name]: value }))
+
+        // Clear dependent fields if branch changes
+        if (name === 'branch_id') {
+            setFormData((prev) => ({ ...prev, reports_to_member_id: '', dept_id: '' }))
+        }
+
         if (errors[name as keyof UserFormData]) {
             setErrors((prev) => ({ ...prev, [name]: '' }))
         }
@@ -293,11 +317,13 @@ function AddUserForm({ onSuccess, onCancel }: AddUserFormProps) {
                             <label htmlFor="reports_to_member_id">Reports To *</label>
                             <select id="reports_to_member_id" name="reports_to_member_id" className={`form-control ${errors.reports_to_member_id ? 'error' : ''}`} value={formData.reports_to_member_id} onChange={handleChange}>
                                 <option value="">Select Supervisor/Manager</option>
-                                {approvers.map((m) => (
-                                    <option key={m.member_id} value={m.member_id}>
-                                        {m.full_name} ({m.position_title})
-                                    </option>
-                                ))}
+                                {approvers
+                                    .filter((m) => !formData.branch_id || String(m.branch_id) === String(formData.branch_id))
+                                    .map((m) => (
+                                        <option key={m.member_id} value={m.member_id}>
+                                            {m.full_name} ({m.position_title})
+                                        </option>
+                                    ))}
                             </select>
                             {errors.reports_to_member_id && <span className="error-message">{errors.reports_to_member_id}</span>}
                         </div>
