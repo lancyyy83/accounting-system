@@ -133,7 +133,8 @@ function DepartmentsList({ onEdit, onRefresh }: DepartmentsListProps) {
                                             className="btn btn-sm edit-btn px-3"
                                             onClick={() => onEdit(dept)}
                                         >
-                                            <i className="bi bi-eye me-0"></i>
+                                            <i className="bi bi-pencil me-1"></i>
+                                            Edit
                                         </button>
                                     </td>
                                 </tr>

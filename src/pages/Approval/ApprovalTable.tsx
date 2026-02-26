@@ -57,7 +57,8 @@ const ApprovalTable: React.FC<ApprovalTableProps> = ({ currentData, handleViewOb
                                 <td className="text-end fw-semibold">{item.amount}</td>
                                 <td className="text-center">
                                     <button className="btn btn-sm edit-btn px-3" onClick={() => handleViewObligation(item.id)}>
-                                        <i className="bi bi-eye me-0"></i>
+                                        <i className="bi bi-eye me-1"></i>
+                                        View
                                     </button>
                                 </td>
                             </tr>

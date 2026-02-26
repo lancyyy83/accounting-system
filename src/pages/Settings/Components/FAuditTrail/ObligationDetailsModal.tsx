@@ -16,6 +16,9 @@ const ObligationDetailsModal: React.FC<ObligationDetailsModalProps> = ({
     getProgramProjectDescription,
     getUacsDescription
 }) => {
+
+    const isRejected = !!selectedObligation.rejected_by
+
     return (
         <>
             <div className="modal fade show d-block" tabIndex={-1}>
@@ -79,14 +82,15 @@ const ObligationDetailsModal: React.FC<ObligationDetailsModalProps> = ({
 
                                         <div className="col-md-4 ps-4 approval-column">
 
-                                            <div className={`approval-card verified ${selectedObligation.verified_by ? 'completed' : 'pending'}`}>
+                                            <div
+                                                className={`approval-card verified ${selectedObligation.verified_by ? 'completed' : isRejected ? 'rejected' : 'pending'}`}>
                                                 <div className="approval-title">
                                                     <i className="bi bi-shield-check me-2"></i>
                                                     Verified
                                                 </div>
 
                                                 <div className="approval-name">
-                                                    {selectedObligation.verified_by || 'Pending'}
+                                                    {selectedObligation.verified_by ? selectedObligation.verified_by : isRejected ? 'Not Verified (Rejected)' : 'Pending'}
                                                 </div>
 
                                                 {selectedObligation.verified_at && (
@@ -96,22 +100,25 @@ const ObligationDetailsModal: React.FC<ObligationDetailsModalProps> = ({
                                                 )}
                                             </div>
 
-                                            <div className={`approval-card approved ${selectedObligation.approved_by ? 'completed' : 'pending'}`}>
-                                                <div className="approval-title">
-                                                    <i className="bi bi-patch-check me-2"></i>
-                                                    Approved
-                                                </div>
-
-                                                <div className="approval-name">
-                                                    {selectedObligation.approved_by || 'Pending'}
-                                                </div>
-
-                                                {selectedObligation.approved_at && (
-                                                    <div className="approval-date">
-                                                        {new Date(selectedObligation.approved_at).toLocaleString()}
+                                            {!isRejected && (
+                                                <div
+                                                    className={`approval-card approved ${selectedObligation.approved_by ? 'completed' : 'pending'}`}>
+                                                    <div className="approval-title">
+                                                        <i className="bi bi-patch-check me-2"></i>
+                                                        Approved
                                                     </div>
-                                                )}
-                                            </div>
+
+                                                    <div className="approval-name">
+                                                        {selectedObligation.approved_by || 'Pending'}
+                                                    </div>
+
+                                                    {selectedObligation.approved_at && (
+                                                        <div className="approval-date">
+                                                            {new Date(selectedObligation.approved_at).toLocaleString()}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            )}
 
                                             {selectedObligation.rejected_by && (
                                                 <div className="approval-card completed">

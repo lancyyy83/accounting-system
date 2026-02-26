@@ -29,7 +29,7 @@ const TreeNode = ({ node, onViewActions }: { node: TreeNodeData; onViewActions: 
 
                     <div className="node-actions-overlay">
                         <button className="btn btn-sm btn-icon" title="View Actions" onClick={() => onViewActions(node)}>
-                            <i className="bi bi-eye"></i>
+                            <i className="bi bi-pencil"></i>
                         </button>
                     </div>
                 </div>
@@ -299,7 +299,8 @@ function OrgStructureList() {
                                                     setShowModal(true)
                                                 }}
                                             >
-                                                <i className="bi bi-eye me-0"></i>
+                                                <i className="bi bi-pencil me-1"></i>
+                                                Edit
                                             </button>
                                         </td>
                                     </tr>

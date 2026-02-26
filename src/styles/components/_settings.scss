@@ -65,6 +65,173 @@
         }
     }
 
+    .settings-filter-modern {
+        background: $white;
+        border-radius: 14px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+        border: 1px solid $christmas-silver;
+        transition: all 0.25s ease;
+        margin-bottom: 1.5rem;
+
+        &:hover {
+            box-shadow: 0 6px 22px rgba(0, 0, 0, 0.06);
+        }
+    }
+
+    .settings-filter-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 1.25rem;
+        align-items: end;
+    }
+
+    .settings-filter-item {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+
+        label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: $gray;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            letter-spacing: 0.5px;
+
+            i {
+                font-size: 0.8rem;
+                color: $green;
+            }
+        }
+
+        select,
+        input {
+            height: 44px;
+            border-radius: 12px;
+            border: 1.5px solid $light-steel;
+            padding: 0 14px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            background: $white;
+            color: $metalic-black;
+            transition: all 0.2s ease;
+
+            &::placeholder {
+                color: $sea-gray;
+                font-weight: 400;
+            }
+
+            &:focus {
+                outline: none;
+                border-color: $green;
+                box-shadow: 0 0 0 3px rgba($green, 0.15);
+            }
+        }
+
+        .form-check {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+
+            .form-check-input {
+                appearance: none;
+                width: 44px;
+                height: 24px;
+                background: $light-steel;
+                border-radius: 50px;
+                position: relative;
+                cursor: pointer;
+                transition: all 0.25s ease;
+                border: none;
+
+                &:before {
+                    content: "";
+                    position: absolute;
+                    width: 18px;
+                    height: 18px;
+                    top: 3px;
+                    left: 4px;
+                    background: $white;
+                    border-radius: 50%;
+                    transition: all 0.25s ease;
+                    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+                }
+
+                &:checked {
+                    background: linear-gradient(135deg, $green, $apple-green);
+                }
+
+                &:checked:before {
+                    transform: translateX(18px);
+                }
+
+                &:focus {
+                    outline: none;
+                    box-shadow: 0 0 0 3px rgba($green, 0.2);
+                }
+
+                &:active:before {
+                    width: 20px;
+                }
+            }
+
+            label {
+                font-size: 0.9rem;
+                font-weight: 500;
+                color: $metalic-black;
+                cursor: pointer;
+            }
+        }
+    }
+
+    .settings-filter-actions {
+        justify-self: end;
+        display: flex;
+        align-items: end;
+
+        button {
+            height: 44px;
+            border-radius: 12px;
+            border: none;
+            padding: 0 20px;
+            background: linear-gradient(135deg, $green 0%, $apple-green 100%);
+            color: $white;
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 4px 14px rgba($green, 0.25);
+            transition: all 0.2s ease;
+
+            &:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 18px rgba($green, 0.35);
+            }
+        }
+    }
+
+    @media (max-width: 1200px) {
+        .settings-filter-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .settings-filter-actions {
+            justify-self: stretch;
+
+            button {
+                width: 100%;
+            }
+        }
+    }
+
+    @media (max-width: 650px) {
+        .settings-filter-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
     .form-actions {
         display: flex;
         gap: 1rem;
@@ -95,7 +262,6 @@
     }
 }
 
-// Modal styles
 .modal-backdrop {
     background-color: rgba(0, 0, 0, 0.5);
     position: fixed;

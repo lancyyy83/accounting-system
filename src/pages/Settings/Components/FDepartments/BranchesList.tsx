@@ -125,7 +125,8 @@ function BranchesList({ onEdit, onRefresh }: BranchesListProps) {
                                         title="Branch Actions"
                                         onClick={() => onEdit(b)}
                                     >
-                                        <i className="bi bi-eye me-0"></i>
+                                        <i className="bi bi-pencil me-1"></i>
+                                        Edit
                                     </button>
                                 </td>
                             </tr>

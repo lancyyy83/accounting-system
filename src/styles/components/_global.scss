@@ -349,3 +349,9 @@
 .modal {
     z-index: 4001 !important;
 }
+
+//checkbox 
+.form-check-input:checked {
+    background-color: $green;
+    border-color: $green;
+}
