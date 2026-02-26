@@ -7,6 +7,8 @@ interface JevDetailsModalProps {
 }
 
 const JevDetailsModal: React.FC<JevDetailsModalProps> = ({ selectedJev, setSelectedJev, getUacsDescription }) => {
+
+    const isRejected = !!selectedJev.rejected_by
     return (
         <>
             <div className="modal fade show d-block" tabIndex={-1}>
@@ -28,7 +30,7 @@ const JevDetailsModal: React.FC<JevDetailsModalProps> = ({ selectedJev, setSelec
                                             <label className="text-muted small">Date</label>
                                             <div className="fw-medium">{selectedJev.jev_date?.split('T')[0]}</div>
                                         </div>
-                                         <div className="col-md-6">
+                                        <div className="col-md-6">
                                             <label className="text-muted small">Created By</label>
                                             <div className="fw-medium">
                                                 {selectedJev.created_by || '—'}
@@ -54,7 +56,7 @@ const JevDetailsModal: React.FC<JevDetailsModalProps> = ({ selectedJev, setSelec
                                         </div>
                                     </div>
 
-                                    {selectedJev.approved_by && (
+                                    {!isRejected && selectedJev.approved_by && (
                                         <div className="mb-4">
                                             <label className="text-muted small text-primary">Approved By</label>
                                             <div className="fw-medium text-primary">{selectedJev.approved_by}</div>

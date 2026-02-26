@@ -438,7 +438,8 @@ export default function AssetRegistry() {
                                                     setShowModal(true)
                                                 }}
                                             >
-                                                <i className="bi bi-eye me-0"></i>
+                                                <i className="bi bi-eye me-1"></i>
+                                                View
                                             </button>
                                         </td>
                                     </tr>

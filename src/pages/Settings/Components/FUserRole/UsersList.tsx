@@ -34,6 +34,7 @@ function UsersList({ onEdit, onRefresh }: UsersListProps) {
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
     const [activeTab, setActiveTab] = useState<'all' | 'active' | 'inactive' | 'pending'>('all')
+    const [searchTerm, setSearchTerm] = useState('')
 
     const fetchUsers = async () => {
         try {
@@ -87,13 +88,13 @@ function UsersList({ onEdit, onRefresh }: UsersListProps) {
                 },
                 body: JSON.stringify({
                     ...user,
-                    status: 1, // Change to Active
+                    status: 1,
                 }),
             })
 
             if (!response.ok) throw new Error('Failed to approve user')
 
-            fetchUsers() // Refresh list
+            fetchUsers()
         } catch (err) {
             console.error('Error approving user:', err)
             alert('Failed to approve user')
@@ -101,11 +102,23 @@ function UsersList({ onEdit, onRefresh }: UsersListProps) {
     }
 
     const filteredUsers = users.filter((user) => {
-        if (activeTab === 'all') return true
-        if (activeTab === 'active') return user.status === 1
-        if (activeTab === 'inactive') return user.status === 0
-        if (activeTab === 'pending') return user.status === 2
-        return true
+        const matchesTab =
+            activeTab === 'all' ||
+            (activeTab === 'active' && user.status === 1) ||
+            (activeTab === 'inactive' && user.status === 0) ||
+            (activeTab === 'pending' && user.status === 2)
+
+        const search = searchTerm.toLowerCase()
+        const fullName = `${user.first_name} ${user.last_name}`.toLowerCase()
+        const username = user.username.toLowerCase()
+        const email = user.email.toLowerCase()
+
+        const matchesSearch =
+            fullName.includes(search) ||
+            username.includes(search) ||
+            email.includes(search)
+
+        return matchesTab && matchesSearch
     })
 
     if (loading) {
@@ -130,52 +143,90 @@ function UsersList({ onEdit, onRefresh }: UsersListProps) {
 
     return (
         <div className="settings-card p-4">
-            <div className="d-flex justify-content-between align-items-center mb-4">
-                <h4 className="text bold mb-0">Users List</h4>
-                <div className="d-flex gap-2">
-                    <button className="btn btn-outline-primary btn-sm" onClick={fetchUsers}>
-                        <i className="bi bi-arrow-clockwise"></i> Refresh
-                    </button>
+            <div className="d-flex justify-content-between align-items-start mb-4">
+                <div>
+                    <h4 className="fw-bold mb-1">User Accounts</h4>
+                    <p className="text-muted mb-0" style={{ fontSize: '0.9rem' }}>
+                        View, search, and manage registered system users and their access permissions.
+                    </p>
                 </div>
             </div>
+            <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
 
-            {/* Tabs */}
-            <ul className="nav nav-tabs mb-4">
-                <li className="nav-item">
-                    <button className={`nav-link ${activeTab === 'all' ? 'active text-success fw-bold' : 'text-muted'}`} onClick={() => setActiveTab('all')}>
-                        All ({users.length})
-                    </button>
-                </li>
-                <li className="nav-item">
-                    <button className={`nav-link ${activeTab === 'active' ? 'active text-success fw-bold' : 'text-muted'}`} onClick={() => setActiveTab('active')}>
-                        Active ({users.filter((u) => u.status === 1).length})
-                    </button>
-                </li>
-                <li className="nav-item">
-                    <button className={`nav-link ${activeTab === 'pending' ? 'active text-success fw-bold' : 'text-muted'}`} onClick={() => setActiveTab('pending')}>
-                        Pending ({users.filter((u) => u.status === 2).length})
-                    </button>
-                </li>
-                <li className="nav-item">
-                    <button className={`nav-link ${activeTab === 'inactive' ? 'active text-success fw-bold' : 'text-muted'}`} onClick={() => setActiveTab('inactive')}>
-                        Inactive ({users.filter((u) => u.status === 0).length})
-                    </button>
-                </li>
-            </ul>
+                <ul className="nav nav-tabs border-0">
+                    <li className="nav-item">
+                        <button
+                            className={`nav-link ${activeTab === 'all' ? 'active text-success fw-bold' : 'text-muted'}`}
+                            onClick={() => setActiveTab('all')}
+                        >
+                            All ({users.length})
+                        </button>
+                    </li>
+
+                    <li className="nav-item">
+                        <button
+                            className={`nav-link ${activeTab === 'active' ? 'active text-success fw-bold' : 'text-muted'}`}
+                            onClick={() => setActiveTab('active')}
+                        >
+                            Active ({users.filter((u) => u.status === 1).length})
+                        </button>
+                    </li>
+
+                    <li className="nav-item">
+                        <button
+                            className={`nav-link ${activeTab === 'pending' ? 'active text-success fw-bold' : 'text-muted'}`}
+                            onClick={() => setActiveTab('pending')}
+                        >
+                            Pending ({users.filter((u) => u.status === 2).length})
+                        </button>
+                    </li>
+
+                    <li className="nav-item">
+                        <button
+                            className={`nav-link ${activeTab === 'inactive' ? 'active text-success fw-bold' : 'text-muted'}`}
+                            onClick={() => setActiveTab('inactive')}
+                        >
+                            Inactive ({users.filter((u) => u.status === 0).length})
+                        </button>
+                    </li>
+                </ul>
+                <div className="d-flex align-items-end gap-3">
+                    <div className="settings-filter-item mb-0">
+                        <label className="mb-1">
+                            <i className="bi bi-search"></i> Search User
+                        </label>
+                        <input
+                            type="text"
+                            placeholder="Name, username, or email..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            style={{ minWidth: '250px' }}
+                        />
+                    </div>
+
+                    <div className="settings-filter-actions mb-1">
+                        <button onClick={() => setSearchTerm('')}>
+                            Clear Filters
+                        </button>
+                    </div>
+                </div>
+            </div>
 
             {filteredUsers.length === 0 ? (
                 <div className="text-center py-5 text-muted">
                     <p>No users found in this category.</p>
                 </div>
             ) : (
-                <div className="table-responsive">
-                    <table className="table table-hover">
-                        <thead>
+                <div className="approval-queue">
+                    <table className="table align-middle">
+                        <thead className="table-header-green">
                             <tr>
                                 <th>Username</th>
                                 <th>Name</th>
                                 <th>Designation</th>
-                                <th>Branch/Dept</th>
+                                <th>Branch</th>
+                                <th>Department</th>
+                                <th>Reports To</th>
                                 <th>Access Level</th>
                                 <th>Status</th>
                                 <th>Actions</th>
@@ -187,28 +238,41 @@ function UsersList({ onEdit, onRefresh }: UsersListProps) {
                                     <td>{user.username}</td>
                                     <td>{`${user.first_name} ${user.last_name}`}</td>
                                     <td>{user.designation}</td>
-                                    <td>
-                                        <div className="small">
-                                            <div className="fw-bold text-dark">{user.branch_name || 'N/A'}</div>
-                                            <div className="text-muted">{user.dept_name || 'N/A'}</div>
-                                            <div className="text-info mt-1" style={{ fontSize: '0.85em' }}>
-                                                <i className="bi bi-person-badge me-1"></i>
-                                                {user.reports_to_name || 'No Supervisor'}
-                                            </div>
-                                        </div>
+
+                                    <td className="fw-semibold">
+                                        {user.branch_name || 'N/A'}
                                     </td>
+
+                                    <td className="text-muted">
+                                        {user.dept_name || 'N/A'}
+                                    </td>
+
+                                    <td className="text-muted">
+                                        <i className="bi bi-person-badge me-1"></i>
+                                        {user.reports_to_name || 'No Supervisor'}
+                                    </td>
+
                                     <td>{getAccessLevelText(user.access_level)}</td>
+
                                     <td>{getStatusBadge(user.status)}</td>
+
                                     <td>
                                         <div className="d-flex gap-2">
-                                            {user.status === 2 && (
-                                                <button className="btn btn-sm btn-success text-white" onClick={() => handleApprove(user)}>
-                                                    <i className="bi bi-check-circle"></i> Approve
+                                            {user.status === 2 ? (
+                                                <button
+                                                    className="btn btn-sm btn-primary"
+                                                    onClick={() => handleApprove(user)}
+                                                >
+                                                    <i className="bi bi-check-circle me-1"></i> Approve
+                                                </button>
+                                            ) : (
+                                                <button
+                                                    className="btn btn-sm edit-btn px-3"
+                                                    onClick={() => onEdit(user)}
+                                                >
+                                                    <i className="bi bi-pencil me-1"></i> Edit
                                                 </button>
                                             )}
-                                            <button className="btn btn-sm btn-outline-primary" onClick={() => onEdit(user)}>
-                                                <i className="bi bi-pencil"></i> Edit
-                                            </button>
                                         </div>
                                     </td>
                                 </tr>

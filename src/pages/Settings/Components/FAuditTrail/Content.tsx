@@ -241,30 +241,69 @@ function Content() {
                         </div>
 
                         {logs.length > 0 && (
-                            <div className="d-flex justify-content-between align-items-center mt-3 px-2">
-                                <div className="fw-semibold text-success">
-                                    Showing {startIndex + 1} to {Math.min(endIndex, logs.length)} of {logs.length} entries
+                            <div className="pagination-wrapper p-3 d-flex justify-content-between align-items-center border-top">
+                                <div className="pagination-info small text-muted">
+                                    Showing <strong>{startIndex + 1}</strong> to{" "}
+                                    <strong>{Math.min(endIndex, logs.length)}</strong> of{" "}
+                                    <strong>{logs.length}</strong> entries
                                 </div>
 
                                 <nav>
-                                    <ul className="pagination pagination-modern mb-0">
+                                    <ul className="pagination mb-0">
                                         <li className={`page-item ${currentPage === 1 ? 'disabled' : ''}`}>
-                                            <button className="page-link rounded-pill" onClick={handlePreviousPage} disabled={currentPage === 1}>
-                                                Previous
+                                            <button
+                                                className="page-link"
+                                                onClick={() =>
+                                                    setCurrentPage((prev) => Math.max(prev - 1, 1))
+                                                }
+                                                disabled={currentPage === 1}
+                                            >
+                                                <i className="bi bi-chevron-left small"></i>
                                             </button>
                                         </li>
 
-                                        {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                                            <li key={page} className={`page-item ${currentPage === page ? 'active' : ''}`}>
-                                                <button className="page-link rounded-pill" onClick={() => handlePageChange(page)}>
-                                                    {page}
-                                                </button>
-                                            </li>
-                                        ))}
+                                        {[...Array(Math.min(totalPages, 7))].map((_, i) => {
+                                            let pageNum
 
-                                        <li className={`page-item ${currentPage === totalPages ? 'disabled' : ''}`}>
-                                            <button className="page-link rounded-pill" onClick={handleNextPage} disabled={currentPage === totalPages}>
-                                                Next
+                                            if (totalPages <= 7) {
+                                                pageNum = i + 1
+                                            } else {
+                                                if (currentPage <= 4) pageNum = i + 1
+                                                else if (currentPage >= totalPages - 3)
+                                                    pageNum = totalPages - 6 + i
+                                                else pageNum = currentPage - 3 + i
+                                            }
+
+                                            return (
+                                                <li
+                                                    key={pageNum}
+                                                    className={`page-item ${currentPage === pageNum ? 'active' : ''
+                                                        }`}
+                                                >
+                                                    <button
+                                                        className="page-link"
+                                                        onClick={() => setCurrentPage(pageNum)}
+                                                    >
+                                                        {pageNum}
+                                                    </button>
+                                                </li>
+                                            )
+                                        })}
+
+                                        <li
+                                            className={`page-item ${currentPage === totalPages ? 'disabled' : ''
+                                                }`}
+                                        >
+                                            <button
+                                                className="page-link"
+                                                onClick={() =>
+                                                    setCurrentPage((prev) =>
+                                                        Math.min(prev + 1, totalPages)
+                                                    )
+                                                }
+                                                disabled={currentPage === totalPages}
+                                            >
+                                                <i className="bi bi-chevron-right small"></i>
                                             </button>
                                         </li>
                                     </ul>

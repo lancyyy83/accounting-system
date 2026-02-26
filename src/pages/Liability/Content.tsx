@@ -276,7 +276,8 @@ function Content() {
                                         <td className="text-end px-4 fw-semibold text-danger">₱{Number(lib.credit).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                                         <td className="text-center px-4">
                                             <button className="btn btn-sm edit-btn px-3" title="View Details" onClick={() => handleViewDetails(lib)}>
-                                                <i className="bi bi-eye me-0"></i>
+                                                <i className="bi bi-eye me-1"></i>
+                                                View
                                             </button>
                                         </td>
                                     </tr>

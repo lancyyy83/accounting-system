@@ -296,6 +296,11 @@
   z-index: 4001 !important;
 }
 
+.form-check-input:checked {
+  background-color: #6fab23;
+  border-color: #6fab23;
+}
+
 .nav-container {
   background-color: #ffffff;
   border-bottom: solid 2px #f2f2f2;
@@ -2857,6 +2862,157 @@ button:disabled {
 .settings-content-container .settings-card .badge.badge-secondary {
   background-color: #e9ecef;
   color: #6c757d;
+}
+.settings-content-container .settings-filter-modern {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 1.5rem;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+  border: 1px solid #e0e0e0;
+  transition: all 0.25s ease;
+  margin-bottom: 1.5rem;
+}
+.settings-content-container .settings-filter-modern:hover {
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.06);
+}
+.settings-content-container .settings-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1.25rem;
+  align-items: end;
+}
+.settings-content-container .settings-filter-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.settings-content-container .settings-filter-item label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #495057;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  letter-spacing: 0.5px;
+}
+.settings-content-container .settings-filter-item label i {
+  font-size: 0.8rem;
+  color: #6fab23;
+}
+.settings-content-container .settings-filter-item select,
+.settings-content-container .settings-filter-item input {
+  height: 44px;
+  border-radius: 12px;
+  border: 1.5px solid #d6d9dc;
+  padding: 0 14px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  background: #ffffff;
+  color: #2c2c2c;
+  transition: all 0.2s ease;
+}
+.settings-content-container .settings-filter-item select::-moz-placeholder, .settings-content-container .settings-filter-item input::-moz-placeholder {
+  color: #9aa0a6;
+  font-weight: 400;
+}
+.settings-content-container .settings-filter-item select::placeholder,
+.settings-content-container .settings-filter-item input::placeholder {
+  color: #9aa0a6;
+  font-weight: 400;
+}
+.settings-content-container .settings-filter-item select:focus,
+.settings-content-container .settings-filter-item input:focus {
+  outline: none;
+  border-color: #6fab23;
+  box-shadow: 0 0 0 3px rgba(111, 171, 35, 0.15);
+}
+.settings-content-container .settings-filter-item .form-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+.settings-content-container .settings-filter-item .form-check .form-check-input {
+  -webkit-appearance: none;
+     -moz-appearance: none;
+          appearance: none;
+  width: 44px;
+  height: 24px;
+  background: #d6d9dc;
+  border-radius: 50px;
+  position: relative;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  border: none;
+}
+.settings-content-container .settings-filter-item .form-check .form-check-input:before {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  top: 3px;
+  left: 4px;
+  background: #ffffff;
+  border-radius: 50%;
+  transition: all 0.25s ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+.settings-content-container .settings-filter-item .form-check .form-check-input:checked {
+  background: linear-gradient(135deg, #6fab23, #86bf00);
+}
+.settings-content-container .settings-filter-item .form-check .form-check-input:checked:before {
+  transform: translateX(18px);
+}
+.settings-content-container .settings-filter-item .form-check .form-check-input:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(111, 171, 35, 0.2);
+}
+.settings-content-container .settings-filter-item .form-check .form-check-input:active:before {
+  width: 20px;
+}
+.settings-content-container .settings-filter-item .form-check label {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #2c2c2c;
+  cursor: pointer;
+}
+.settings-content-container .settings-filter-actions {
+  justify-self: end;
+  display: flex;
+  align-items: end;
+}
+.settings-content-container .settings-filter-actions button {
+  height: 44px;
+  border-radius: 12px;
+  border: none;
+  padding: 0 20px;
+  background: linear-gradient(135deg, #6fab23 0%, #86bf00 100%);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgba(111, 171, 35, 0.25);
+  transition: all 0.2s ease;
+}
+.settings-content-container .settings-filter-actions button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(111, 171, 35, 0.35);
+}
+@media (max-width: 1200px) {
+  .settings-content-container .settings-filter-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .settings-content-container .settings-filter-actions {
+    justify-self: stretch;
+  }
+  .settings-content-container .settings-filter-actions button {
+    width: 100%;
+  }
+}
+@media (max-width: 650px) {
+  .settings-content-container .settings-filter-grid {
+    grid-template-columns: 1fr;
+  }
 }
 .settings-content-container .form-actions {
   display: flex;
